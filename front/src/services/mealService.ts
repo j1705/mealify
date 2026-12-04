@@ -4,29 +4,27 @@ import { request } from "./http";
 
 type MealPayload = Omit<MealInput, "description"> & { description?: string };
 
-function toMealPayload({ name, description, ...rest }: MealInput): MealPayload {
+function toMealPayload({ description, ...rest }: MealInput): MealPayload {
   const trimmedDescription = description.trim();
   return {
     ...rest,
-    name: name.trim(),
     ...(trimmedDescription && { description: trimmedDescription }),
   };
 }
 
 export type MealQuery = {
-  search?: string;
+  tagId?: number;
   page: number;
   limit: number;
   date?: string;
 };
 
 export async function listMeals(
-  { search, page, limit, date }: MealQuery,
+  { tagId, page, limit, date }: MealQuery,
   signal?: AbortSignal,
 ): Promise<Paginated<Meal>> {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  const term = search?.trim();
-  if (term) params.set("search", term);
+  if (tagId !== undefined) params.set("tagId", String(tagId));
   if (date) params.set("date", date);
   return request<Paginated<Meal>>(`/meals?${params}`, "Não foi possível carregar as refeições", {
     signal,

@@ -10,8 +10,10 @@ type ItemInput = {
   fat: number;
 };
 
+export type SystemTagName = "Café da manhã" | "Lanche da manhã" | "Almoço" | "Lanche da tarde" | "Jantar" | "Ceia";
+
 type MealInput = {
-  name: string;
+  tag: SystemTagName;
   description?: string;
   date: string;
   items: { itemId: number; quantity: number }[];
@@ -20,6 +22,7 @@ type MealInput = {
 class TestData {
   private itemIds = new Set<number>();
   private mealIds = new Set<number>();
+  private tagIdsByName: Promise<Map<string, number>> | undefined;
   readonly suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
   constructor(private readonly api: APIRequestContext) {}
@@ -32,8 +35,8 @@ class TestData {
     return itemId;
   }
 
-  async createMeal(input: MealInput): Promise<number> {
-    const response = await this.api.post("/meals", { data: input });
+  async createMeal({ tag, ...input }: MealInput): Promise<number> {
+    const response = await this.api.post("/meals", { data: { ...input, tagId: await this.tagId(tag) } });
     expect(response.status(), await response.text()).toBe(201);
     const { mealId } = await response.json();
     this.mealIds.add(mealId);
@@ -51,19 +54,25 @@ class TestData {
     return item;
   }
 
-  async findMealByName(name: string): Promise<{ id: number } | undefined> {
+  async tagId(name: SystemTagName): Promise<number> {
+    this.tagIdsByName ??= this.api
+      .get("/tags")
+      .then((response) => response.json())
+      .then((tags: { id: number; name: string }[]) => new Map(tags.map((tag) => [tag.name, tag.id])));
+    return (await this.tagIdsByName).get(name)!;
+  }
+
+  async listOwnMeals(): Promise<{ id: number; tag: { name: string } }[]> {
     const { data } = await (await this.api.get("/meals?limit=100")).json();
-    const meal = data.find((m: { name: string }) => m.name === name);
-    if (meal) this.mealIds.add(meal.id);
-    return meal;
+    for (const meal of data) this.mealIds.add(meal.id);
+    return data;
   }
 
   async cleanup() {
-    const [meals, items] = await Promise.all([
-      this.api.get("/meals?limit=100").then((r) => r.json()),
+    const [, items] = await Promise.all([
+      this.listOwnMeals(),
       this.api.get("/items", { params: { search: this.suffix, limit: 100 } }).then((r) => r.json()),
     ]);
-    for (const meal of meals.data) if (meal.name.includes(this.suffix)) this.mealIds.add(meal.id);
     for (const item of items.data) if (item.name.includes(this.suffix)) this.itemIds.add(item.id);
 
     for (const id of this.mealIds) await this.api.delete(`/meals/${id}`);

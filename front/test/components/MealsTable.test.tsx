@@ -6,8 +6,8 @@ import type { Meal } from "../../src/types/Meal";
 
 const lunch: Meal = {
   id: 7,
-  name: "Lunch",
-  description: null,
+  tag: { id: 3, name: "Almoço" },
+  description: "Feijoada",
   date: "2026-11-21",
   createdAt: "2026-11-21T12:00:00Z",
   calories: 450,
@@ -25,16 +25,22 @@ function renderTable(onDelete = vi.fn()) {
 }
 
 describe("MealsTable", () => {
-  test("links the meal name to its details", () => {
+  test("links the meal tag to its details", () => {
     renderTable();
 
-    expect(screen.getByRole("link", { name: "Lunch" })).toHaveAttribute("href", "/meals/7");
+    expect(screen.getByRole("link", { name: "Almoço" })).toHaveAttribute("href", "/meals/7");
+  });
+
+  test("shows the description under the tag", () => {
+    renderTable();
+
+    expect(screen.getByText("Feijoada")).toBeInTheDocument();
   });
 
   test("links to the edit page", () => {
     renderTable();
 
-    expect(screen.getByRole("link", { name: "Editar Lunch" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Editar Almoço" })).toHaveAttribute(
       "href",
       "/meals/7/edit",
     );
@@ -43,7 +49,7 @@ describe("MealsTable", () => {
   test("asks to delete the meal", () => {
     const onDelete = renderTable();
 
-    fireEvent.click(screen.getByRole("button", { name: "Excluir Lunch" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir Almoço" }));
 
     expect(onDelete).toHaveBeenCalledWith(lunch);
   });

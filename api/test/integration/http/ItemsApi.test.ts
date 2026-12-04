@@ -139,7 +139,7 @@ describe("Items API", () => {
       ],
     ]) {
       const meal = await api.request("POST", "/meals", {
-        name: "Test meal",
+        tagId: await api.systemTagId("Almoço"),
         date: "2026-01-15",
         items,
       });
@@ -163,7 +163,7 @@ describe("Items API", () => {
       "POST",
       "/meals",
       {
-        name: "Other's meal",
+        tagId: await api.systemTagId("Jantar"),
         date: "2026-01-15",
         items: [{ itemId: item.body.itemId, quantity: 10 }],
       },
@@ -190,7 +190,7 @@ describe("Items API", () => {
   test("DELETE /items/:id answers 409 when the item is used in a meal", async () => {
     const created = await createItem({ name: `In use ${suffix}` });
     const meal = await api.request("POST", "/meals", {
-      name: "Test meal",
+      tagId: await api.systemTagId("Almoço"),
       date: "2026-01-15",
       items: [{ itemId: created.body.itemId, quantity: 100 }],
     });

@@ -9,7 +9,7 @@ import BadRequestError from "../http/BadRequestError";
 import HandleDateFilter from "../http/HandleDateFilter";
 import HandleId from "../http/HandleId";
 import HandlePagination from "../http/HandlePagination";
-import HandleSearch from "../http/HandleSearch";
+import HandleTagFilter from "../http/HandleTagFilter";
 import HttpServer from "../http/HttpServer";
 import RequestAuthenticator from "../http/RequestAuthenticator";
 import { isResourceId } from "../http/resourceId";
@@ -29,8 +29,8 @@ export default class MealController {
       "post",
       "/meals",
       authenticator.guard(async ({ body }, userId) => {
-        validateItems((body as { items?: unknown } | null)?.items);
-        return createMeal.execute(userId, body as MealInput);
+        validateMealBody(body);
+        return createMeal.execute(userId, body);
       }),
       201,
     );
@@ -39,11 +39,11 @@ export default class MealController {
       "/meals",
       authenticator.guard(async ({ query }, userId) => {
         const pagination = new HandlePagination(query);
-        const search = new HandleSearch(query.search);
+        const tagId = new HandleTagFilter(query.tagId);
         const date = new HandleDateFilter(query.date);
         return getMeals.execute(userId, {
           ...pagination.getValue(),
-          search: search.getValue(),
+          tagId: tagId.getValue(),
           date: date.getValue(),
         });
       }),
@@ -70,8 +70,8 @@ export default class MealController {
       "/meals/:mealId",
       authenticator.guard(async ({ params, body }, userId) => {
         const mealId = new HandleId(params.mealId);
-        validateItems((body as { items?: unknown } | null)?.items);
-        return updateMeal.execute(userId, mealId.getValue(), body as MealInput);
+        validateMealBody(body);
+        return updateMeal.execute(userId, mealId.getValue(), body);
       }),
     );
     httpServer.register(
@@ -83,6 +83,12 @@ export default class MealController {
       }),
     );
   }
+}
+
+function validateMealBody(body: unknown): asserts body is MealInput {
+  const { tagId, items } = (body ?? {}) as Partial<Record<keyof MealInput, unknown>>;
+  validateItems(items);
+  if (!isResourceId(tagId)) throw new BadRequestError("Invalid tag id");
 }
 
 function validateItems(items: unknown) {

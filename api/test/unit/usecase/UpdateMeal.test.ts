@@ -1,7 +1,13 @@
+import TagRepositoryMemory from "../../doubles/TagRepositoryMemory";
+import { DINNER_TAG_ID, LUNCH_TAG_ID } from "../../doubles/systemTags";
 import SystemClock from "../../../src/infra/clock/SystemClock";
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import UpdateMealUseCase from "../../../src/application/usecase/meal/UpdateMeal";
-import { ItemNotFoundError, MealNotFoundError } from "../../../src/domain/error/DomainError";
+import {
+  ItemNotFoundError,
+  MealNotFoundError,
+  TagNotFoundError,
+} from "../../../src/domain/error/DomainError";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
 import { createItemReaderWithFood } from "./mealFixtures";
 
@@ -10,6 +16,7 @@ const OTHER_USER_ID = 2;
 
 describe("UpdateMealUseCase", () => {
   let mealRepository: MealRepositoryMemory;
+  let tagRepository: TagRepositoryMemory;
   let createMeal: CreateMealUseCase;
   let updateMeal: UpdateMealUseCase;
   let riceId: number;
@@ -20,11 +27,17 @@ describe("UpdateMealUseCase", () => {
     mealRepository = new MealRepositoryMemory();
     const fixtures = createItemReaderWithFood();
     ({ riceId, eggId } = fixtures);
-    createMeal = new CreateMealUseCase(mealRepository, fixtures.itemReader, new SystemClock());
-    updateMeal = new UpdateMealUseCase(mealRepository, fixtures.itemReader);
+    tagRepository = new TagRepositoryMemory();
+    createMeal = new CreateMealUseCase(
+      mealRepository,
+      fixtures.itemReader,
+      tagRepository,
+      new SystemClock(),
+    );
+    updateMeal = new UpdateMealUseCase(mealRepository, fixtures.itemReader, tagRepository);
     ({ mealId: lunchId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      name: "Lunch",
+      tagId: LUNCH_TAG_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     }));
   });
@@ -32,7 +45,7 @@ describe("UpdateMealUseCase", () => {
   test("Should replace the items and recalculate the totals", async () => {
     const output = await updateMeal.execute(USER_ID, lunchId, {
       date: "2026-11-06",
-      name: "Lunch",
+      tagId: LUNCH_TAG_ID,
       description: "Rice and eggs",
       items: [
         { itemId: riceId, quantity: 150 },
@@ -59,7 +72,7 @@ describe("UpdateMealUseCase", () => {
 
     await updateMeal.execute(USER_ID, lunchId, {
       date: "2026-11-01",
-      name: "Lunch",
+      tagId: LUNCH_TAG_ID,
       items: [{ itemId: eggId, quantity: 1 }],
     });
 
@@ -68,17 +81,43 @@ describe("UpdateMealUseCase", () => {
     expect(saved?.getCreatedAt()).toBe(before);
   });
 
-  test("Should allow using another meal's name", async () => {
+  test("Should change the tag of the meal", async () => {
+    await updateMeal.execute(USER_ID, lunchId, {
+      date: "2026-11-06",
+      tagId: DINNER_TAG_ID,
+      items: [{ itemId: riceId, quantity: 100 }],
+    });
+
+    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getTag()).toEqual({
+      id: DINNER_TAG_ID,
+      name: "Jantar",
+    });
+  });
+
+  test("Should throw if the tag is not visible to the user and keep the meal unchanged", async () => {
+    const othersTag = tagRepository.addUserTag(OTHER_USER_ID, "Madrugada");
+
+    await expect(
+      updateMeal.execute(USER_ID, lunchId, {
+        date: "2026-11-06",
+        tagId: othersTag.getId(),
+        items: [{ itemId: riceId, quantity: 100 }],
+      }),
+    ).rejects.toThrow(TagNotFoundError);
+    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getTag().id).toBe(LUNCH_TAG_ID);
+  });
+
+  test("Should allow using another meal's tag", async () => {
     await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      name: "Dinner",
+      tagId: DINNER_TAG_ID,
       items: [{ itemId: eggId, quantity: 1 }],
     });
 
     await expect(
       updateMeal.execute(USER_ID, lunchId, {
         date: "2026-11-06",
-        name: "Dinner",
+        tagId: DINNER_TAG_ID,
         items: [{ itemId: riceId, quantity: 50 }],
       }),
     ).resolves.toMatchObject({ mealId: lunchId });
@@ -88,7 +127,7 @@ describe("UpdateMealUseCase", () => {
     await expect(
       updateMeal.execute(USER_ID, 999, {
         date: "2026-11-06",
-        name: "Lunch",
+        tagId: LUNCH_TAG_ID,
         items: [{ itemId: riceId, quantity: 50 }],
       }),
     ).rejects.toThrow(MealNotFoundError);
@@ -98,7 +137,7 @@ describe("UpdateMealUseCase", () => {
     await expect(
       updateMeal.execute(USER_ID, lunchId, {
         date: "2026-11-06",
-        name: "Lunch",
+        tagId: LUNCH_TAG_ID,
         items: [{ itemId: 999, quantity: 50 }],
       }),
     ).rejects.toThrow(ItemNotFoundError);
@@ -109,10 +148,10 @@ describe("UpdateMealUseCase", () => {
     await expect(
       updateMeal.execute(OTHER_USER_ID, lunchId, {
         date: "2026-11-06",
-        name: "Stolen",
+        tagId: DINNER_TAG_ID,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
     ).rejects.toThrow(MealNotFoundError);
-    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getName()).toBe("Lunch");
+    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getTag().id).toBe(LUNCH_TAG_ID);
   });
 });

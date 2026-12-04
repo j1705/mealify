@@ -1,3 +1,5 @@
+import TagRepositoryMemory from "../../doubles/TagRepositoryMemory";
+import { LUNCH_TAG_ID } from "../../doubles/systemTags";
 import SystemClock from "../../../src/infra/clock/SystemClock";
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import DeleteMealUseCase from "../../../src/application/usecase/meal/DeleteMeal";
@@ -19,10 +21,11 @@ describe("DeleteMealUseCase", () => {
     ({ mealId: lunchId } = await new CreateMealUseCase(
       mealRepository,
       itemRepository,
+      new TagRepositoryMemory(),
       new SystemClock(),
     ).execute(USER_ID, {
       date: "2026-11-06",
-      name: "Lunch",
+      tagId: LUNCH_TAG_ID,
       items: [{ itemId: riceId, quantity: 150 }],
     }));
     deleteMeal = new DeleteMealUseCase(mealRepository);

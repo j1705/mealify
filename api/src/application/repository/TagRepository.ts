@@ -1,0 +1,9 @@
+import Tag from "../../domain/entity/Tag";
+
+export interface TagReader {
+  getVisibleTag(userId: number, tagId: number): Promise<Tag | null>;
+}
+
+export default interface TagRepository extends TagReader {
+  getVisibleTags(userId: number): Promise<Tag[]>;
+}

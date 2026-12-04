@@ -20,8 +20,10 @@ describe("ItemRepositoryDatabase", () => {
       },
       async markAsUsedInMeal(itemId, userId) {
         const [meal] = await connection.query<{ id: number }>(
-          `insert into meals (user_id, name, date, calories, protein, carbohydrate, fat)
-           values ($1, 'Contract meal', current_date, 0, 0, 0, 0) returning id`,
+          `insert into meals (user_id, tag_id, date, calories, protein, carbohydrate, fat)
+           values ($1, (select id from tags where user_id is null order by position limit 1),
+                   current_date, 0, 0, 0, 0)
+           returning id`,
           [userId],
         );
         mealIdsUsingItems.push(meal!.id);

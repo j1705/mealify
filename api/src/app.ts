@@ -16,18 +16,21 @@ import GetDailyTotalsUseCase from "./application/usecase/meal/GetDailyTotals";
 import GetMealUseCase from "./application/usecase/meal/GetMeal";
 import GetMealsUseCase from "./application/usecase/meal/GetMeals";
 import UpdateMealUseCase from "./application/usecase/meal/UpdateMeal";
+import GetTagsUseCase from "./application/usecase/tag/GetTags";
 import CryptoSessionTokens from "./infra/auth/CryptoSessionTokens";
 import ScryptPasswordHasher from "./infra/auth/ScryptPasswordHasher";
 import SystemClock from "./infra/clock/SystemClock";
 import AuthController from "./infra/controller/AuthController";
 import ItemController from "./infra/controller/ItemController";
 import MealController from "./infra/controller/MealController";
+import TagController from "./infra/controller/TagController";
 import DatabaseConnection from "./infra/database/DatabaseConnection";
 import HttpServer, { ExpressAdapter } from "./infra/http/HttpServer";
 import RequestAuthenticator from "./infra/http/RequestAuthenticator";
 import SessionCookie from "./infra/http/SessionCookie";
 import ItemRepositoryDatabase from "./infra/repositoryDatabase/item/ItemRepositoryDatabase";
 import MealRepositoryDatabase from "./infra/repositoryDatabase/meal/MealRepositoryDatabase";
+import TagRepositoryDatabase from "./infra/repositoryDatabase/tag/TagRepositoryDatabase";
 import SessionRepositoryDatabase from "./infra/repositoryDatabase/session/SessionRepositoryDatabase";
 import UserRepositoryDatabase from "./infra/repositoryDatabase/user/UserRepositoryDatabase";
 
@@ -43,6 +46,7 @@ export function buildApp(
   const httpServer = new ExpressAdapter(corsOrigin);
   const itemRepository = new ItemRepositoryDatabase(connection);
   const mealRepository = new MealRepositoryDatabase(connection);
+  const tagRepository = new TagRepositoryDatabase(connection);
   const userRepository = new UserRepositoryDatabase(connection);
   const sessionRepository = new SessionRepositoryDatabase(connection);
   const clock = new SystemClock();
@@ -79,13 +83,15 @@ export function buildApp(
   new MealController(
     httpServer,
     authenticator,
-    new CreateMealUseCase(mealRepository, itemRepository, clock),
+    new CreateMealUseCase(mealRepository, itemRepository, tagRepository, clock),
     new GetMealsUseCase(mealRepository),
     new GetMealUseCase(mealRepository),
-    new UpdateMealUseCase(mealRepository, itemRepository),
+    new UpdateMealUseCase(mealRepository, itemRepository, tagRepository),
     new DeleteMealUseCase(mealRepository),
     new GetDailyTotalsUseCase(mealRepository),
   );
+
+  new TagController(httpServer, authenticator, new GetTagsUseCase(tagRepository));
 
   return httpServer;
 }

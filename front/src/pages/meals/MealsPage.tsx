@@ -2,10 +2,10 @@ import { useState } from "react";
 import listStyles from "../ListPage.module.css";
 import MealsTable from "../../components/meals/MealsTable";
 import { useDeleteConfirmation } from "../../hooks/useDeleteConfirmation";
-import { usePagedSearch } from "../../hooks/usePagedSearch";
+import { usePagedSearch, type PageQuery } from "../../hooks/usePagedSearch";
+import { useTags } from "../../hooks/useTags";
 import { deleteMeal, listMeals } from "../../services/mealService";
 import type { Meal } from "../../types/Meal";
-import { MAX_SEARCH_LENGTH } from "../../utils/validation";
 import PageHeader from "../../components/ui/PageHeader";
 import Toolbar from "../../components/ui/Toolbar";
 import Button from "../../components/ui/Button";
@@ -14,14 +14,21 @@ import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import Pagination from "../../components/ui/Pagination";
+import Select from "../../components/ui/Select";
 import { SkeletonRows } from "../../components/ui/Skeleton";
 import { MealsIcon, PlusIcon, SearchIcon } from "../../components/ui/icons";
 
 const PAGE_SIZE = 8;
+const ALL_TAGS = "";
+
+function listMealsWithTag({ search: tagFilter, ...query }: PageQuery, signal: AbortSignal) {
+  return listMeals({ ...query, tagId: tagFilter ? Number(tagFilter) : undefined }, signal);
+}
 
 export default function MealsPage() {
-  const [search, setSearch] = useState("");
+  const [tagFilter, setTagFilter] = useState(ALL_TAGS);
   const [page, setPage] = useState(1);
+  const { tags } = useTags();
 
   const {
     items: meals,
@@ -30,11 +37,11 @@ export default function MealsPage() {
     searchedTerm,
     error,
     reload,
-  } = usePagedSearch(listMeals, { search, page, limit: PAGE_SIZE });
+  } = usePagedSearch(listMealsWithTag, { search: tagFilter, page, limit: PAGE_SIZE });
   const firstLoad = searchedTerm === null;
 
-  function handleSearchChange(value: string) {
-    setSearch(value);
+  function handleTagFilterChange(value: string) {
+    setTagFilter(value);
     setPage(1);
   }
 
@@ -49,7 +56,7 @@ export default function MealsPage() {
     },
   });
 
-  const isBaseEmpty = searchedTerm === "" && total === 0;
+  const isBaseEmpty = searchedTerm === ALL_TAGS && total === 0;
   const hasResults = meals.length > 0;
 
   return (
@@ -64,13 +71,21 @@ export default function MealsPage() {
         }
       />
 
-      {(!isBaseEmpty || search !== "") && (
-        <Toolbar
-          searchValue={search}
-          onSearchChange={handleSearchChange}
-          searchPlaceholder="Buscar refeição..."
-          searchMaxLength={MAX_SEARCH_LENGTH}
-        />
+      {(!isBaseEmpty || tagFilter !== ALL_TAGS) && (
+        <Toolbar>
+          <Select
+            aria-label="Filtrar por tipo"
+            value={tagFilter}
+            onChange={(e) => handleTagFilterChange(e.target.value)}
+          >
+            <option value={ALL_TAGS}>Todos os tipos</option>
+            {tags.map((tag) => (
+              <option key={tag.id} value={String(tag.id)}>
+                {tag.name}
+              </option>
+            ))}
+          </Select>
+        </Toolbar>
       )}
 
       <Card padded={false}>
@@ -109,10 +124,10 @@ export default function MealsPage() {
           <EmptyState
             icon={<SearchIcon size={26} />}
             title="Nenhuma refeição encontrada"
-            description="Tente ajustar a busca ou registre uma nova refeição."
+            description="Tente outro tipo ou registre uma nova refeição."
             action={
-              <Button variant="secondary" onClick={() => handleSearchChange("")}>
-                Limpar busca
+              <Button variant="secondary" onClick={() => handleTagFilterChange(ALL_TAGS)}>
+                Limpar filtro
               </Button>
             }
           />
@@ -136,7 +151,7 @@ export default function MealsPage() {
 
       <ConfirmDialog
         open={deletion.target !== null}
-        title={`Excluir "${deletion.target?.name}"?`}
+        title={`Excluir "${deletion.target?.tag.name}"?`}
         description="Essa ação não pode ser desfeita."
         loading={deletion.deleting}
         onConfirm={deletion.confirm}

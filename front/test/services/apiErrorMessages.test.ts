@@ -7,6 +7,8 @@ describe("translateApiMessage", () => {
     ["Item is used in a meal", "Este item está em uso em uma refeição e não pode ser excluído."],
     ["Item not found", "Item não encontrado."],
     ["Meal not found", "Refeição não encontrada."],
+    ["Tag not found", "Tipo de refeição não encontrado."],
+    ["Invalid tag id", "Selecione o tipo da refeição."],
     ["Meal must have at least one item", "A refeição precisa ter pelo menos um item."],
     ["Invalid quantity", "A quantidade de cada item deve ser maior que 0."],
     ["Invalid date", "Data inválida."],

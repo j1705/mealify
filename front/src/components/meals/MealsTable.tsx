@@ -17,7 +17,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
       <table className={[table.table, table.list, table.stacked].join(" ")}>
         <thead>
           <tr>
-            <th>Nome</th>
+            <th>Refeição</th>
             <th>Data</th>
             <th className={table.numeric}>Calorias</th>
             <th className={table.numeric}>Proteínas</th>
@@ -31,10 +31,13 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
             const { protein, carbohydrate, fat } = meal.macronutrients;
             return (
               <tr key={meal.id}>
-                <td className={table.name} data-label="Nome">
+                <td className={table.name} data-label="Refeição">
                   <Link to={`/meals/${meal.id}`} className={styles.rowLink}>
-                    {meal.name}
+                    {meal.tag.name}
                   </Link>
+                  {meal.description && (
+                    <span className={styles.description}>{meal.description}</span>
+                  )}
                 </td>
                 <td data-label="Data">{formatDateBR(meal.date)}</td>
                 <td className={table.numeric} data-label="Calorias">
@@ -53,7 +56,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
                   <Link
                     to={`/meals/${meal.id}/edit`}
                     className={table.actionButton}
-                    aria-label={`Editar ${meal.name}`}
+                    aria-label={`Editar ${meal.tag.name}`}
                     title="Editar"
                   >
                     <EditIcon size={16} />
@@ -62,7 +65,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
                     type="button"
                     className={[table.actionButton, table.deleteButton].join(" ")}
                     onClick={() => onDelete(meal)}
-                    aria-label={`Excluir ${meal.name}`}
+                    aria-label={`Excluir ${meal.tag.name}`}
                     title="Excluir"
                   >
                     <TrashIcon size={16} />
