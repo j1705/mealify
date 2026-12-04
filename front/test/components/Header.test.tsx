@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import Header from "../../src/components/layout/Header";
 import { renderWithAuth } from "../renderWithAuth";
 
-const ana = { userId: 1, email: "ana@example.com" };
+const ana = { userId: 1, email: "ana@example.com", name: "Ana Silva" };
 
 describe("Header", () => {
   test("shows the email of the logged in user", () => {

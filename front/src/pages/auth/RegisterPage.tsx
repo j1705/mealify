@@ -14,16 +14,20 @@ import {
   EMAIL_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  PERSON_NAME_MAX_LENGTH,
   validateEmail,
   validateNewPassword,
+  validatePersonName,
 } from "../../utils/validation";
 
-type RegisterFormValues = { email: string; password: string; confirmation: string };
+type RegisterFormValues = { name: string; email: string; password: string; confirmation: string };
 
-const EMPTY_VALUES: RegisterFormValues = { email: "", password: "", confirmation: "" };
+const EMPTY_VALUES: RegisterFormValues = { name: "", email: "", password: "", confirmation: "" };
 
 function validate(values: RegisterFormValues): FieldErrors<RegisterFormValues> {
   const errors: FieldErrors<RegisterFormValues> = {};
+  const nameError = validatePersonName(values.name);
+  if (nameError) errors.name = nameError;
   const emailError = validateEmail(values.email);
   if (emailError) errors.email = emailError;
   const passwordError = validateNewPassword(values.password);
@@ -39,7 +43,12 @@ export default function RegisterPage() {
   const { redirectTo, keepingNext } = useAuthRedirect();
   const [values, setValues] = useState(EMPTY_VALUES);
   const { submitting, error, submit } = useAuthSubmit(
-    () => auth.register({ email: values.email.trim(), password: values.password }),
+    () =>
+      auth.register({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        password: values.password,
+      }),
     () => {
       showToast("Conta criada com sucesso!");
       navigate(redirectTo, { replace: true });
@@ -67,6 +76,18 @@ export default function RegisterPage() {
       }
     >
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
+        <Field label="Nome" htmlFor="register-name" required error={errors.name}>
+          <Input
+            id="register-name"
+            type="text"
+            autoComplete="name"
+            maxLength={PERSON_NAME_MAX_LENGTH}
+            value={values.name}
+            onChange={(e) => update("name", e.target.value)}
+            invalid={!!errors.name}
+          />
+        </Field>
+
         <Field label="E-mail" htmlFor="register-email" required error={errors.email}>
           <Input
             id="register-email"

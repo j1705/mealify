@@ -7,10 +7,12 @@ import {
   NAME_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  PERSON_NAME_MAX_LENGTH,
   validateDescription,
   validateEmail,
   validateName,
   validateNewPassword,
+  validatePersonName,
 } from "../../src/utils/validation";
 
 describe("validateName", () => {
@@ -50,6 +52,28 @@ describe("validateDescription", () => {
   test("refuses more than 500 characters", () => {
     expect(validateDescription("a".repeat(501))).toBe(
       "A descrição deve ter no máximo 500 caracteres.",
+    );
+  });
+});
+
+describe("validatePersonName", () => {
+  test("mirrors the API person name limit", () => {
+    expect(PERSON_NAME_MAX_LENGTH).toBe(100);
+  });
+
+  test.each(["J", "Julio Calheiros", "  Julio  "])("accepts %p", (name) => {
+    expect(validatePersonName(name)).toBeUndefined();
+  });
+
+  test.each(["", "   ", "\t"])("asks for the name when it is blank (%p)", (name) => {
+    expect(validatePersonName(name)).toBe("Informe o nome.");
+  });
+
+  test("counts the length after trimming the ends and collapsing repeated spaces", () => {
+    const name = `${"a".repeat(49)}     ${"b".repeat(50)}`;
+    expect(validatePersonName(name)).toBeUndefined();
+    expect(validatePersonName(`a${name}`)).toBe(
+      `O nome deve ter no máximo ${PERSON_NAME_MAX_LENGTH} caracteres.`,
     );
   });
 });

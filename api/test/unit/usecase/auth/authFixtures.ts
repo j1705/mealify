@@ -7,6 +7,7 @@ import UserRepositoryMemory from "../../../doubles/UserRepositoryMemory";
 
 export const now = new Date("2026-11-22T12:00:00.000Z");
 export const credentials = { email: "ana@example.com", password: "correct horse" };
+export const registration = { name: "Ana Silva", ...credentials };
 
 export function authContext(clock = new FixedClock(now)) {
   const userRepository = new UserRepositoryMemory();

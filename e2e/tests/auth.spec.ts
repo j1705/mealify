@@ -1,4 +1,4 @@
-import { expect, PASSWORD, registerThrough, test, uniqueEmail } from "./fixtures";
+import { expect, PASSWORD, registerThrough, test, uniqueEmail, USER_NAME } from "./fixtures";
 
 test.describe("Auth", () => {
   test.use({ loggedIn: false });
@@ -7,6 +7,7 @@ test.describe("Auth", () => {
     const email = uniqueEmail();
 
     await page.goto("/register");
+    await page.getByLabel("Nome").fill(USER_NAME);
     await page.getByLabel("E-mail").fill(email);
     await page.getByLabel("Senha", { exact: false }).first().fill(PASSWORD);
     await page.getByLabel("Confirmar senha").fill(PASSWORD);
@@ -49,6 +50,7 @@ test.describe("Auth", () => {
     const email = await registerThrough(api, uniqueEmail("e2e-taken"));
 
     await page.goto("/register");
+    await page.getByLabel("Nome").fill(USER_NAME);
     await page.getByLabel("E-mail").fill(email);
     await page.getByLabel("Senha", { exact: false }).first().fill(PASSWORD);
     await page.getByLabel("Confirmar senha").fill(PASSWORD);

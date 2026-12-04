@@ -21,6 +21,18 @@ export function validateDescription(description: string): string | undefined {
   return undefined;
 }
 
+export const PERSON_NAME_MAX_LENGTH = 100;
+
+const WHITESPACE_RUN = /\s+/g;
+
+export function validatePersonName(name: string): string | undefined {
+  const length = name.trim().replace(WHITESPACE_RUN, " ").length;
+  if (length === 0) return "Informe o nome.";
+  if (length > PERSON_NAME_MAX_LENGTH)
+    return `O nome deve ter no máximo ${PERSON_NAME_MAX_LENGTH} caracteres.`;
+  return undefined;
+}
+
 export const EMAIL_MAX_LENGTH = 254;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 72;

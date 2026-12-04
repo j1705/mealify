@@ -1,4 +1,8 @@
-import { CredentialsInput, SessionOutput } from "../../application/usecase/auth/AuthInputOutput";
+import {
+  LoginInput,
+  RegisterInput,
+  SessionOutput,
+} from "../../application/usecase/auth/AuthInputOutput";
 import GetCurrentUserUseCase from "../../application/usecase/auth/GetCurrentUser";
 import LoginUseCase from "../../application/usecase/auth/Login";
 import LogoutUseCase from "../../application/usecase/auth/Logout";
@@ -25,11 +29,12 @@ export default class AuthController {
     httpServer.register(
       "post",
       "/auth/register",
-      async ({ body }) => respondWithSession(await registerUser.execute(credentials(body))),
+      async ({ body }) =>
+        respondWithSession(await registerUser.execute(fieldsOf<RegisterInput>(body))),
       201,
     );
     httpServer.register("post", "/auth/login", async ({ body }) =>
-      respondWithSession(await login.execute(credentials(body))),
+      respondWithSession(await login.execute(fieldsOf<LoginInput>(body))),
     );
     httpServer.register(
       "post",
@@ -48,6 +53,6 @@ export default class AuthController {
   }
 }
 
-function credentials(body: unknown): CredentialsInput {
-  return typeof body === "object" && body !== null ? body : {};
+function fieldsOf<Input extends object>(body: unknown): Input {
+  return (typeof body === "object" && body !== null ? body : {}) as Input;
 }

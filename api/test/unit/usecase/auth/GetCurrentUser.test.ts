@@ -5,15 +5,15 @@ import UserRepositoryMemory from "../../../doubles/UserRepositoryMemory";
 import { now } from "./authFixtures";
 
 describe("GetCurrentUserUseCase", () => {
-  test("Should answer the id and email of the user, never the password hash", async () => {
+  test("Should answer the id, email and name of the user, never the password hash", async () => {
     const userRepository = new UserRepositoryMemory();
     const { userId } = await userRepository.saveUser(
-      User.create({ email: "ana@example.com", passwordHash: "hash" }, now),
+      User.create({ name: "Ana Silva", email: "ana@example.com", passwordHash: "hash" }, now),
     );
 
     const output = await new GetCurrentUserUseCase(userRepository).execute(userId);
 
-    expect(output).toEqual({ userId, email: "ana@example.com" });
+    expect(output).toEqual({ userId, email: "ana@example.com", name: "Ana Silva" });
   });
 
   test("Should require authentication again if the user no longer exists", async () => {

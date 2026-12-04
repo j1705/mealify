@@ -6,6 +6,7 @@ import { isUniqueViolation } from "../../database/postgresErrors";
 
 type UserRow = {
   id: number;
+  name: string;
   email: string;
   password_hash: string;
   created_at: Date;
@@ -17,8 +18,8 @@ export default class UserRepositoryDatabase implements UserRepository {
   async saveUser(user: User): Promise<{ userId: number }> {
     try {
       const [row] = await this.connection.query<{ id: number }>(
-        `insert into users (email, password_hash, created_at) values ($1, $2, $3) returning id`,
-        [user.getEmail(), user.getPasswordHash(), user.getCreatedAt()],
+        `insert into users (name, email, password_hash, created_at) values ($1, $2, $3, $4) returning id`,
+        [user.getName(), user.getEmail(), user.getPasswordHash(), user.getCreatedAt()],
       );
       return { userId: row!.id };
     } catch (error) {
@@ -46,6 +47,7 @@ export default class UserRepositoryDatabase implements UserRepository {
 function toUser(row: UserRow): User {
   return new User({
     id: row.id,
+    name: row.name,
     email: row.email,
     passwordHash: row.password_hash,
     createdAt: row.created_at,

@@ -10,27 +10,30 @@ function stubFetch(status: number, body?: unknown) {
 }
 
 const credentials = { email: "ana@example.com", password: "correct horse" };
-const ana = { userId: 1, email: "ana@example.com" };
+const registration = { name: "Ana Silva", ...credentials };
+const ana = { userId: 1, email: "ana@example.com", name: "Ana Silva" };
 
 describe("authService", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  test("registers with the credentials and returns the new user", async () => {
+  test("registers with the name and credentials and returns the new user", async () => {
     const fetchMock = stubFetch(201, ana);
 
-    await expect(registerUser(credentials)).resolves.toEqual(ana);
+    await expect(registerUser(registration)).resolves.toEqual(ana);
     expect(fetchMock).toHaveBeenCalledWith(
       `${API_URL}/auth/register`,
-      expect.objectContaining({ method: "POST", body: JSON.stringify(credentials) }),
+      expect.objectContaining({ method: "POST", body: JSON.stringify(registration) }),
     );
   });
 
   test("explains in Portuguese why the registration failed", async () => {
     stubFetch(409, { message: "Email already registered" });
 
-    await expect(registerUser(credentials)).rejects.toThrow("Já existe uma conta com esse e-mail.");
+    await expect(registerUser(registration)).rejects.toThrow(
+      "Já existe uma conta com esse e-mail.",
+    );
   });
 
   test("logs in with the credentials and returns the user", async () => {

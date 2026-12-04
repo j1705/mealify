@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as authService from "../../services/authService";
 import { onUnauthorized } from "../../services/http";
-import type { Credentials, User } from "../../types/User";
+import type { Credentials, RegistrationData, User } from "../../types/User";
 import { AuthContext, type AuthStatus } from "./authContext";
 
 type Session = { status: AuthStatus; user: User | null; loggedOut: boolean };
@@ -37,8 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(authenticated(await authService.login(credentials)));
   }, []);
 
-  const register = useCallback(async (credentials: Credentials) => {
-    setSession(authenticated(await authService.registerUser(credentials)));
+  const register = useCallback(async (registration: RegistrationData) => {
+    setSession(authenticated(await authService.registerUser(registration)));
   }, []);
 
   const logout = useCallback(async () => {

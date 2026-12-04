@@ -8,8 +8,9 @@ import { request } from "../../../src/services/http";
 
 vi.mock("../../../src/services/authService");
 
-const ana = { userId: 1, email: "ana@example.com" };
+const ana = { userId: 1, email: "ana@example.com", name: "Ana Silva" };
 const credentials = { email: "ana@example.com", password: "correct horse" };
+const registration = { name: "Ana Silva", ...credentials };
 
 function Probe() {
   const auth = useAuth();
@@ -23,7 +24,7 @@ function Probe() {
       <span data-testid="logged-out">{String(auth.loggedOut)}</span>
       <span data-testid="error">{error ?? ""}</span>
       <button onClick={run(() => auth.login(credentials))}>login</button>
-      <button onClick={run(() => auth.register(credentials))}>register</button>
+      <button onClick={run(() => auth.register(registration))}>register</button>
       <button onClick={run(() => auth.logout())}>logout</button>
     </div>
   );
@@ -79,9 +80,9 @@ describe("AuthProvider", () => {
   });
 
   test.each([
-    ["login", login],
-    ["register", registerUser],
-  ] as const)("becomes authenticated after %s", async (button, action) => {
+    ["login", login, credentials],
+    ["register", registerUser, registration],
+  ] as const)("becomes authenticated after %s", async (button, action, input) => {
     vi.mocked(action).mockResolvedValue(ana);
     renderProbe();
     await waitFor(() => expect(status()).toBe("anonymous"));
@@ -89,7 +90,7 @@ describe("AuthProvider", () => {
     fireEvent.click(screen.getByText(button));
 
     await waitFor(() => expect(status()).toBe("authenticated"));
-    expect(action).toHaveBeenCalledWith(credentials);
+    expect(action).toHaveBeenCalledWith(input);
     expect(email()).toBe("ana@example.com");
   });
 

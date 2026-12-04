@@ -1,7 +1,7 @@
 import LoginUseCase from "../../../../src/application/usecase/auth/Login";
 import User from "../../../../src/domain/entity/User";
 import { InvalidCredentialsError } from "../../../../src/domain/error/DomainError";
-import { authContext, credentials, now } from "./authFixtures";
+import { authContext, credentials, now, registration } from "./authFixtures";
 
 describe("LoginUseCase", () => {
   let context: ReturnType<typeof authContext>;
@@ -12,6 +12,7 @@ describe("LoginUseCase", () => {
     await context.userRepository.saveUser(
       User.create(
         {
+          name: registration.name,
           email: credentials.email,
           passwordHash: await context.passwordHasher.hash(credentials.password),
         },
@@ -28,7 +29,12 @@ describe("LoginUseCase", () => {
   test("Should log in with the right credentials and open a session", async () => {
     const output = await login.execute(credentials);
 
-    expect(output).toEqual({ userId: 1, email: credentials.email, sessionToken: "token-1" });
+    expect(output).toEqual({
+      userId: 1,
+      email: credentials.email,
+      name: registration.name,
+      sessionToken: "token-1",
+    });
     const session = await context.sessionRepository.getSessionByTokenHash("digest:token-1");
     expect(session?.getUserId()).toBe(1);
   });
