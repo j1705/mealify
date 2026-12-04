@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Credentials, User } from "../../types/User";
+import type { Credentials, RegistrationData, User } from "../../types/User";
 
 export type AuthStatus = "loading" | "anonymous" | "authenticated";
 
@@ -8,7 +8,7 @@ export type AuthContextValue = {
   user: User | null;
   loggedOut: boolean;
   login: (credentials: Credentials) => Promise<void>;
-  register: (credentials: Credentials) => Promise<void>;
+  register: (registration: RegistrationData) => Promise<void>;
   logout: () => Promise<void>;
 };
 

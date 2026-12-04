@@ -1,6 +1,7 @@
 import { ApiResponse, sessionCookieOf, startTestApi, TestApi, uniqueEmail } from "./testApi";
 
 const PASSWORD = "correct horse battery";
+const NAME = "Ana Silva";
 const THIRTY_DAYS_IN_SECONDS = 30 * 24 * 60 * 60;
 
 describe("Auth API", () => {
@@ -14,8 +15,8 @@ describe("Auth API", () => {
     await api.stop();
   });
 
-  async function register(email = uniqueEmail(), password = PASSWORD) {
-    const response = await api.request("POST", "/auth/register", { email, password });
+  async function register(email = uniqueEmail(), password = PASSWORD, name = NAME) {
+    const response = await api.request("POST", "/auth/register", { name, email, password });
     if (response.status === 201) api.trackUser(response.body.userId);
     return response;
   }
@@ -31,13 +32,13 @@ describe("Auth API", () => {
   }
 
   describe("POST /auth/register", () => {
-    test("Should register the user with the normalized email, without exposing the token", async () => {
+    test("Should register the user with the normalized name and email, without exposing the token", async () => {
       const email = uniqueEmail();
 
-      const response = await register(` ${email.toUpperCase()} `);
+      const response = await register(` ${email.toUpperCase()} `, PASSWORD, "  Ana   Silva ");
 
       expect(response.status).toBe(201);
-      expect(response.body).toEqual({ userId: expect.any(Number), email });
+      expect(response.body).toEqual({ userId: expect.any(Number), email, name: NAME });
     });
 
     test("Should open a session through an HttpOnly, SameSite=Lax cookie lasting thirty days", async () => {
@@ -64,14 +65,20 @@ describe("Auth API", () => {
     });
 
     test.each([
-      [{ email: "ana", password: PASSWORD }, "Invalid email."],
+      [{ email: "ana@example.com", password: PASSWORD }, "Name is required."],
+      [{ name: "   ", email: "ana@example.com", password: PASSWORD }, "Name is required."],
       [
-        { email: "ana@example.com", password: "short" },
+        { name: "a".repeat(101), email: "ana@example.com", password: PASSWORD },
+        "Name must not exceed 100 characters.",
+      ],
+      [{ name: NAME, email: "ana", password: PASSWORD }, "Invalid email."],
+      [
+        { name: NAME, email: "ana@example.com", password: "short" },
         "Password must be at least 8 characters long.",
       ],
-      [{}, "Email is required."],
-      [[], "Email is required."],
-    ])("Should answer 422 for invalid credentials: %p", async (body, message) => {
+      [{}, "Name is required."],
+      [[], "Name is required."],
+    ])("Should answer 422 for invalid registration data: %p", async (body, message) => {
       const response = await api.request("POST", "/auth/register", body);
 
       expect(response.status).toBe(422);
@@ -82,18 +89,19 @@ describe("Auth API", () => {
       const response = await api.send("POST", "/auth/register");
 
       expect(response.status).toBe(422);
-      expect(response.body).toEqual({ message: "Email is required." });
+      expect(response.body).toEqual({ message: "Name is required." });
     });
   });
 
   describe("GET /auth/me", () => {
-    test("Should answer the user of the session", async () => {
+    test("Should answer the user of the session, with the name", async () => {
       const registered = await register();
 
       const response = await me(sessionCookieOf(registered));
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual(registered.body);
+      expect(response.body.name).toBe(NAME);
     });
 
     test.each([
@@ -146,6 +154,7 @@ describe("Auth API", () => {
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual(registered.body);
+      expect(response.body.name).toBe(NAME);
       const cookie = sessionCookieOf(response);
       expect(cookie).not.toBe(sessionCookieOf(registered));
       expect((await me(cookie)).body).toEqual(registered.body);

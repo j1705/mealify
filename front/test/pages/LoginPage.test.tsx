@@ -93,7 +93,10 @@ describe("LoginPage", () => {
   test("sends an already logged in user straight to the next page", async () => {
     renderWithAuth(<LoginPage />, {
       route: "/login?next=%2Fitems",
-      auth: { status: "authenticated", user: { userId: 1, email: "ana@example.com" } },
+      auth: {
+        status: "authenticated",
+        user: { userId: 1, email: "ana@example.com", name: "Ana Silva" },
+      },
     });
 
     expect(await screen.findByTestId("location")).toHaveTextContent("/items");

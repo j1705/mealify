@@ -7,7 +7,8 @@ import CurrentLocation from "../../CurrentLocation";
 import { fakeAuth } from "../../fakeAuth";
 
 function renderAt(route: string, status: AuthStatus, loggedOut = false) {
-  const user = status === "authenticated" ? { userId: 1, email: "ana@example.com" } : null;
+  const user =
+    status === "authenticated" ? { userId: 1, email: "ana@example.com", name: "Ana Silva" } : null;
   render(
     <MemoryRouter initialEntries={[route]}>
       <AuthContext.Provider value={fakeAuth({ status, user, loggedOut })}>

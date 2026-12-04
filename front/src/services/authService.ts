@@ -1,12 +1,12 @@
-import type { Credentials, User } from "../types/User";
+import type { Credentials, RegistrationData, User } from "../types/User";
 import { ApiError, request } from "./http";
 
 const UNAUTHORIZED = 401;
 
-export function registerUser(credentials: Credentials): Promise<User> {
+export function registerUser(registration: RegistrationData): Promise<User> {
   return request<User>("/auth/register", "Não foi possível criar a conta", {
     method: "POST",
-    body: credentials,
+    body: registration,
   });
 }
 

@@ -72,13 +72,14 @@ class TestData {
 }
 
 export const PASSWORD = "correct horse battery";
+export const USER_NAME = "E2E User";
 
 export function uniqueEmail(label = "e2e") {
   return `${label}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
 }
 
 export async function registerThrough(api: APIRequestContext, email = uniqueEmail()) {
-  const response = await api.post("/auth/register", { data: { email, password: PASSWORD } });
+  const response = await api.post("/auth/register", { data: { name: USER_NAME, email, password: PASSWORD } });
   expect(response.status(), await response.text()).toBe(201);
   return email;
 }

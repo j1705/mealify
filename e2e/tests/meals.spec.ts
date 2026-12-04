@@ -1,5 +1,5 @@
 import { API_URL, APP_URL } from "../env";
-import { expect, PASSWORD, test, uniqueEmail } from "./fixtures";
+import { expect, PASSWORD, test, uniqueEmail, USER_NAME } from "./fixtures";
 
 test.describe("Meals", () => {
   test("creates a meal through the select, fixing an invalid quantity", async ({ page, data }) => {
@@ -159,7 +159,7 @@ test.describe("Meals", () => {
     const name = `Private lunch ${data.suffix}`;
     const mealId = await data.createMeal({ name, date: "2026-03-10", items: [{ itemId, quantity: 100 }] });
     const otherUser = await browser.newContext({ baseURL: APP_URL, locale: "pt-BR" });
-    const registration = await otherUser.request.post(`${API_URL}/auth/register`, { data: { email: uniqueEmail(), password: PASSWORD } });
+    const registration = await otherUser.request.post(`${API_URL}/auth/register`, { data: { name: USER_NAME, email: uniqueEmail(), password: PASSWORD } });
     expect(registration.status()).toBe(201);
     const page = await otherUser.newPage();
 

@@ -26,6 +26,7 @@ export default class UserRepositoryMemory implements UserRepository {
 function withId(user: User, id: number): User {
   return new User({
     id,
+    name: user.getName(),
     email: user.getEmail(),
     passwordHash: user.getPasswordHash(),
     createdAt: user.getCreatedAt(),

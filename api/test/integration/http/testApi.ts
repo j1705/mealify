@@ -47,7 +47,7 @@ export async function startTestApi() {
     const response = await request(
       "POST",
       "/auth/register",
-      { email: uniqueEmail(), password: TEST_PASSWORD },
+      { name: "Test User", email: uniqueEmail(), password: TEST_PASSWORD },
       NO_SESSION,
     );
     userIds.push(response.body.userId);

@@ -39,7 +39,11 @@ describe("App routes", () => {
   });
 
   test("opens the page for a logged in user", async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue({ userId: 1, email: "ana@example.com" });
+    vi.mocked(getCurrentUser).mockResolvedValue({
+      userId: 1,
+      email: "ana@example.com",
+      name: "Ana Silva",
+    });
 
     renderAppAt("/meals/7");
 

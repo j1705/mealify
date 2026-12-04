@@ -33,7 +33,9 @@ describe("UserRepositoryDatabase", () => {
     test("Should keep only one of two simultaneous registrations of the same email", async () => {
       const repository = new UserRepositoryDatabase(connection);
       const register = () =>
-        repository.saveUser(User.create({ email, passwordHash: "hash" }, new Date()));
+        repository.saveUser(
+          User.create({ name: "Ana Silva", email, passwordHash: "hash" }, new Date()),
+        );
 
       const results = await Promise.allSettled([register(), register()]);
 

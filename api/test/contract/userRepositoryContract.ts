@@ -32,7 +32,7 @@ export function describeUserRepositoryContract(
 
     async function save(email = uniqueEmail()) {
       const { userId } = await repository.saveUser(
-        User.create({ email, passwordHash: "stored-hash" }, createdAt),
+        User.create({ name: "Ana Silva", email, passwordHash: "stored-hash" }, createdAt),
       );
       createdUserIds.push(userId);
       return { userId, email };
@@ -44,6 +44,7 @@ export function describeUserRepositoryContract(
       const user = await repository.getUserById(userId);
 
       expect(user?.getId()).toBe(userId);
+      expect(user?.getName()).toBe("Ana Silva");
       expect(user?.getEmail()).toBe(email);
       expect(user?.getPasswordHash()).toBe("stored-hash");
       expect(user?.getCreatedAt()).toEqual(createdAt);
