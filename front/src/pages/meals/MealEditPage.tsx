@@ -62,7 +62,7 @@ export default function MealEditPage() {
 function MealEditForm({ mealId, initial }: { mealId: number; initial: MealFormValues }) {
   const navigate = useNavigate();
   const [values, setValues] = useState(initial);
-  const { tags, error: tagsError } = useTags();
+  const { tags, error: tagsError, createTag } = useTags();
   const { saving, error, submit } = useSaveAction({
     save: () => updateMeal(mealId, toMealInput(values)),
     successMessage: "Refeição atualizada com sucesso!",
@@ -76,6 +76,7 @@ function MealEditForm({ mealId, initial }: { mealId: number; initial: MealFormVa
         <MealForm
           tags={tags}
           tagsError={tagsError}
+          onCreateTag={createTag}
           values={values}
           onChange={setValues}
           onSubmit={submit}

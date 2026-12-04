@@ -100,7 +100,7 @@ describe("UpdateMealUseCase", () => {
     await expect(
       updateMeal.execute(USER_ID, lunchId, {
         date: "2026-11-06",
-        tagId: othersTag.getId(),
+        tagId: othersTag.getId()!,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
     ).rejects.toThrow(TagNotFoundError);

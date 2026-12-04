@@ -68,6 +68,33 @@ test.describe("Meals", () => {
     expect(saved?.tag.name).toBe("Almoço");
   });
 
+  test("creates a new tag in the meal form, refusing a system tag name", async ({ page, data }) => {
+    const rice = `Rice ${data.suffix}`;
+    await data.createItem({ name: rice, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
+
+    await page.goto("/meals/new");
+    await page.getByRole("button", { name: "Nova tag" }).click();
+    const newTag = page.getByRole("textbox", { name: "Nome da nova tag" });
+    await newTag.fill("almoco");
+    await newTag.press("Enter");
+    await expect(page.getByText("Já existe uma tag com esse nome.")).toBeVisible();
+
+    await newTag.fill("Pós-treino");
+    await newTag.press("Enter");
+    const postWorkout = page.getByRole("radio", { name: "Pós-treino" });
+    await expect(postWorkout).toHaveAttribute("aria-checked", "true");
+    await expect(newTag).toBeHidden();
+
+    await page.getByPlaceholder("Buscar item...").fill(rice);
+    await page.getByRole("button", { name: new RegExp(rice) }).click();
+    await page.getByRole("button", { name: "Salvar" }).click();
+
+    await expect(page.getByText("Refeição criada com sucesso!")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Pós-treino", exact: true })).toBeVisible();
+    await page.goto("/meals/new");
+    await expect(page.getByRole("radio", { name: "Pós-treino" })).toBeVisible();
+  });
+
   test("edits and deletes a meal", async ({ page, data }) => {
     const rice = `Rice ${data.suffix}`;
     const riceId = await data.createItem({

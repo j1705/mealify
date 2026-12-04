@@ -1,5 +1,6 @@
 import TagRepository from "../../src/application/repository/TagRepository";
 import Tag from "../../src/domain/entity/Tag";
+import { TagAlreadyRegisteredError } from "../../src/domain/error/DomainError";
 import { SYSTEM_TAG_NAMES } from "./systemTags";
 
 export default class TagRepositoryMemory implements TagRepository {
@@ -18,6 +19,17 @@ export default class TagRepositoryMemory implements TagRepository {
     return this.tags.find((tag) => tag.isSystem() && tag.getName() === name)!;
   }
 
+  async saveTag(tag: Tag): Promise<{ tagId: number }> {
+    const userId = tag.getUserId()!;
+    const sameName = foldCaseAndAccents(tag.getName());
+    const taken = this.tags.some(
+      (existing) =>
+        existing.isVisibleTo(userId) && foldCaseAndAccents(existing.getName()) === sameName,
+    );
+    if (taken) throw new TagAlreadyRegisteredError();
+    return { tagId: this.addUserTag(userId, tag.getName()).getId()! };
+  }
+
   async getVisibleTags(userId: number): Promise<Tag[]> {
     return this.tags.filter((tag) => tag.isVisibleTo(userId)).sort(byDayThenName);
   }
@@ -32,6 +44,13 @@ function byDayThenName(a: Tag, b: Tag): number {
   return (
     position(a) - position(b) ||
     a.getName().localeCompare(b.getName(), "pt-BR", { sensitivity: "base" }) ||
-    a.getId() - b.getId()
+    a.getId()! - b.getId()!
   );
+}
+
+function foldCaseAndAccents(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }

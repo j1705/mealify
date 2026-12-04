@@ -92,6 +92,20 @@ describe("Meal", () => {
     expect(meal.getTag()).toEqual({ id: 10, name: "Pré-treino" });
   });
 
+  test("Should throw if the tag was never persisted", () => {
+    expect(() =>
+      Meal.create(
+        {
+          userId: OWNER_ID,
+          date: "2026-11-06",
+          tag: Tag.create(OWNER_ID, "Pré-treino"),
+          items: [MealItem.create(rice, 1)],
+        },
+        new Date(),
+      ),
+    ).toThrow(new ValidationError("Tag must be persisted before use"));
+  });
+
   test("Should throw if the tag belongs to another user", () => {
     expect(() =>
       Meal.create(

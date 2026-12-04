@@ -21,6 +21,20 @@ describe("Tag", () => {
     expect(tag.isSystem()).toBe(false);
   });
 
+  test("Should create a new tag of a user, not yet persisted, with a normalized name", () => {
+    const tag = Tag.create(7, "  Pré   treino ");
+
+    expect(tag.getId()).toBeUndefined();
+    expect(tag.getUserId()).toBe(7);
+    expect(tag.getName()).toBe("Pré treino");
+    expect(tag.getPosition()).toBeNull();
+    expect(tag.isSystem()).toBe(false);
+  });
+
+  test("Should throw if a new tag has an invalid name", () => {
+    expect(() => Tag.create(7, "A")).toThrow(ValidationError);
+  });
+
   test("Should throw if the name is invalid", () => {
     expect(() => new Tag({ id: 1, userId: null, name: "", position: 1 })).toThrow(ValidationError);
   });

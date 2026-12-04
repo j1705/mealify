@@ -90,9 +90,10 @@ Corpo de criação e edição:
 
 Toda refeição tem um tipo, a tag. As tags do sistema valem para todos: Café da manhã, Lanche da manhã, Almoço, Lanche da tarde, Jantar e Ceia, com `position` de 1 a 6 na ordem do dia. Cada usuário pode ter também as próprias tags, que só ele vê.
 
-| Método e rota | Descrição                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /tags`   | Tags que o usuário pode usar: as do sistema na ordem do dia e depois as dele em ordem alfabética (`[{ id, name, system, position }]`) |
+| Método e rota | Descrição                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /tags`   | Tags que o usuário pode usar: as do sistema na ordem do dia e depois as dele em ordem alfabética (`[{ id, name, system, position }]`)                                      |
+| `POST /tags`  | Cria uma tag do usuário com `{ name }` (2 a 50 caracteres) e responde a tag (`201`). Nome igual ao de outra tag que ele vê, ignorando maiúsculas e acentos, responde `409` |
 
 ### Refeições
 
@@ -125,7 +126,7 @@ Os erros respondem `{ "message": "..." }`, em inglês. O front traduz essas mens
 | `400`  | Parâmetro ou corpo malformado (id, paginação, ordenação, data, JSON)            |
 | `401`  | Sem sessão válida ou credenciais erradas                                        |
 | `404`  | Item, refeição, tag ou rota não encontrados                                     |
-| `409`  | Conflito: nome de item ou e-mail repetido, ou item em uso                       |
+| `409`  | Conflito: nome de item, de tag ou e-mail repetido, ou item em uso               |
 | `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens…) |
 | `500`  | Erro inesperado                                                                 |
 

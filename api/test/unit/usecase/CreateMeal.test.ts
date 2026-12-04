@@ -90,7 +90,7 @@ describe("CreateMealUseCase", () => {
 
     const { mealId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: preWorkout.getId(),
+      tagId: preWorkout.getId()!,
       items: [{ itemId: riceId, quantity: 100 }],
     });
 
@@ -114,7 +114,7 @@ describe("CreateMealUseCase", () => {
     await expect(
       createMeal.execute(USER_ID, {
         date: "2026-11-06",
-        tagId: othersTag.getId(),
+        tagId: othersTag.getId()!,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
     ).rejects.toThrow(TagNotFoundError);

@@ -1,9 +1,10 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import MealCreatePage from "../../src/pages/meals/MealCreatePage";
 import { listItems } from "../../src/services/itemService";
 import { createMeal } from "../../src/services/mealService";
-import { listTags } from "../../src/services/tagService";
+import { createTag, listTags } from "../../src/services/tagService";
+import type { Tag } from "../../src/types/Tag";
 import { renderWithProviders } from "../renderWithProviders";
 import { preWorkoutTag, visibleTags } from "../tagFixtures";
 
@@ -48,6 +49,46 @@ describe("MealCreatePage", () => {
       "true",
     );
     expect(screen.getByRole("radio", { name: "Almoço" })).toHaveAttribute("aria-checked", "false");
+  });
+
+  test("creates a new tag right in the form and picks it", async () => {
+    const postWorkout = { id: 11, name: "Pós-treino", system: false, position: null };
+    vi.mocked(createTag).mockResolvedValue(postWorkout);
+    renderWithProviders(<MealCreatePage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Nova tag" }));
+    const input = screen.getByRole("textbox", { name: "Nome da nova tag" });
+    fireEvent.change(input, { target: { value: "Pós-treino" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    const created = await screen.findByRole("radio", { name: "Pós-treino" });
+    expect(createTag).toHaveBeenCalledWith("Pós-treino");
+    expect(created).toHaveAttribute("aria-checked", "true");
+    await waitFor(() =>
+      expect(screen.getByRole("radio", { name: "Almoço" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      ),
+    );
+  });
+
+  test("keeps what is typed elsewhere while the new tag is being created", async () => {
+    let answerCreation: (tag: Tag) => void = () => {};
+    vi.mocked(createTag).mockReturnValue(new Promise((resolve) => (answerCreation = resolve)));
+    renderWithProviders(<MealCreatePage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Nova tag" }));
+    const input = screen.getByRole("textbox", { name: "Nome da nova tag" });
+    fireEvent.change(input, { target: { value: "Pós-treino" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.change(screen.getByLabelText(/Descrição/), { target: { value: "Shake" } });
+    answerCreation({ id: 11, name: "Pós-treino", system: false, position: null });
+
+    expect(await screen.findByRole("radio", { name: "Pós-treino" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(screen.getByLabelText(/Descrição/)).toHaveValue("Shake");
   });
 
   test("asks for a tag when none is chosen", async () => {

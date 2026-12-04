@@ -33,6 +33,12 @@ export class ItemAlreadyRegisteredError extends ConflictError {
   }
 }
 
+export class TagAlreadyRegisteredError extends ConflictError {
+  constructor() {
+    super("Tag already registered");
+  }
+}
+
 export class EmailAlreadyRegisteredError extends ConflictError {
   constructor() {
     super("Email already registered");

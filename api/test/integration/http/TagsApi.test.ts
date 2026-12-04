@@ -44,6 +44,36 @@ describe("Tags API", () => {
     });
   });
 
+  test("POST /tags creates a tag of the user, listed only for them", async () => {
+    const me = await api.registerUser();
+    const other = await api.registerUser();
+
+    const created = await api.request("POST", "/tags", { name: " Pós-treino " }, me.cookie);
+
+    expect(created.status).toBe(201);
+    expect(created.body).toEqual({
+      id: expect.any(Number),
+      name: "Pós-treino",
+      system: false,
+      position: null,
+    });
+    const mine = await api.request("GET", "/tags", undefined, me.cookie);
+    const theirs = await api.request("GET", "/tags", undefined, other.cookie);
+    expect(mine.body.at(-1)).toEqual(created.body);
+    expect(theirs.body.map((tag: { id: number }) => tag.id)).not.toContain(created.body.id);
+  });
+
+  test.each([
+    ["a system tag name", "ALMOCO", 409, "Tag already registered"],
+    ["no name", undefined, 422, "Tag name is required."],
+    ["a too short name", "A", 422, "Tag name must be at least 2 characters long."],
+  ])("POST /tags with %s answers %i", async (_case, name, status, message) => {
+    const response = await api.request("POST", "/tags", { name });
+
+    expect(response.status).toBe(status);
+    expect(response.body).toEqual({ message });
+  });
+
   test("GET /tags answers 401 without a session", async () => {
     const response = await api.request("GET", "/tags", undefined, NO_SESSION);
 

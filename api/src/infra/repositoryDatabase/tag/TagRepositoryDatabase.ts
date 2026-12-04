@@ -1,6 +1,8 @@
 import TagRepository from "../../../application/repository/TagRepository";
 import Tag from "../../../domain/entity/Tag";
+import { TagAlreadyRegisteredError } from "../../../domain/error/DomainError";
 import DatabaseConnection from "../../database/DatabaseConnection";
+import { isUniqueViolation } from "../../database/postgresErrors";
 
 type TagRow = {
   id: number;
@@ -22,6 +24,28 @@ export default class TagRepositoryDatabase implements TagRepository {
       [userId],
     );
     return rows.map(toTag);
+  }
+
+  async saveTag(tag: Tag): Promise<{ tagId: number }> {
+    const rows = await this.connection
+      .query<{ id: number }>(
+        `insert into tags (user_id, name)
+         select $1, $2::text
+         where not exists (
+           select 1 from tags
+           where (user_id is null or user_id = $1)
+             and lower(unaccent(name)) = lower(unaccent($2::text))
+         )
+         returning id`,
+        [tag.getUserId(), tag.getName()],
+      )
+      .catch((error: unknown) => {
+        if (isUniqueViolation(error)) throw new TagAlreadyRegisteredError();
+        throw error;
+      });
+    const [row] = rows;
+    if (!row) throw new TagAlreadyRegisteredError();
+    return { tagId: row.id };
   }
 
   async getVisibleTag(userId: number, tagId: number): Promise<Tag | null> {

@@ -18,7 +18,7 @@ function emptyMeal(): MealFormValues {
 export default function MealCreatePage() {
   const navigate = useNavigate();
   const [typedValues, setValues] = useState<MealFormValues>(emptyMeal());
-  const { tags, error: tagsError } = useTags();
+  const { tags, error: tagsError, createTag } = useTags();
   const suggestedTagId = useMemo(
     () => suggestSystemTag(new Date().getHours(), tags)?.id ?? null,
     [tags],
@@ -44,6 +44,7 @@ export default function MealCreatePage() {
         <MealForm
           tags={tags}
           tagsError={tagsError}
+          onCreateTag={createTag}
           values={values}
           onChange={setValues}
           onSubmit={submit}

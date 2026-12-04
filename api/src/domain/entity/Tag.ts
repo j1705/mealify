@@ -1,14 +1,14 @@
 import TagName from "../vo/TagName";
 
 export type TagProps = {
-  id: number;
+  id?: number;
   userId: number | null;
   name: string;
   position: number | null;
 };
 
 export default class Tag {
-  private id: number;
+  private id: number | undefined;
   private userId: number | null;
   private name: TagName;
   private position: number | null;
@@ -18,6 +18,10 @@ export default class Tag {
     this.userId = userId;
     this.name = new TagName(name);
     this.position = position;
+  }
+
+  static create(userId: number, name: string) {
+    return new Tag({ userId, name, position: null });
   }
 
   isSystem() {

@@ -80,13 +80,15 @@ export default class Meal {
     ...props
   }: CreateMealProps & Pick<MealProps, "id" | "createdAt">) {
     if (items.length === 0) throw new ValidationError("Meal must have at least one item");
+    const tagId = tag.getId();
+    if (tagId === undefined) throw new ValidationError("Tag must be persisted before use");
     if (!tag.isVisibleTo(props.userId))
       throw new ValidationError("Tag must be visible to the meal owner");
     const total = (getValue: (item: MealItem) => number) =>
       items.reduce((sum, item) => sum + getValue(item), 0);
     return new Meal({
       ...props,
-      tag: { id: tag.getId(), name: tag.getName() },
+      tag: { id: tagId, name: tag.getName() },
       description: description ?? null,
       items,
       calories: total((item) => item.getCalories()),

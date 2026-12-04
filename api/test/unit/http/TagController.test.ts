@@ -1,4 +1,5 @@
 import AuthenticateUseCase from "../../../src/application/usecase/auth/Authenticate";
+import CreateTagUseCase from "../../../src/application/usecase/tag/CreateTag";
 import GetTagsUseCase from "../../../src/application/usecase/tag/GetTags";
 import { AuthenticationRequiredError } from "../../../src/domain/error/DomainError";
 import TagController from "../../../src/infra/controller/TagController";
@@ -18,6 +19,13 @@ const authenticate = {
 describe("TagController", () => {
   let handlers: Record<string, HttpCallback>;
   let getTags: { execute: jest.Mock };
+  let createTag: { execute: jest.Mock };
+  const signedIn = (body: unknown) => ({
+    params: {},
+    body,
+    query: {},
+    cookies: { [SESSION_COOKIE_NAME]: "token" },
+  });
 
   beforeEach(() => {
     handlers = {};
@@ -28,10 +36,12 @@ describe("TagController", () => {
       listen: jest.fn(),
     };
     getTags = { execute: jest.fn().mockResolvedValue([]) };
+    createTag = { execute: jest.fn() };
     new TagController(
       httpServer,
       new RequestAuthenticator(authenticate, new SessionCookie(false)),
       getTags as unknown as GetTagsUseCase,
+      createTag as unknown as CreateTagUseCase,
     );
   });
 
@@ -44,6 +54,25 @@ describe("TagController", () => {
     });
 
     expect(getTags.execute).toHaveBeenCalledWith(USER_ID);
+  });
+
+  test("POST /tags should create a tag for the signed-in user", async () => {
+    await handlers["post /tags"]!(signedIn({ name: "Pré-treino" }));
+
+    expect(createTag.execute).toHaveBeenCalledWith(USER_ID, { name: "Pré-treino" });
+  });
+
+  test("POST /tags should hand a missing body to the domain as a missing name", async () => {
+    await handlers["post /tags"]!(signedIn(null));
+
+    expect(createTag.execute).toHaveBeenCalledWith(USER_ID, { name: undefined });
+  });
+
+  test("POST /tags should refuse a request without a session", async () => {
+    await expect(
+      handlers["post /tags"]!({ params: {}, body: { name: "X" }, query: {}, cookies: {} }),
+    ).rejects.toThrow(AuthenticationRequiredError);
+    expect(createTag.execute).not.toHaveBeenCalled();
   });
 
   test("GET /tags should refuse a request without a session", async () => {

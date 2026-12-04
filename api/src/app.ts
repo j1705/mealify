@@ -16,6 +16,7 @@ import GetDailyTotalsUseCase from "./application/usecase/meal/GetDailyTotals";
 import GetMealUseCase from "./application/usecase/meal/GetMeal";
 import GetMealsUseCase from "./application/usecase/meal/GetMeals";
 import UpdateMealUseCase from "./application/usecase/meal/UpdateMeal";
+import CreateTagUseCase from "./application/usecase/tag/CreateTag";
 import GetTagsUseCase from "./application/usecase/tag/GetTags";
 import CryptoSessionTokens from "./infra/auth/CryptoSessionTokens";
 import ScryptPasswordHasher from "./infra/auth/ScryptPasswordHasher";
@@ -91,7 +92,12 @@ export function buildApp(
     new GetDailyTotalsUseCase(mealRepository),
   );
 
-  new TagController(httpServer, authenticator, new GetTagsUseCase(tagRepository));
+  new TagController(
+    httpServer,
+    authenticator,
+    new GetTagsUseCase(tagRepository),
+    new CreateTagUseCase(tagRepository),
+  );
 
   return httpServer;
 }

@@ -9,7 +9,7 @@ export type TagOutput = {
 
 export function toTagOutput(tag: Tag): TagOutput {
   return {
-    id: tag.getId(),
+    id: tag.getId()!,
     name: tag.getName(),
     system: tag.isSystem(),
     position: tag.getPosition(),

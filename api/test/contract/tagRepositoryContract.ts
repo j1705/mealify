@@ -1,5 +1,6 @@
 import TagRepository from "../../src/application/repository/TagRepository";
 import Tag from "../../src/domain/entity/Tag";
+import { TagAlreadyRegisteredError } from "../../src/domain/error/DomainError";
 import { SYSTEM_TAG_NAMES } from "../doubles/systemTags";
 
 export type TagRepositoryHarness = {
@@ -37,6 +38,51 @@ export function describeTagRepositoryContract(createHarness: () => Promise<TagRe
       expect(tags.every((tag) => tag.isSystem())).toBe(true);
     });
 
+    describe("saving a tag of the user", () => {
+      let userId: number;
+
+      beforeAll(async () => {
+        userId = await harness.createUser();
+      });
+
+      test("Should save a tag and find it among the user's tags", async () => {
+        const { tagId } = await repository.saveTag(Tag.create(userId, "Pós-treino"));
+
+        const found = await repository.getVisibleTag(userId, tagId);
+        expect(found?.getName()).toBe("Pós-treino");
+        expect(found?.getUserId()).toBe(userId);
+        expect(found?.getPosition()).toBeNull();
+        expect((await repository.getVisibleTags(userId)).at(-1)?.getId()).toBe(tagId);
+      });
+
+      test.each(["pós-treino", "POS-TREINO"])(
+        "Should refuse a name the user already has, ignoring case and accents (%p)",
+        async (name) => {
+          await expect(repository.saveTag(Tag.create(userId, name))).rejects.toThrow(
+            TagAlreadyRegisteredError,
+          );
+        },
+      );
+
+      test.each(["almoço", "Almoco"])(
+        "Should refuse the name of a system tag, ignoring case and accents (%p)",
+        async (name) => {
+          await expect(repository.saveTag(Tag.create(userId, name))).rejects.toThrow(
+            TagAlreadyRegisteredError,
+          );
+        },
+      );
+
+      test("Should accept a name that another user already has", async () => {
+        const otherUserId = await harness.createUser();
+        await repository.saveTag(Tag.create(otherUserId, "Madrugada"));
+
+        const { tagId } = await repository.saveTag(Tag.create(userId, "Madrugada"));
+
+        expect((await repository.getVisibleTag(userId, tagId))?.getName()).toBe("Madrugada");
+      });
+    });
+
     describe("with tags of users", () => {
       let preWorkout: Tag;
       let othersTag: Tag;
@@ -64,21 +110,21 @@ export function describeTagRepositoryContract(createHarness: () => Promise<TagRe
       test("Should find a system tag by id for any user", async () => {
         const [breakfast] = await repository.getVisibleTags(ownerId);
 
-        const found = await repository.getVisibleTag(otherUserId, breakfast!.getId());
+        const found = await repository.getVisibleTag(otherUserId, breakfast!.getId()!);
 
         expect(found?.getName()).toBe("Café da manhã");
         expect(found?.isSystem()).toBe(true);
       });
 
       test("Should find the user's own tag by id", async () => {
-        const found = await repository.getVisibleTag(ownerId, preWorkout.getId());
+        const found = await repository.getVisibleTag(ownerId, preWorkout.getId()!);
 
         expect(found?.getName()).toBe("Pré-treino");
         expect(found?.getUserId()).toBe(ownerId);
       });
 
       test("Should not find a tag of another user", async () => {
-        expect(await repository.getVisibleTag(ownerId, othersTag.getId())).toBeNull();
+        expect(await repository.getVisibleTag(ownerId, othersTag.getId()!)).toBeNull();
       });
 
       test("Should return null for an unknown id", async () => {

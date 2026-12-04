@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import styles from "./MealForm.module.css";
 import { isValidQuantityText, toMealItemInput, type MealFormValues } from "./mealFormValues";
 import Field from "../ui/Field";
@@ -18,6 +18,7 @@ import { DESCRIPTION_MAX_LENGTH, validateDescription } from "../../utils/validat
 type MealFormProps = {
   tags: Tag[];
   tagsError?: string | null;
+  onCreateTag?: (name: string) => Promise<Tag>;
   values: MealFormValues;
   onChange: (values: MealFormValues) => void;
   onSubmit: () => void;
@@ -45,6 +46,7 @@ function validate(values: MealFormValues): FieldErrors<MealFormValues> {
 export default function MealForm({
   tags,
   tagsError,
+  onCreateTag,
   values,
   onChange,
   onSubmit,
@@ -58,6 +60,16 @@ export default function MealForm({
     validate,
     onSubmit,
   });
+  const latestUpdate = useRef(update);
+  useEffect(() => {
+    latestUpdate.current = update;
+  });
+  const createAndPickTag = onCreateTag
+    ? async (name: string) => {
+        const tag = await onCreateTag(name);
+        latestUpdate.current("tagId", tag.id);
+      }
+    : undefined;
   const itemIds = useMemo(() => values.items.map(({ itemId }) => itemId), [values.items]);
   const { itemsById, missingIds, remember } = useItemsById(itemIds);
 
@@ -81,6 +93,7 @@ export default function MealForm({
             tags={tags}
             value={values.tagId}
             onChange={(tagId) => update("tagId", tagId)}
+            onCreate={createAndPickTag}
             invalid={!!errors.tagId}
           />
         </Field>
