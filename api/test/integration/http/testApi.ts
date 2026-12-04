@@ -56,11 +56,17 @@ export async function startTestApi() {
 
   defaultSessionCookie = (await registerUser()).cookie;
 
+  async function systemTagId(name: string): Promise<number> {
+    const tags: { id: number; name: string }[] = (await request("GET", "/tags")).body;
+    return tags.find((tag) => tag.name === name)!.id;
+  }
+
   return {
     connection,
     send,
     request,
     registerUser,
+    systemTagId,
     trackItem: (id: number) => itemIds.push(id),
     trackMeal: (id: number) => mealIds.push(id),
     trackUser: (id: number) => userIds.push(id),

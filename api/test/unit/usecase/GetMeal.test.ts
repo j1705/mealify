@@ -4,6 +4,7 @@ import Meal from "../../../src/domain/entity/Meal";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
 import MealItem from "../../../src/domain/entity/MealItem";
 import { NotFoundError } from "../../../src/domain/error/DomainError";
+import TagRepositoryMemory from "../../doubles/TagRepositoryMemory";
 
 const USER_ID = 1;
 const OTHER_USER_ID = 2;
@@ -11,6 +12,7 @@ const OTHER_USER_ID = 2;
 describe("GetMealUseCase", () => {
   let mealRepository: MealRepositoryMemory;
   let getMeal: GetMealUseCase;
+  const lunchTag = new TagRepositoryMemory().systemTagNamed("Almoço");
 
   beforeEach(() => {
     mealRepository = new MealRepositoryMemory();
@@ -33,7 +35,7 @@ describe("GetMealUseCase", () => {
         {
           userId: USER_ID,
           date: "2026-11-06",
-          name: "Lunch",
+          tag: lunchTag,
           description: "Rice only",
           items: [MealItem.create(rice, 150)],
         },
@@ -44,7 +46,7 @@ describe("GetMealUseCase", () => {
     const output = await getMeal.execute(USER_ID, mealId);
 
     expect(output.id).toBe(mealId);
-    expect(output.name).toBe("Lunch");
+    expect(output.tag).toEqual({ id: lunchTag.getId(), name: "Almoço" });
     expect(output.description).toBe("Rice only");
     expect(output.calories).toBeCloseTo(195);
     expect(output.macronutrients.carbohydrate).toBeCloseTo(42);
@@ -78,7 +80,7 @@ describe("GetMealUseCase", () => {
         {
           userId: OTHER_USER_ID,
           date: "2026-11-06",
-          name: "Lunch",
+          tag: lunchTag,
           items: [MealItem.create(rice, 150)],
         },
         new Date(),

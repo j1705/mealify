@@ -56,3 +56,16 @@ export function validateNewPassword(password: string): string | undefined {
     return `A senha deve ter no máximo ${PASSWORD_MAX_LENGTH} caracteres.`;
   return undefined;
 }
+
+export const TAG_NAME_MIN_LENGTH = 2;
+export const TAG_NAME_MAX_LENGTH = 50;
+
+export function validateTagName(name: string): string | undefined {
+  const length = name.trim().replace(WHITESPACE_RUN, " ").length;
+  if (length === 0) return "Informe o nome da tag.";
+  if (length < TAG_NAME_MIN_LENGTH)
+    return `A tag deve ter pelo menos ${TAG_NAME_MIN_LENGTH} caracteres.`;
+  if (length > TAG_NAME_MAX_LENGTH)
+    return `A tag deve ter no máximo ${TAG_NAME_MAX_LENGTH} caracteres.`;
+  return undefined;
+}

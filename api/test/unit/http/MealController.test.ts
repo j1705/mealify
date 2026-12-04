@@ -63,7 +63,7 @@ describe("MealController", () => {
     );
   });
 
-  const validBody = { name: "Lunch", items: [{ itemId: 1, quantity: 150 }] };
+  const validBody = { tagId: 3, items: [{ itemId: 1, quantity: 150 }] };
 
   describe.each([
     ["post /meals", {}, "create"],
@@ -72,7 +72,7 @@ describe("MealController", () => {
     test.each([["test"], [undefined], [null], [{}]])(
       "Should reject items that are not an array: %p",
       async (items) => {
-        await expect(route(key)(params, { name: "Lunch", items }, {})).rejects.toThrow(
+        await expect(route(key)(params, { tagId: 3, items }, {})).rejects.toThrow(
           new BadRequestError("Items must be an array"),
         );
         expect(useCases[useCase].execute).not.toHaveBeenCalled();
@@ -86,7 +86,7 @@ describe("MealController", () => {
       [{ itemId: 0, quantity: 1 }],
       [{ itemId: 2147483648, quantity: 1 }],
     ])("Should reject an invalid item id: %p", async (item) => {
-      await expect(route(key)(params, { name: "Lunch", items: [item] }, {})).rejects.toThrow(
+      await expect(route(key)(params, { tagId: 3, items: [item] }, {})).rejects.toThrow(
         new BadRequestError("Invalid item id"),
       );
       expect(useCases[useCase].execute).not.toHaveBeenCalled();
@@ -95,15 +95,25 @@ describe("MealController", () => {
     test.each([[{ itemId: 1 }], [{ itemId: 1, quantity: "1" }], [{ itemId: 1, quantity: null }]])(
       "Should reject a quantity that is not a number: %p",
       async (item) => {
-        await expect(route(key)(params, { name: "Lunch", items: [item] }, {})).rejects.toThrow(
+        await expect(route(key)(params, { tagId: 3, items: [item] }, {})).rejects.toThrow(
           new BadRequestError("Invalid item quantity"),
         );
         expect(useCases[useCase].execute).not.toHaveBeenCalled();
       },
     );
 
+    test.each([[undefined], [null], ["3"], [0], [1.5], [2147483648]])(
+      "Should reject an invalid tag id: %p",
+      async (tagId) => {
+        await expect(
+          route(key)(params, { tagId, items: [{ itemId: 1, quantity: 1 }] }, {}),
+        ).rejects.toThrow(new BadRequestError("Invalid tag id"));
+        expect(useCases[useCase].execute).not.toHaveBeenCalled();
+      },
+    );
+
     test.each([[0], [-1]])("Should leave the quantity rule to the domain: %p", async (quantity) => {
-      await route(key)(params, { name: "Lunch", items: [{ itemId: 1, quantity }] }, {});
+      await route(key)(params, { tagId: 3, items: [{ itemId: 1, quantity }] }, {});
       expect(useCases[useCase].execute).toHaveBeenCalledTimes(1);
     });
   });
@@ -122,6 +132,26 @@ describe("MealController", () => {
     await route("get /meals")({}, null, { page: "3", limit: "50" });
     expect(useCases.getAll.execute).toHaveBeenCalledWith(USER_ID, { page: 3, limit: 50 });
   });
+
+  test("GET /meals should pass the tag and date filters", async () => {
+    await route("get /meals")({}, null, { tagId: "3", date: "2026-11-22" });
+    expect(useCases.getAll.execute).toHaveBeenCalledWith(USER_ID, {
+      page: 1,
+      limit: 20,
+      tagId: 3,
+      date: "2026-11-22",
+    });
+  });
+
+  test.each(["0", "abc", "1.5", "2147483648"])(
+    "GET /meals should reject an invalid tag filter: %p",
+    async (tagId) => {
+      await expect(route("get /meals")({}, null, { tagId })).rejects.toThrow(
+        new BadRequestError("Invalid tag filter"),
+      );
+      expect(useCases.getAll.execute).not.toHaveBeenCalled();
+    },
+  );
 
   test("GET /meals should reject an invalid pagination", async () => {
     await expect(route("get /meals")({}, null, { limit: "101" })).rejects.toThrow(BadRequestError);

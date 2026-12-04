@@ -12,3 +12,15 @@ export async function insertTestUser(connection: DatabaseConnection): Promise<nu
 export async function deleteTestUsers(connection: DatabaseConnection, userIds: number[]) {
   await connection.query(`delete from users where id = any($1)`, [userIds]);
 }
+
+export async function insertTestUserTag(
+  connection: DatabaseConnection,
+  userId: number,
+  name: string,
+): Promise<number> {
+  const [tag] = await connection.query<{ id: number }>(
+    `insert into tags (user_id, name) values ($1, $2) returning id`,
+    [userId, name],
+  );
+  return tag!.id;
+}

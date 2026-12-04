@@ -1,3 +1,5 @@
+import TagRepositoryMemory from "../../doubles/TagRepositoryMemory";
+import { AFTERNOON_SNACK_TAG_ID, DINNER_TAG_ID, LUNCH_TAG_ID } from "../../doubles/systemTags";
 import SystemClock from "../../../src/infra/clock/SystemClock";
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import GetMealsUseCase from "../../../src/application/usecase/meal/GetMeals";
@@ -15,26 +17,31 @@ describe("GetMealsUseCase", () => {
     mealRepository = new MealRepositoryMemory();
     getMeals = new GetMealsUseCase(mealRepository);
     const { itemRepository, riceId, eggId } = await createItemRepositoryWithFood();
-    const createMeal = new CreateMealUseCase(mealRepository, itemRepository, new SystemClock());
+    const createMeal = new CreateMealUseCase(
+      mealRepository,
+      itemRepository,
+      new TagRepositoryMemory(),
+      new SystemClock(),
+    );
     await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      name: "Lunch",
+      tagId: LUNCH_TAG_ID,
       items: [{ itemId: riceId, quantity: 150 }],
     });
     await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      name: "Dinner",
+      tagId: DINNER_TAG_ID,
       description: "Eggs",
       items: [{ itemId: eggId, quantity: 2 }],
     });
     await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      name: "Snack",
+      tagId: AFTERNOON_SNACK_TAG_ID,
       items: [{ itemId: eggId, quantity: 1 }],
     });
     await createMeal.execute(OTHER_USER_ID, {
       date: "2026-11-06",
-      name: "Someone else's lunch",
+      tagId: LUNCH_TAG_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     });
   });
@@ -42,19 +49,23 @@ describe("GetMealsUseCase", () => {
   test("Should list only the meals of the user", async () => {
     const output = await getMeals.execute(USER_ID, { page: 1, limit: 20 });
 
-    expect(output.data.map((meal) => meal.name).sort()).toEqual(["Dinner", "Lunch", "Snack"]);
+    expect(output.data.map((meal) => meal.tag.name).sort()).toEqual([
+      "Almoço",
+      "Jantar",
+      "Lanche da tarde",
+    ]);
     expect(output.pagination.total).toBe(3);
   });
 
-  test("Should filter by name and date, counting only the matches", async () => {
+  test("Should filter by tag and date, counting only the matches", async () => {
     const output = await getMeals.execute(USER_ID, {
       page: 1,
       limit: 20,
-      search: "NER",
+      tagId: DINNER_TAG_ID,
       date: "2026-11-06",
     });
 
-    expect(output.data.map((meal) => meal.name)).toEqual(["Dinner"]);
+    expect(output.data.map((meal) => meal.tag.name)).toEqual(["Jantar"]);
     expect(output.pagination.total).toBe(1);
   });
 
@@ -67,10 +78,14 @@ describe("GetMealsUseCase", () => {
   test("Should list meals newest first, with their items", async () => {
     const output = await getMeals.execute(USER_ID, { page: 1, limit: 20 });
 
-    expect(output.data.map((meal) => meal.name)).toEqual(["Snack", "Dinner", "Lunch"]);
+    expect(output.data.map((meal) => meal.tag.name)).toEqual([
+      "Lanche da tarde",
+      "Jantar",
+      "Almoço",
+    ]);
     expect(output.data[1]).toEqual({
       id: 2,
-      name: "Dinner",
+      tag: { id: DINNER_TAG_ID, name: "Jantar" },
       description: "Eggs",
       date: "2026-11-06",
       createdAt: expect.any(Date),
@@ -93,38 +108,42 @@ describe("GetMealsUseCase", () => {
 
   test("Should order by meal date before creation order", async () => {
     const { itemRepository, eggId } = await createItemRepositoryWithFood();
-    await new CreateMealUseCase(mealRepository, itemRepository, new SystemClock()).execute(
-      USER_ID,
-      {
-        date: "2026-11-01",
-        name: "Old dinner",
-        items: [{ itemId: eggId, quantity: 1 }],
-      },
-    );
-    await new CreateMealUseCase(mealRepository, itemRepository, new SystemClock()).execute(
-      USER_ID,
-      {
-        date: "2026-11-07",
-        name: "Tomorrow lunch",
-        items: [{ itemId: eggId, quantity: 1 }],
-      },
-    );
+    await new CreateMealUseCase(
+      mealRepository,
+      itemRepository,
+      new TagRepositoryMemory(),
+      new SystemClock(),
+    ).execute(USER_ID, {
+      date: "2026-11-01",
+      tagId: DINNER_TAG_ID,
+      items: [{ itemId: eggId, quantity: 1 }],
+    });
+    await new CreateMealUseCase(
+      mealRepository,
+      itemRepository,
+      new TagRepositoryMemory(),
+      new SystemClock(),
+    ).execute(USER_ID, {
+      date: "2026-11-07",
+      tagId: LUNCH_TAG_ID,
+      items: [{ itemId: eggId, quantity: 1 }],
+    });
 
     const output = await getMeals.execute(USER_ID, { page: 1, limit: 20 });
 
-    expect(output.data.map((meal) => meal.name)).toEqual([
-      "Tomorrow lunch",
-      "Snack",
-      "Dinner",
-      "Lunch",
-      "Old dinner",
+    expect(output.data.map((meal) => `${meal.date} ${meal.tag.name}`)).toEqual([
+      "2026-11-07 Almoço",
+      "2026-11-06 Lanche da tarde",
+      "2026-11-06 Jantar",
+      "2026-11-06 Almoço",
+      "2026-11-01 Jantar",
     ]);
   });
 
   test("Should return the requested page", async () => {
     const output = await getMeals.execute(USER_ID, { page: 2, limit: 2 });
 
-    expect(output.data.map((meal) => meal.name)).toEqual(["Lunch"]);
+    expect(output.data.map((meal) => meal.tag.name)).toEqual(["Almoço"]);
     expect(output.pagination).toEqual({ page: 2, limit: 2, total: 3, totalPages: 2 });
   });
 

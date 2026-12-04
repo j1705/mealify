@@ -4,15 +4,13 @@
   gap: var(--space-8);
 }
 
-.grid2 {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: var(--space-4);
+.dateField {
+  max-width: 220px;
 }
 
 @media (max-width: 560px) {
-  .grid2 {
-    grid-template-columns: 1fr;
+  .dateField {
+    max-width: none;
   }
 }
 

@@ -11,7 +11,7 @@ Todas as telas, menos `/login` e `/register`, exigem login. Quem não está loga
 | `/`                                 | Início: resumo do dia (calorias e macros) e itens mais usados   |
 | `/items`                            | Lista de itens, com busca, ordenação e paginação                |
 | `/items/new`, `/items/:itemId/edit` | Cadastro e edição de item                                       |
-| `/meals`                            | Lista de refeições                                              |
+| `/meals`                            | Lista de refeições, com filtro por tipo (tag) e paginação       |
 | `/meals/new`, `/meals/:mealId/edit` | Cadastro e edição de refeição                                   |
 | `/meals/:mealId`                    | Detalhes da refeição                                            |
 | `/login`, `/register`               | Login e criação de conta (aceitam `?next=` com a rota de volta) |
@@ -50,9 +50,9 @@ src/
   pages/        telas, uma por rota (auth/, items/, meals/, HomePage)
   components/   componentes por domínio (auth/, items/, meals/), layout/ e ui/ (base reutilizável)
   hooks/        estado e carregamento de dados (useAsync, usePagedSearch, useSaveAction, useAuthRedirect…)
-  services/     acesso à API (http.ts, authService, itemService, mealService) e tradução das mensagens de erro
+  services/     acesso à API (http.ts, authService, itemService, mealService, tagService) e tradução das mensagens de erro
   utils/        funções puras: datas, números decimais, nutrição, validação
-  types/        tipos do domínio (Item, Meal, Nutrition, Pagination, User)
+  types/        tipos do domínio (Item, Meal, Nutrition, Pagination, Tag, User)
   styles/       estilos globais; os componentes usam CSS Modules
 test/           espelha src/ (components, hooks, pages, services, utils)
 ```

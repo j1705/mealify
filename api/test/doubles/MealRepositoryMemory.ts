@@ -19,11 +19,10 @@ export default class MealRepositoryMemory implements MealRepository {
 
   async getMeals(
     userId: number,
-    { page, limit, search, date }: MealListQuery,
+    { page, limit, tagId, date }: MealListQuery,
   ): Promise<{ meals: Meal[]; total: number }> {
-    const term = foldCaseAndAccents(search ?? "");
     const sorted = this.mealsOf(userId)
-      .filter((meal) => foldCaseAndAccents(meal.getName()).includes(term))
+      .filter((meal) => tagId === undefined || meal.getTag().id === tagId)
       .filter((meal) => date === undefined || meal.getDate() === date)
       .sort((a, b) => b.getDate().localeCompare(a.getDate()) || b.getId()! - a.getId()!);
     return { meals: sorted.slice((page - 1) * limit, page * limit), total: sorted.length };
@@ -66,7 +65,7 @@ function withId(meal: Meal, id: number): Meal {
   return new Meal({
     id,
     userId: meal.getUserId(),
-    name: meal.getName(),
+    tag: meal.getTag(),
     description: meal.getDescription(),
     date: meal.getDate(),
     items: meal.getItems(),
@@ -74,11 +73,4 @@ function withId(meal: Meal, id: number): Meal {
     ...meal.getMacronutrients(),
     createdAt: meal.getCreatedAt(),
   });
-}
-
-function foldCaseAndAccents(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 }

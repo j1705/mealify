@@ -3,11 +3,14 @@ import { steppingCreationTimes } from "../doubles/steppingCreationTimes";
 import Item from "../../src/domain/entity/Item";
 import Meal, { CreateMealProps } from "../../src/domain/entity/Meal";
 import MealItem from "../../src/domain/entity/MealItem";
+import Tag from "../../src/domain/entity/Tag";
 import { MealNotFoundError } from "../../src/domain/error/DomainError";
 
 export type MealRepositoryHarness = {
   repository: MealRepository;
   persistedItem: Item;
+  lunchTag: Tag;
+  dinnerTag: Tag;
   createUser(): Promise<number>;
   dispose(createdMealIds: number[]): Promise<void>;
 };
@@ -18,6 +21,7 @@ const DATE_LISTED_BEFORE_ANY_REAL_MEAL = "2999-12-31";
 const DAY_FOR_TOTALS = "2997-07-20";
 const EMPTY_DAY = "2997-07-21";
 const DAY_FOR_OTHER_USER = "2997-08-10";
+const DAY_FOR_TAG_FILTER = "2997-09-01";
 
 export function describeMealRepositoryContract(
   createHarness: () => Promise<MealRepositoryHarness>,
@@ -41,12 +45,11 @@ export function describeMealRepositoryContract(
     });
 
     const nextCreatedAt = steppingCreationTimes();
-    const runTag = `M${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
     function mealProps(overrides: Partial<CreateMealProps> = {}): CreateMealProps {
       return {
         userId: ownerId,
-        name: "Lunch",
+        tag: harness.lunchTag,
         description: "Rice",
         date: "2026-11-06",
         items: [MealItem.create(harness.persistedItem, 150)],
@@ -72,7 +75,7 @@ export function describeMealRepositoryContract(
       expect(meal).toBeInstanceOf(Meal);
       expect(meal?.getId()).toBe(mealId);
       expect(meal?.getUserId()).toBe(ownerId);
-      expect(meal?.getName()).toBe("Lunch");
+      expect(meal?.getTag()).toEqual({ id: harness.lunchTag.getId(), name: "Almoço" });
       expect(meal?.getDescription()).toBe("Rice");
       expect(meal?.getDate()).toBe("2026-11-06");
       expect(meal?.getCreatedAt()).toEqual(lastCreatedAt);
@@ -97,7 +100,7 @@ export function describeMealRepositoryContract(
       const result = await repository.updateMeal(
         saved.update(
           mealProps({
-            name: "Brunch",
+            tag: harness.dinnerTag,
             description: "Bigger",
             date: "2026-10-31",
             items: [MealItem.create(item, 100), MealItem.create(item, 20)],
@@ -107,7 +110,7 @@ export function describeMealRepositoryContract(
 
       expect(result).toEqual({ mealId });
       const updated = await repository.getMealById(ownerId, mealId);
-      expect(updated?.getName()).toBe("Brunch");
+      expect(updated?.getTag()).toEqual({ id: harness.dinnerTag.getId(), name: "Jantar" });
       expect(updated?.getDescription()).toBe("Bigger");
       expect(updated?.getDate()).toBe("2026-10-31");
       expect(updated?.getCreatedAt()).toEqual(saved.getCreatedAt());
@@ -168,38 +171,39 @@ export function describeMealRepositoryContract(
       expect(quantitiesByMealId.get(double)).toEqual([100, 20]);
     });
 
-    test("Should search by part of the name ignoring case and accents, counting only matches", async () => {
-      const lunch = await save({ name: `${runTag} Jalapeño lunch`, date: "2026-11-01" });
-      const breakfast = await save({ name: `${runTag} jalapeno breakfast`, date: "2026-11-02" });
-      await save({ name: `${runTag} Dinner`, date: "2026-11-03" });
+    test("Should filter by tag, counting only matches", async () => {
+      const lunch = await save({ tag: harness.lunchTag, date: DAY_FOR_TAG_FILTER });
+      const dinner = await save({ tag: harness.dinnerTag, date: DAY_FOR_TAG_FILTER });
+      const laterDinner = await save({ tag: harness.dinnerTag, date: DAY_FOR_TAG_FILTER });
 
       const { meals, total } = await repository.getMeals(ownerId, {
         page: 1,
         limit: 10,
-        search: `${runTag} JALAPEÑO`,
+        date: DAY_FOR_TAG_FILTER,
+        tagId: harness.dinnerTag.getId(),
       });
 
-      expect(meals.map((meal) => meal.getId())).toEqual([breakfast, lunch]);
+      expect(meals.map((meal) => meal.getId())).toEqual([laterDinner, dinner]);
+      expect(meals.map((meal) => meal.getId())).not.toContain(lunch);
       expect(total).toBe(2);
     });
 
-    test("Should paginate the search results", async () => {
-      const first = await save({ name: `${runTag} Snack 1`, date: "2026-10-01" });
-      await save({ name: `${runTag} Snack 2`, date: "2026-10-02" });
-
+    test("Should paginate the meals filtered by tag", async () => {
       const page2 = await repository.getMeals(ownerId, {
         page: 2,
         limit: 1,
-        search: `${runTag} snack`,
+        date: DAY_FOR_TAG_FILTER,
+        tagId: harness.dinnerTag.getId(),
       });
 
-      expect(page2.meals.map((meal) => meal.getId())).toEqual([first]);
+      expect(page2.meals).toHaveLength(1);
+      expect(page2.meals[0]?.getTag().name).toBe("Jantar");
       expect(page2.total).toBe(2);
     });
 
     test("Should filter by date", async () => {
-      const onTheDay = await save({ name: `${runTag} On the day`, date: DAY_WITHOUT_REAL_MEALS });
-      const dayBefore = await save({ name: `${runTag} Day before`, date: "2997-06-14" });
+      const onTheDay = await save({ date: DAY_WITHOUT_REAL_MEALS });
+      const dayBefore = await save({ date: "2997-06-14" });
 
       const { meals, total } = await repository.getMeals(ownerId, {
         page: 1,
@@ -241,19 +245,6 @@ export function describeMealRepositoryContract(
       });
     });
 
-    test("Should treat %, _ and \\ in the search term literally", async () => {
-      const literal = await save({ name: `${runTag} 100% oat_meal\\` });
-      await save({ name: `${runTag} 1000 oatXmeal` });
-
-      const { meals } = await repository.getMeals(ownerId, {
-        page: 1,
-        limit: 10,
-        search: `${runTag} 100% oat_meal\\`,
-      });
-
-      expect(meals.map((meal) => meal.getId())).toEqual([literal]);
-    });
-
     describe("owned by another user", () => {
       let othersMealId: number;
 
@@ -293,9 +284,11 @@ export function describeMealRepositoryContract(
         );
 
         await expect(
-          repository.updateMeal(impostor.update(mealProps({ name: "Stolen" }))),
+          repository.updateMeal(impostor.update(mealProps({ tag: harness.dinnerTag }))),
         ).rejects.toThrow(MealNotFoundError);
-        expect((await repository.getMealById(otherUserId, othersMealId))?.getName()).toBe("Lunch");
+        expect((await repository.getMealById(otherUserId, othersMealId))?.getTag().name).toBe(
+          "Almoço",
+        );
       });
 
       test("Should not delete a meal of another user", async () => {
@@ -311,7 +304,7 @@ function ownedBy(userId: number, meal: Meal): Meal {
   return new Meal({
     id: meal.getId()!,
     userId,
-    name: meal.getName(),
+    tag: meal.getTag(),
     description: meal.getDescription(),
     date: meal.getDate(),
     items: meal.getItems(),

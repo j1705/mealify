@@ -12,8 +12,8 @@ const todayTotals = {
   calories: 1800,
   macronutrients: { protein: 120, carbohydrate: 200, fat: 60 },
 };
-const lunch = { id: 1, name: "Lunch" } as Meal;
-const breakfast = { id: 2, name: "Breakfast" } as Meal;
+const lunch = { id: 1, tag: { id: 3, name: "Almoço" } } as Meal;
+const breakfast = { id: 2, tag: { id: 1, name: "Café da manhã" } } as Meal;
 const page = (data: Meal[]) => ({
   data,
   pagination: { page: 1, limit: 4, total: data.length, totalPages: 1 },

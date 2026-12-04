@@ -19,11 +19,23 @@ export class MealNotFoundError extends NotFoundError {
   }
 }
 
+export class TagNotFoundError extends NotFoundError {
+  constructor() {
+    super("Tag not found");
+  }
+}
+
 export class ConflictError extends DomainError {}
 
 export class ItemAlreadyRegisteredError extends ConflictError {
   constructor() {
     super("Item already registered");
+  }
+}
+
+export class TagAlreadyRegisteredError extends ConflictError {
+  constructor() {
+    super("Tag already registered");
   }
 }
 

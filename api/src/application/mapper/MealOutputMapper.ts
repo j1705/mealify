@@ -1,4 +1,4 @@
-import Meal from "../../domain/entity/Meal";
+import Meal, { MealTag } from "../../domain/entity/Meal";
 import { NutrientsOutput } from "./NutrientsOutput";
 
 export type MealItemOutput = NutrientsOutput & {
@@ -16,7 +16,7 @@ export type MealMutationOutput = NutrientsOutput & {
 
 export type MealOutput = NutrientsOutput & {
   id: number;
-  name: string;
+  tag: MealTag;
   description: string | null;
   date: string;
   createdAt: Date;
@@ -41,7 +41,7 @@ export function toMealItemsOutput(meal: Meal): MealItemOutput[] {
 export function toMealOutput(meal: Meal): MealOutput {
   return {
     id: meal.getId()!,
-    name: meal.getName(),
+    tag: meal.getTag(),
     description: meal.getDescription(),
     date: meal.getDate(),
     createdAt: meal.getCreatedAt(),

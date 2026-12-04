@@ -1,6 +1,6 @@
 import { PaginationInput } from "./PaginationQuery";
 
 export type MealListQuery = PaginationInput & {
-  search?: string | undefined;
+  tagId?: number | undefined;
   date?: string | undefined;
 };

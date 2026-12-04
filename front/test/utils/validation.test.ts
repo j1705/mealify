@@ -8,11 +8,14 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PERSON_NAME_MAX_LENGTH,
+  TAG_NAME_MAX_LENGTH,
+  TAG_NAME_MIN_LENGTH,
   validateDescription,
   validateEmail,
   validateName,
   validateNewPassword,
   validatePersonName,
+  validateTagName,
 } from "../../src/utils/validation";
 
 describe("validateName", () => {
@@ -132,5 +135,24 @@ describe("validateNewPassword", () => {
     expect(validateNewPassword("a".repeat(PASSWORD_MAX_LENGTH + 1))).toBe(
       `A senha deve ter no máximo ${PASSWORD_MAX_LENGTH} caracteres.`,
     );
+  });
+});
+
+describe("validateTagName", () => {
+  test("mirrors the API tag name limits", () => {
+    expect([TAG_NAME_MIN_LENGTH, TAG_NAME_MAX_LENGTH]).toEqual([2, 50]);
+  });
+
+  test.each(["", "   "])("asks for the name in %p", (name) => {
+    expect(validateTagName(name)).toBe("Informe o nome da tag.");
+  });
+
+  test("asks for at least 2 characters after trimming", () => {
+    expect(validateTagName(" A ")).toBe("A tag deve ter pelo menos 2 caracteres.");
+  });
+
+  test("refuses more than 50 characters after collapsing spaces", () => {
+    expect(validateTagName("a".repeat(51))).toBe("A tag deve ter no máximo 50 caracteres.");
+    expect(validateTagName(`${"a".repeat(25)}    ${"a".repeat(24)}`)).toBeUndefined();
   });
 });

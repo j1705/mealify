@@ -5,16 +5,19 @@ import { ToastProvider } from "../../src/components/ui/ToastProvider";
 import MealEditPage from "../../src/pages/meals/MealEditPage";
 import { getMeal, updateMeal } from "../../src/services/mealService";
 import { getItem, listItems } from "../../src/services/itemService";
+import { listTags } from "../../src/services/tagService";
 import type { Meal } from "../../src/types/Meal";
+import { visibleTags } from "../tagFixtures";
 
 vi.mock("../../src/services/mealService");
 vi.mock("../../src/services/itemService");
+vi.mock("../../src/services/tagService");
 
 const macros = { protein: 2.5, carbohydrate: 28.1, fat: 0.2 };
 
 const dinner: Meal = {
   id: 7,
-  name: "Dinner",
+  tag: { id: 5, name: "Jantar" },
   description: "Light dinner after training",
   date: "2026-11-21",
   createdAt: "2026-11-21T20:00:00.000Z",
@@ -53,19 +56,29 @@ describe("MealEditPage", () => {
       pagination: { page: 1, limit: 8, total: 0, totalPages: 0 },
     });
     vi.mocked(updateMeal).mockResolvedValue();
+    vi.mocked(listTags).mockResolvedValue(visibleTags);
+  });
+
+  test("marks the saved tag", async () => {
+    renderEditPage();
+
+    expect(await screen.findByRole("radio", { name: "Jantar" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 
   test("keeps the meal description when saving other changes", async () => {
     renderEditPage();
 
-    const name = await screen.findByLabelText(/Nome da refeição/);
+    const supper = await screen.findByRole("radio", { name: "Ceia" });
     expect(screen.getByLabelText(/Descrição/)).toHaveValue(dinner.description);
-    fireEvent.change(name, { target: { value: "Supper" } });
+    fireEvent.click(supper);
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
     await waitFor(() => expect(screen.getByText("Meals list")).toBeInTheDocument());
     expect(updateMeal).toHaveBeenCalledWith(7, {
-      name: "Supper",
+      tagId: 6,
       description: dinner.description,
       date: dinner.date,
       items: [{ itemId: 3, quantity: 100 }],

@@ -1,14 +1,21 @@
 import Item from "../../src/domain/entity/Item";
 import Meal from "../../src/domain/entity/Meal";
 import MealItem from "../../src/domain/entity/MealItem";
+import Tag from "../../src/domain/entity/Tag";
 import { readDatabaseConfig } from "../../src/infra/database/DatabaseConfig";
 import DatabaseConnection, { PgPromiseAdapter } from "../../src/infra/database/DatabaseConnection";
 import ItemRepositoryDatabase from "../../src/infra/repositoryDatabase/item/ItemRepositoryDatabase";
 import MealRepositoryDatabase from "../../src/infra/repositoryDatabase/meal/MealRepositoryDatabase";
+import TagRepositoryDatabase from "../../src/infra/repositoryDatabase/tag/TagRepositoryDatabase";
 import { describeMealRepositoryContract } from "../contract/mealRepositoryContract";
 import { deleteTestUsers, insertTestUser } from "./testUsers";
 
 const uniqueSuffix = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+async function systemTagNamed(connection: DatabaseConnection, name: string) {
+  const tags = await new TagRepositoryDatabase(connection).getVisibleTags(0);
+  return tags.find((tag) => tag.getName() === name)!;
+}
 
 describe("MealRepositoryDatabase", () => {
   describeMealRepositoryContract(async () => {
@@ -31,6 +38,8 @@ describe("MealRepositoryDatabase", () => {
     return {
       repository: new MealRepositoryDatabase(connection),
       persistedItem: (await itemRepository.getItemById(itemId))!,
+      lunchTag: await systemTagNamed(connection, "Almoço"),
+      dinnerTag: await systemTagNamed(connection, "Jantar"),
       async createUser() {
         const userId = await insertTestUser(connection);
         userIds.push(userId);
@@ -53,12 +62,14 @@ describe("MealRepositoryDatabase", () => {
     const mealIds: number[] = [];
     const suffix = uniqueSuffix();
     let userId: number;
+    let dinnerTag: Tag;
 
     beforeAll(async () => {
       connection = new PgPromiseAdapter(readDatabaseConfig());
       itemRepository = new ItemRepositoryDatabase(connection);
       mealRepository = new MealRepositoryDatabase(connection);
       userId = await insertTestUser(connection);
+      dinnerTag = await systemTagNamed(connection, "Jantar");
     });
 
     afterAll(async () => {
@@ -92,7 +103,7 @@ describe("MealRepositoryDatabase", () => {
           {
             userId,
             date: "2026-11-06",
-            name: `Dinner ${suffix}`,
+            tag: dinnerTag,
             description: null,
             items: [MealItem.create(item, quantity)],
           },
@@ -178,7 +189,7 @@ describe("MealRepositoryDatabase", () => {
           {
             userId: ownerId,
             date: "2026-11-06",
-            name: `Owned ${suffix}`,
+            tag: dinnerTag,
             items: [MealItem.create(bean, 10)],
           },
           new Date(),
