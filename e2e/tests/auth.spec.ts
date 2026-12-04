@@ -15,10 +15,10 @@ test.describe("Auth", () => {
 
     await expect(page).toHaveURL("/");
     await expect(page.getByText("Conta criada com sucesso!")).toBeVisible();
-    await expect(page.getByRole("banner").getByText(email)).toBeVisible();
+    await expect(page.getByRole("banner").getByText(USER_NAME)).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole("banner").getByText(email)).toBeVisible();
+    await expect(page.getByRole("banner").getByText(USER_NAME)).toBeVisible();
 
     await page.getByRole("button", { name: "Sair" }).click();
     await expect(page).toHaveURL("/login");
@@ -31,7 +31,21 @@ test.describe("Auth", () => {
     await page.getByRole("button", { name: "Entrar" }).click();
 
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("banner").getByText(email)).toBeVisible();
+    await expect(page.getByRole("banner").getByText(USER_NAME)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(", E2E!");
+  });
+
+  test("greets the new user by the first name on the home page", async ({ page }) => {
+    await page.goto("/register");
+    await page.getByLabel("Nome").fill("  Ana   Clara Souza ");
+    await page.getByLabel("E-mail").fill(uniqueEmail("e2e-greeting"));
+    await page.getByLabel("Senha", { exact: false }).first().fill(PASSWORD);
+    await page.getByLabel("Confirmar senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Criar conta" }).click();
+
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(", Ana!");
+    await expect(page.getByRole("banner").getByText("Ana Clara Souza")).toBeVisible();
   });
 
   test("refuses a wrong password", async ({ page, api }) => {

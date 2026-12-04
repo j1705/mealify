@@ -6,12 +6,13 @@ import { renderWithAuth } from "../renderWithAuth";
 const ana = { userId: 1, email: "ana@example.com", name: "Ana Silva" };
 
 describe("Header", () => {
-  test("shows the email of the logged in user", () => {
+  test("shows the name of the logged in user instead of the email", () => {
     renderWithAuth(<Header onMenuClick={() => {}} />, {
       auth: { status: "authenticated", user: ana },
     });
 
-    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Ana Silva")).toBeInTheDocument();
+    expect(screen.queryByText("ana@example.com")).not.toBeInTheDocument();
   });
 
   test("logs out, leaving the redirection to the login to the protected routes", async () => {

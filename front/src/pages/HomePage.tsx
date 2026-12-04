@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import styles from "./HomePage.module.css";
 import { useHomeSummary } from "../hooks/useHomeSummary";
+import { useAuth } from "../components/auth/authContext";
 import PageHeader from "../components/ui/PageHeader";
 import Card, { CardHeader } from "../components/ui/Card";
 import Button from "../components/ui/Button";
@@ -12,6 +13,7 @@ import MacroDonut from "../components/meals/MacroDonut";
 import MacroStatCards from "../components/meals/MacroStatCards";
 import { macroPercentages, macroSegments } from "../utils/nutrition";
 import { formatDateBR, formatTodayLongBR } from "../utils/date";
+import { firstName, greeting } from "../utils/greeting";
 import {
   ChevronRightIcon,
   ClockIcon,
@@ -21,14 +23,8 @@ import {
   PlusIcon,
 } from "../components/ui/icons";
 
-function greeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Bom dia!";
-  if (hour < 18) return "Boa tarde!";
-  return "Boa noite!";
-}
-
 export default function HomePage() {
+  const { user } = useAuth();
   const {
     todayMealCount,
     todayTotals,
@@ -48,7 +44,7 @@ export default function HomePage() {
     <section>
       <div className={styles.header}>
         <PageHeader
-          title={greeting()}
+          title={user ? greeting(new Date().getHours(), firstName(user.name)) : ""}
           subtitle={`Aqui está um resumo da sua alimentação de hoje · ${formatTodayLongBR()}`}
         />
       </div>
