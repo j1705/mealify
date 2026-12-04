@@ -58,7 +58,7 @@ function AccountArea() {
 
   return (
     <div className={styles.user}>
-      <span className={styles.userName}>{auth.user.email}</span>
+      <span className={styles.userName}>{auth.user.name}</span>
       <span className={styles.avatar}>
         <UserIcon size={18} />
       </span>

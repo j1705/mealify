@@ -47,7 +47,7 @@ describe("App routes", () => {
 
     renderAppAt("/meals/7");
 
-    expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
+    expect(await screen.findByText("Ana Silva")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Entrar" })).not.toBeInTheDocument();
   });
 
