@@ -52,21 +52,3 @@
   border-style: dashed;
   color: var(--color-text-muted);
 }
-
-.newTag {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  max-width: 480px;
-}
-
-.newTagRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.error {
-  font-size: var(--fs-xs);
-  color: var(--color-error);
-}

@@ -1,3 +1,4 @@
+import { ValidationError } from "../error/DomainError";
 import TagName from "../vo/TagName";
 
 export type TagProps = {
@@ -22,6 +23,11 @@ export default class Tag {
 
   static create(userId: number, name: string) {
     return new Tag({ userId, name, position: null });
+  }
+
+  rename(name: string) {
+    if (this.id === undefined) throw new ValidationError("Tag must be persisted before rename");
+    return new Tag({ id: this.id, userId: this.userId, name, position: this.position });
   }
 
   isSystem() {

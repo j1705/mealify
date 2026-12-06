@@ -7,6 +7,9 @@ import DomainError, {
   ItemNotFoundError,
   MealNotFoundError,
   NotFoundError,
+  TagAlreadyRegisteredError,
+  TagInUseError,
+  TagNotFoundError,
   UnauthorizedError,
   ValidationError,
 } from "../../../src/domain/error/DomainError";
@@ -38,6 +41,7 @@ describe("DomainError", () => {
   test.each([
     [ItemNotFoundError, "Item not found"],
     [MealNotFoundError, "Meal not found"],
+    [TagNotFoundError, "Tag not found"],
   ])("Should create %p as a NotFoundError with a fixed message", (ErrorClass, message) => {
     const error = new ErrorClass();
 
@@ -46,20 +50,17 @@ describe("DomainError", () => {
     expect(error.message).toBe(message);
   });
 
-  test("Should create ItemAlreadyRegisteredError as a ConflictError with a fixed message", () => {
-    const error = new ItemAlreadyRegisteredError();
+  test.each([
+    [ItemAlreadyRegisteredError, "Item already registered"],
+    [EmailAlreadyRegisteredError, "Email already registered"],
+    [TagAlreadyRegisteredError, "Tag already registered"],
+    [TagInUseError, "Tag is used in a meal"],
+  ])("Should create %p as a ConflictError with a fixed message", (ErrorClass, message) => {
+    const error = new ErrorClass();
 
     expect(error).toBeInstanceOf(ConflictError);
-    expect(error.name).toBe("ItemAlreadyRegisteredError");
-    expect(error.message).toBe("Item already registered");
-  });
-
-  test("Should create EmailAlreadyRegisteredError as a ConflictError with a fixed message", () => {
-    const error = new EmailAlreadyRegisteredError();
-
-    expect(error).toBeInstanceOf(ConflictError);
-    expect(error.name).toBe("EmailAlreadyRegisteredError");
-    expect(error.message).toBe("Email already registered");
+    expect(error.name).toBe(ErrorClass.name);
+    expect(error.message).toBe(message);
   });
 
   test.each([

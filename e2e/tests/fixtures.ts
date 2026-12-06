@@ -13,7 +13,7 @@ type ItemInput = {
 export type SystemTagName = "Café da manhã" | "Lanche da manhã" | "Almoço" | "Lanche da tarde" | "Jantar" | "Ceia";
 
 type MealInput = {
-  tag: SystemTagName;
+  tag: SystemTagName | { id: number };
   description?: string;
   date: string;
   items: { itemId: number; quantity: number }[];
@@ -36,11 +36,25 @@ class TestData {
   }
 
   async createMeal({ tag, ...input }: MealInput): Promise<number> {
-    const response = await this.api.post("/meals", { data: { ...input, tagId: await this.tagId(tag) } });
+    const tagId = typeof tag === "string" ? await this.tagId(tag) : tag.id;
+    const response = await this.api.post("/meals", { data: { ...input, tagId } });
     expect(response.status(), await response.text()).toBe(201);
     const { mealId } = await response.json();
     this.mealIds.add(mealId);
     return mealId;
+  }
+
+  async createTag(name: string): Promise<number> {
+    const response = await this.api.post("/tags", { data: { name } });
+    expect(response.status(), await response.text()).toBe(201);
+    const { id } = await response.json();
+    return id;
+  }
+
+  async deleteMeal(mealId: number) {
+    const response = await this.api.delete(`/meals/${mealId}`);
+    expect(response.status(), await response.text()).toBe(200);
+    this.mealIds.delete(mealId);
   }
 
   async getMeal(mealId: number) {

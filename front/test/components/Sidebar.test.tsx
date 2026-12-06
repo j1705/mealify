@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test, vi } from "vitest";
 import Sidebar from "../../src/components/layout/Sidebar";
@@ -37,5 +37,16 @@ describe("Sidebar", () => {
     expect(overlay).toHaveAttribute("aria-hidden", "true");
     fireEvent.click(overlay!);
     expect(onClose).toHaveBeenCalled();
+  });
+
+  test.each([
+    ["Início", "/"],
+    ["Refeições", "/meals"],
+    ["Itens", "/items"],
+    ["Tipos de refeição", "/meal-types"],
+  ])("links %s to %s", (label, path) => {
+    renderSidebar(true);
+
+    expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", path);
   });
 });

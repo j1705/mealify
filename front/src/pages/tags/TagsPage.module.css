@@ -1,0 +1,13 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.sectionHeader {
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.sectionBody {
+  padding: 0 var(--space-6) var(--space-6);
+}

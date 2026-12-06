@@ -73,11 +73,11 @@ test.describe("Meals", () => {
     await data.createItem({ name: rice, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
 
     await page.goto("/meals/new");
-    await page.getByRole("button", { name: "Nova tag" }).click();
-    const newTag = page.getByRole("textbox", { name: "Nome da nova tag" });
+    await page.getByRole("button", { name: "Novo tipo" }).click();
+    const newTag = page.getByRole("textbox", { name: "Nome do novo tipo" });
     await newTag.fill("almoco");
     await newTag.press("Enter");
-    await expect(page.getByText("Já existe uma tag com esse nome.")).toBeVisible();
+    await expect(page.getByText("Já existe um tipo com esse nome.")).toBeVisible();
 
     await newTag.fill("Pós-treino");
     await newTag.press("Enter");

@@ -39,6 +39,12 @@ export class TagAlreadyRegisteredError extends ConflictError {
   }
 }
 
+export class TagInUseError extends ConflictError {
+  constructor() {
+    super("Tag is used in a meal");
+  }
+}
+
 export class EmailAlreadyRegisteredError extends ConflictError {
   constructor() {
     super("Email already registered");

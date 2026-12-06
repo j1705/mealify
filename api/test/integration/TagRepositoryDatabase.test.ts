@@ -20,6 +20,13 @@ describe("TagRepositoryDatabase", () => {
         const tagId = await insertTestUserTag(connection, userId, name);
         return new Tag({ id: tagId, userId, name, position: null });
       },
+      async markAsUsedInMeal(tagId, userId) {
+        await connection.query(
+          `insert into meals (user_id, tag_id, date, calories, protein, carbohydrate, fat)
+           values ($1, $2, current_date, 0, 0, 0, 0)`,
+          [userId, tagId],
+        );
+      },
       async dispose() {
         await deleteTestUsers(connection, userIds);
         await connection.close();
