@@ -8,17 +8,17 @@ import Button from "../ui/Button";
 import Alert from "../ui/Alert";
 import MealItemsEditor from "./MealItemsEditor";
 import MealSummary from "./MealSummary";
-import TagPicker from "./TagPicker";
-import type { Tag } from "../../types/Tag";
+import MealTypePicker from "./MealTypePicker";
+import type { MealType } from "../../types/MealType";
 import { calculateMealBreakdown, sumTotals } from "../../utils/nutrition";
 import { useFormValidation, type FieldErrors } from "../../hooks/useFormValidation";
 import { useItemsById } from "../../hooks/useItemsById";
 import { DESCRIPTION_MAX_LENGTH, validateDescription } from "../../utils/validation";
 
 type MealFormProps = {
-  tags: Tag[];
-  tagsError?: string | null;
-  onCreateTag?: (name: string) => Promise<Tag>;
+  mealTypes: MealType[];
+  mealTypesError?: string | null;
+  onCreateMealType?: (name: string) => Promise<MealType>;
   values: MealFormValues;
   onChange: (values: MealFormValues) => void;
   onSubmit: () => void;
@@ -29,7 +29,7 @@ type MealFormProps = {
 
 function validate(values: MealFormValues): FieldErrors<MealFormValues> {
   const errors: FieldErrors<MealFormValues> = {};
-  if (values.tagId === null) errors.tagId = "Selecione o tipo da refeição.";
+  if (values.mealTypeId === null) errors.mealTypeId = "Selecione o tipo da refeição.";
   const descriptionError = validateDescription(values.description);
   if (descriptionError) errors.description = descriptionError;
   if (!values.date) {
@@ -44,9 +44,9 @@ function validate(values: MealFormValues): FieldErrors<MealFormValues> {
 }
 
 export default function MealForm({
-  tags,
-  tagsError,
-  onCreateTag,
+  mealTypes,
+  mealTypesError,
+  onCreateMealType,
   values,
   onChange,
   onSubmit,
@@ -64,10 +64,10 @@ export default function MealForm({
   useEffect(() => {
     latestUpdate.current = update;
   });
-  const createAndPickTag = onCreateTag
+  const createAndPickMealType = onCreateMealType
     ? async (name: string) => {
-        const tag = await onCreateTag(name);
-        latestUpdate.current("tagId", tag.id);
+        const mealType = await onCreateMealType(name);
+        latestUpdate.current("mealTypeId", mealType.id);
       }
     : undefined;
   const itemIds = useMemo(() => values.items.map(({ itemId }) => itemId), [values.items]);
@@ -83,18 +83,18 @@ export default function MealForm({
       <div className={styles.section}>
         <Field
           label="Tipo da refeição"
-          htmlFor="meal-tag"
+          htmlFor="meal-type"
           required
-          error={errors.tagId ?? tagsError ?? undefined}
+          error={errors.mealTypeId ?? mealTypesError ?? undefined}
         >
-          <TagPicker
-            id="meal-tag"
+          <MealTypePicker
+            id="meal-type"
             label="Tipo da refeição"
-            tags={tags}
-            value={values.tagId}
-            onChange={(tagId) => update("tagId", tagId)}
-            onCreate={createAndPickTag}
-            invalid={!!errors.tagId}
+            mealTypes={mealTypes}
+            value={values.mealTypeId}
+            onChange={(mealTypeId) => update("mealTypeId", mealTypeId)}
+            onCreate={createAndPickMealType}
+            invalid={!!errors.mealTypeId}
           />
         </Field>
 

@@ -7,9 +7,9 @@ import DomainError, {
   ItemNotFoundError,
   MealNotFoundError,
   NotFoundError,
-  TagAlreadyRegisteredError,
-  TagInUseError,
-  TagNotFoundError,
+  MealTypeAlreadyRegisteredError,
+  MealTypeInUseError,
+  MealTypeNotFoundError,
   UnauthorizedError,
   ValidationError,
 } from "../../../src/domain/error/DomainError";
@@ -41,7 +41,7 @@ describe("DomainError", () => {
   test.each([
     [ItemNotFoundError, "Item not found"],
     [MealNotFoundError, "Meal not found"],
-    [TagNotFoundError, "Tag not found"],
+    [MealTypeNotFoundError, "Meal type not found"],
   ])("Should create %p as a NotFoundError with a fixed message", (ErrorClass, message) => {
     const error = new ErrorClass();
 
@@ -53,8 +53,8 @@ describe("DomainError", () => {
   test.each([
     [ItemAlreadyRegisteredError, "Item already registered"],
     [EmailAlreadyRegisteredError, "Email already registered"],
-    [TagAlreadyRegisteredError, "Tag already registered"],
-    [TagInUseError, "Tag is used in a meal"],
+    [MealTypeAlreadyRegisteredError, "Meal type already registered"],
+    [MealTypeInUseError, "Meal type is used in a meal"],
   ])("Should create %p as a ConflictError with a fixed message", (ErrorClass, message) => {
     const error = new ErrorClass();
 

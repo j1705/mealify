@@ -1,5 +1,5 @@
-import TagRepositoryMemory from "../../doubles/TagRepositoryMemory";
-import { DINNER_TAG_ID, LUNCH_TAG_ID } from "../../doubles/systemTags";
+import MealTypeRepositoryMemory from "../../doubles/MealTypeRepositoryMemory";
+import { DINNER_MEAL_TYPE_ID, LUNCH_MEAL_TYPE_ID } from "../../doubles/systemMealTypes";
 import GetDailyTotalsUseCase from "../../../src/application/usecase/meal/GetDailyTotals";
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
@@ -16,27 +16,27 @@ describe("GetDailyTotalsUseCase", () => {
     const createMeal = new CreateMealUseCase(
       mealRepository,
       itemReader,
-      new TagRepositoryMemory(),
+      new MealTypeRepositoryMemory(),
       new FixedClock(new Date()),
     );
     await createMeal.execute(USER_ID, {
       date: "2026-11-22",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     });
     await createMeal.execute(USER_ID, {
       date: "2026-11-22",
-      tagId: DINNER_TAG_ID,
+      mealTypeId: DINNER_MEAL_TYPE_ID,
       items: [{ itemId: eggId, quantity: 2 }],
     });
     await createMeal.execute(OTHER_USER_ID, {
       date: "2026-11-22",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: riceId, quantity: 500 }],
     });
     await createMeal.execute(USER_ID, {
       date: "2026-11-21",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: eggId, quantity: 1 }],
     });
 

@@ -5,19 +5,19 @@ import { ToastProvider } from "../../src/components/ui/ToastProvider";
 import MealEditPage from "../../src/pages/meals/MealEditPage";
 import { getMeal, updateMeal } from "../../src/services/mealService";
 import { getItem, listItems } from "../../src/services/itemService";
-import { listTags } from "../../src/services/tagService";
+import { listMealTypes } from "../../src/services/mealTypeService";
 import type { Meal } from "../../src/types/Meal";
-import { visibleTags } from "../tagFixtures";
+import { visibleMealTypes } from "../mealTypeFixtures";
 
 vi.mock("../../src/services/mealService");
 vi.mock("../../src/services/itemService");
-vi.mock("../../src/services/tagService");
+vi.mock("../../src/services/mealTypeService");
 
 const macros = { protein: 2.5, carbohydrate: 28.1, fat: 0.2 };
 
 const dinner: Meal = {
   id: 7,
-  tag: { id: 5, name: "Jantar" },
+  mealType: { id: 5, name: "Jantar" },
   description: "Light dinner after training",
   date: "2026-11-21",
   createdAt: "2026-11-21T20:00:00.000Z",
@@ -56,10 +56,10 @@ describe("MealEditPage", () => {
       pagination: { page: 1, limit: 8, total: 0, totalPages: 0 },
     });
     vi.mocked(updateMeal).mockResolvedValue();
-    vi.mocked(listTags).mockResolvedValue(visibleTags);
+    vi.mocked(listMealTypes).mockResolvedValue(visibleMealTypes);
   });
 
-  test("marks the saved tag", async () => {
+  test("marks the saved meal type", async () => {
     renderEditPage();
 
     expect(await screen.findByRole("radio", { name: "Jantar" })).toHaveAttribute(
@@ -78,7 +78,7 @@ describe("MealEditPage", () => {
 
     await waitFor(() => expect(screen.getByText("Meals list")).toBeInTheDocument());
     expect(updateMeal).toHaveBeenCalledWith(7, {
-      tagId: 6,
+      mealTypeId: 6,
       description: dinner.description,
       date: dinner.date,
       items: [{ itemId: 3, quantity: 100 }],

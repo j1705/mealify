@@ -13,14 +13,14 @@ export async function deleteTestUsers(connection: DatabaseConnection, userIds: n
   await connection.query(`delete from users where id = any($1)`, [userIds]);
 }
 
-export async function insertTestUserTag(
+export async function insertTestUserMealType(
   connection: DatabaseConnection,
   userId: number,
   name: string,
 ): Promise<number> {
-  const [tag] = await connection.query<{ id: number }>(
-    `insert into tags (user_id, name) values ($1, $2) returning id`,
+  const [mealType] = await connection.query<{ id: number }>(
+    `insert into meal_types (user_id, name) values ($1, $2) returning id`,
     [userId, name],
   );
-  return tag!.id;
+  return mealType!.id;
 }

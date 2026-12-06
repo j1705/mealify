@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import App from "../../src/App";
 import { getCurrentUser } from "../../src/services/authService";
 import { getMeal } from "../../src/services/mealService";
-import { listTags } from "../../src/services/tagService";
+import { listMealTypes } from "../../src/services/mealTypeService";
 
 vi.mock("../../src/services/authService");
 vi.mock("../../src/services/mealService");
-vi.mock("../../src/services/tagService");
+vi.mock("../../src/services/mealTypeService");
 
 function renderAppAt(route: string) {
   render(
@@ -60,7 +60,7 @@ describe("App routes", () => {
       email: "ana@example.com",
       name: "Ana Silva",
     });
-    vi.mocked(listTags).mockResolvedValue([]);
+    vi.mocked(listMealTypes).mockResolvedValue([]);
 
     renderAppAt("/meal-types");
 

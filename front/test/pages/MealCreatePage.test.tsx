@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import MealCreatePage from "../../src/pages/meals/MealCreatePage";
 import { listItems } from "../../src/services/itemService";
 import { createMeal } from "../../src/services/mealService";
-import { createTag, listTags } from "../../src/services/tagService";
-import type { Tag } from "../../src/types/Tag";
+import { createMealType, listMealTypes } from "../../src/services/mealTypeService";
+import type { MealType } from "../../src/types/MealType";
 import { renderWithProviders } from "../renderWithProviders";
-import { preWorkoutTag, visibleTags } from "../tagFixtures";
+import { preWorkoutMealType, visibleMealTypes } from "../mealTypeFixtures";
 
 vi.mock("../../src/services/mealService");
 vi.mock("../../src/services/itemService");
-vi.mock("../../src/services/tagService");
+vi.mock("../../src/services/mealTypeService");
 
 const LUNCH_TIME = new Date(2026, 10, 21, 12, 30);
 
@@ -23,14 +23,14 @@ describe("MealCreatePage", () => {
       data: [],
       pagination: { page: 1, limit: 8, total: 0, totalPages: 0 },
     });
-    vi.mocked(listTags).mockResolvedValue(visibleTags);
+    vi.mocked(listMealTypes).mockResolvedValue(visibleMealTypes);
   });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  test("marks the tag of the current time", async () => {
+  test("marks the meal type of the current time", async () => {
     renderWithProviders(<MealCreatePage />);
 
     expect(await screen.findByRole("radio", { name: "Almoço" })).toHaveAttribute(
@@ -39,7 +39,7 @@ describe("MealCreatePage", () => {
     );
   });
 
-  test("keeps the tag the user picks over the suggestion", async () => {
+  test("keeps the meal type the user picks over the suggestion", async () => {
     renderWithProviders(<MealCreatePage />);
 
     fireEvent.click(await screen.findByRole("radio", { name: "Pré-treino" }));
@@ -51,9 +51,9 @@ describe("MealCreatePage", () => {
     expect(screen.getByRole("radio", { name: "Almoço" })).toHaveAttribute("aria-checked", "false");
   });
 
-  test("creates a new tag right in the form and picks it", async () => {
+  test("creates a new meal type right in the form and picks it", async () => {
     const postWorkout = { id: 11, name: "Pós-treino", system: false, position: null };
-    vi.mocked(createTag).mockResolvedValue(postWorkout);
+    vi.mocked(createMealType).mockResolvedValue(postWorkout);
     renderWithProviders(<MealCreatePage />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Novo tipo" }));
@@ -62,7 +62,7 @@ describe("MealCreatePage", () => {
     fireEvent.keyDown(input, { key: "Enter" });
 
     const created = await screen.findByRole("radio", { name: "Pós-treino" });
-    expect(createTag).toHaveBeenCalledWith("Pós-treino");
+    expect(createMealType).toHaveBeenCalledWith("Pós-treino");
     expect(created).toHaveAttribute("aria-checked", "true");
     await waitFor(() =>
       expect(screen.getByRole("radio", { name: "Almoço" })).toHaveAttribute(
@@ -72,9 +72,9 @@ describe("MealCreatePage", () => {
     );
   });
 
-  test("keeps what is typed elsewhere while the new tag is being created", async () => {
-    let answerCreation: (tag: Tag) => void = () => {};
-    vi.mocked(createTag).mockReturnValue(new Promise((resolve) => (answerCreation = resolve)));
+  test("keeps what is typed elsewhere while the new meal type is being created", async () => {
+    let answerCreation: (mealType: MealType) => void = () => {};
+    vi.mocked(createMealType).mockReturnValue(new Promise((resolve) => (answerCreation = resolve)));
     renderWithProviders(<MealCreatePage />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Novo tipo" }));
@@ -91,8 +91,8 @@ describe("MealCreatePage", () => {
     expect(screen.getByLabelText(/Descrição/)).toHaveValue("Shake");
   });
 
-  test("asks for a tag when none is chosen", async () => {
-    vi.mocked(listTags).mockResolvedValue([preWorkoutTag]);
+  test("asks for a meal type when none is chosen", async () => {
+    vi.mocked(listMealTypes).mockResolvedValue([preWorkoutMealType]);
     renderWithProviders(<MealCreatePage />);
     await screen.findByRole("radio", { name: "Pré-treino" });
 

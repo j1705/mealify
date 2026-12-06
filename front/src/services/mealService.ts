@@ -13,18 +13,18 @@ function toMealPayload({ description, ...rest }: MealInput): MealPayload {
 }
 
 export type MealQuery = {
-  tagId?: number;
+  mealTypeId?: number;
   page: number;
   limit: number;
   date?: string;
 };
 
 export async function listMeals(
-  { tagId, page, limit, date }: MealQuery,
+  { mealTypeId, page, limit, date }: MealQuery,
   signal?: AbortSignal,
 ): Promise<Paginated<Meal>> {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  if (tagId !== undefined) params.set("tagId", String(tagId));
+  if (mealTypeId !== undefined) params.set("mealTypeId", String(mealTypeId));
   if (date) params.set("date", date);
   return request<Paginated<Meal>>(`/meals?${params}`, "Não foi possível carregar as refeições", {
     signal,

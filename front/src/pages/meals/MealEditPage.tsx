@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import MealForm from "../../components/meals/MealForm";
 import { useMeal } from "../../hooks/useMeal";
 import { useNumericParam } from "../../hooks/useNumericParam";
-import { useTags } from "../../hooks/useTags";
+import { useMealTypes } from "../../hooks/useMealTypes";
 import { updateMeal } from "../../services/mealService";
 import {
   toMealFormValues,
@@ -62,7 +62,7 @@ export default function MealEditPage() {
 function MealEditForm({ mealId, initial }: { mealId: number; initial: MealFormValues }) {
   const navigate = useNavigate();
   const [values, setValues] = useState(initial);
-  const { tags, error: tagsError, createTag } = useTags();
+  const { mealTypes, error: mealTypesError, createMealType } = useMealTypes();
   const { saving, error, submit } = useSaveAction({
     save: () => updateMeal(mealId, toMealInput(values)),
     successMessage: "Refeição atualizada com sucesso!",
@@ -74,9 +74,9 @@ function MealEditForm({ mealId, initial }: { mealId: number; initial: MealFormVa
       <SaveErrorAlert error={error} />
       <Card>
         <MealForm
-          tags={tags}
-          tagsError={tagsError}
-          onCreateTag={createTag}
+          mealTypes={mealTypes}
+          mealTypesError={mealTypesError}
+          onCreateMealType={createMealType}
           values={values}
           onChange={setValues}
           onSubmit={submit}

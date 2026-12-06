@@ -8,14 +8,14 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PERSON_NAME_MAX_LENGTH,
-  TAG_NAME_MAX_LENGTH,
-  TAG_NAME_MIN_LENGTH,
+  MEAL_TYPE_NAME_MAX_LENGTH,
+  MEAL_TYPE_NAME_MIN_LENGTH,
   validateDescription,
   validateEmail,
   validateName,
   validateNewPassword,
   validatePersonName,
-  validateTagName,
+  validateMealTypeName,
 } from "../../src/utils/validation";
 
 describe("validateName", () => {
@@ -138,21 +138,21 @@ describe("validateNewPassword", () => {
   });
 });
 
-describe("validateTagName", () => {
-  test("mirrors the API tag name limits", () => {
-    expect([TAG_NAME_MIN_LENGTH, TAG_NAME_MAX_LENGTH]).toEqual([2, 50]);
+describe("validateMealTypeName", () => {
+  test("mirrors the API meal type name limits", () => {
+    expect([MEAL_TYPE_NAME_MIN_LENGTH, MEAL_TYPE_NAME_MAX_LENGTH]).toEqual([2, 50]);
   });
 
   test.each(["", "   "])("asks for the name in %p", (name) => {
-    expect(validateTagName(name)).toBe("Informe o nome do tipo.");
+    expect(validateMealTypeName(name)).toBe("Informe o nome do tipo.");
   });
 
   test("asks for at least 2 characters after trimming", () => {
-    expect(validateTagName(" A ")).toBe("O tipo deve ter pelo menos 2 caracteres.");
+    expect(validateMealTypeName(" A ")).toBe("O tipo deve ter pelo menos 2 caracteres.");
   });
 
   test("refuses more than 50 characters after collapsing spaces", () => {
-    expect(validateTagName("a".repeat(51))).toBe("O tipo deve ter no máximo 50 caracteres.");
-    expect(validateTagName(`${"a".repeat(25)}    ${"a".repeat(24)}`)).toBeUndefined();
+    expect(validateMealTypeName("a".repeat(51))).toBe("O tipo deve ter no máximo 50 caracteres.");
+    expect(validateMealTypeName(`${"a".repeat(25)}    ${"a".repeat(24)}`)).toBeUndefined();
   });
 });

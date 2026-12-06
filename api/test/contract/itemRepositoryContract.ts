@@ -229,10 +229,10 @@ export function describeItemRepositoryContract(
     });
 
     test("Should search by part of the name ignoring case and accents, newest first", async () => {
-      const searchTag = uniqueName("find");
-      const pepper = await save({ name: `${searchTag} Jalapeño pepper` });
-      const salsa = await save({ name: `${searchTag} Jalapeno salsa` });
-      const rice = await save({ name: `${searchTag} Rice` });
+      const searchMealType = uniqueName("find");
+      const pepper = await save({ name: `${searchMealType} Jalapeño pepper` });
+      const salsa = await save({ name: `${searchMealType} Jalapeno salsa` });
+      const rice = await save({ name: `${searchMealType} Rice` });
       const createdHere = new Set([pepper.itemId, salsa.itemId, rice.itemId]);
 
       const { items } = await repository.getItems({
@@ -249,15 +249,15 @@ export function describeItemRepositoryContract(
     });
 
     test("Should count only the matching items and paginate them", async () => {
-      const searchTag = uniqueName("page");
-      const first = await save({ name: `${searchTag} A` });
-      const second = await save({ name: `${searchTag} B` });
+      const searchMealType = uniqueName("page");
+      const first = await save({ name: `${searchMealType} A` });
+      const second = await save({ name: `${searchMealType} B` });
 
       const page = (pageNumber: number) =>
         repository.getItems({
           page: pageNumber,
           limit: 1,
-          search: searchTag.toUpperCase(),
+          search: searchMealType.toUpperCase(),
           sort: NEWEST_FIRST,
         });
       const page1 = await page(1);
@@ -271,7 +271,7 @@ export function describeItemRepositoryContract(
     });
 
     describe("sorting", () => {
-      const sortTag = `${runTag} Order`;
+      const sortMealType = `${runTag} Order`;
 
       beforeAll(async () => {
         for (const [name, calories] of [
@@ -280,14 +280,19 @@ export function describeItemRepositoryContract(
           ["Apple", 96],
           ["Celery", 26],
         ] as const) {
-          await save({ name: `${sortTag} ${name}`, calories });
+          await save({ name: `${sortMealType} ${name}`, calories });
           await untilNextMillisecond();
         }
       });
 
       async function sortedNames(sort: ItemSort, page = 1, limit = 20) {
-        const { items, total } = await repository.getItems({ page, limit, search: sortTag, sort });
-        return { names: items.map((item) => item.getName().slice(sortTag.length + 1)), total };
+        const { items, total } = await repository.getItems({
+          page,
+          limit,
+          search: sortMealType,
+          sort,
+        });
+        return { names: items.map((item) => item.getName().slice(sortMealType.length + 1)), total };
       }
 
       test.each([

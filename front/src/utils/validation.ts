@@ -57,15 +57,15 @@ export function validateNewPassword(password: string): string | undefined {
   return undefined;
 }
 
-export const TAG_NAME_MIN_LENGTH = 2;
-export const TAG_NAME_MAX_LENGTH = 50;
+export const MEAL_TYPE_NAME_MIN_LENGTH = 2;
+export const MEAL_TYPE_NAME_MAX_LENGTH = 50;
 
-export function validateTagName(name: string): string | undefined {
+export function validateMealTypeName(name: string): string | undefined {
   const length = name.trim().replace(WHITESPACE_RUN, " ").length;
   if (length === 0) return "Informe o nome do tipo.";
-  if (length < TAG_NAME_MIN_LENGTH)
-    return `O tipo deve ter pelo menos ${TAG_NAME_MIN_LENGTH} caracteres.`;
-  if (length > TAG_NAME_MAX_LENGTH)
-    return `O tipo deve ter no máximo ${TAG_NAME_MAX_LENGTH} caracteres.`;
+  if (length < MEAL_TYPE_NAME_MIN_LENGTH)
+    return `O tipo deve ter pelo menos ${MEAL_TYPE_NAME_MIN_LENGTH} caracteres.`;
+  if (length > MEAL_TYPE_NAME_MAX_LENGTH)
+    return `O tipo deve ter no máximo ${MEAL_TYPE_NAME_MAX_LENGTH} caracteres.`;
   return undefined;
 }
