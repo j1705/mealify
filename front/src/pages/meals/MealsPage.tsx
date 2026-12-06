@@ -2,7 +2,7 @@ import { useState } from "react";
 import listStyles from "../ListPage.module.css";
 import MealsTable from "../../components/meals/MealsTable";
 import { useDeleteConfirmation } from "../../hooks/useDeleteConfirmation";
-import { usePagedSearch, type PageQuery } from "../../hooks/usePagedSearch";
+import { usePagedList, type PagedQuery } from "../../hooks/usePagedList";
 import { useMealTypes } from "../../hooks/useMealTypes";
 import { deleteMeal, listMeals } from "../../services/mealService";
 import type { Meal } from "../../types/Meal";
@@ -19,20 +19,16 @@ import { SkeletonRows } from "../../components/ui/Skeleton";
 import { MealsIcon, PlusIcon, SearchIcon } from "../../components/ui/icons";
 
 const PAGE_SIZE = 8;
-const ALL_MEAL_TYPES = "";
+const ALL_MEAL_TYPES_OPTION = "";
 
-function listMealsWithMealType(
-  { search: mealTypeFilter, ...query }: PageQuery,
-  signal: AbortSignal,
-) {
-  return listMeals(
-    { ...query, mealTypeId: mealTypeFilter ? Number(mealTypeFilter) : undefined },
-    signal,
-  );
+type MealTypeFilter = number | undefined;
+
+function listMealsOfType({ filter, ...paging }: PagedQuery<MealTypeFilter>, signal: AbortSignal) {
+  return listMeals({ mealTypeId: filter, ...paging }, signal);
 }
 
 export default function MealsPage() {
-  const [mealTypeFilter, setMealTypeFilter] = useState(ALL_MEAL_TYPES);
+  const [mealTypeFilter, setMealTypeFilter] = useState<MealTypeFilter>(undefined);
   const [page, setPage] = useState(1);
   const { mealTypes } = useMealTypes();
 
@@ -40,14 +36,14 @@ export default function MealsPage() {
     items: meals,
     total,
     totalPages,
-    searchedTerm,
+    loadedFilter,
     error,
     reload,
-  } = usePagedSearch(listMealsWithMealType, { search: mealTypeFilter, page, limit: PAGE_SIZE });
-  const firstLoad = searchedTerm === null;
+  } = usePagedList(listMealsOfType, { filter: mealTypeFilter, page, limit: PAGE_SIZE });
+  const firstLoad = loadedFilter === null;
 
-  function handleMealTypeFilterChange(value: string) {
-    setMealTypeFilter(value);
+  function filterByMealType(mealTypeId: MealTypeFilter) {
+    setMealTypeFilter(mealTypeId);
     setPage(1);
   }
 
@@ -62,7 +58,7 @@ export default function MealsPage() {
     },
   });
 
-  const isBaseEmpty = searchedTerm === ALL_MEAL_TYPES && total === 0;
+  const isBaseEmpty = loadedFilter === undefined && total === 0;
   const hasResults = meals.length > 0;
 
   return (
@@ -77,14 +73,18 @@ export default function MealsPage() {
         }
       />
 
-      {(!isBaseEmpty || mealTypeFilter !== ALL_MEAL_TYPES) && (
+      {(!isBaseEmpty || mealTypeFilter !== undefined) && (
         <Toolbar>
           <Select
             aria-label="Filtrar por tipo"
-            value={mealTypeFilter}
-            onChange={(e) => handleMealTypeFilterChange(e.target.value)}
+            value={mealTypeFilter === undefined ? ALL_MEAL_TYPES_OPTION : String(mealTypeFilter)}
+            onChange={(e) =>
+              filterByMealType(
+                e.target.value === ALL_MEAL_TYPES_OPTION ? undefined : Number(e.target.value),
+              )
+            }
           >
-            <option value={ALL_MEAL_TYPES}>Todos os tipos</option>
+            <option value={ALL_MEAL_TYPES_OPTION}>Todos os tipos</option>
             {mealTypes.map((mealType) => (
               <option key={mealType.id} value={String(mealType.id)}>
                 {mealType.name}
@@ -132,10 +132,7 @@ export default function MealsPage() {
             title="Nenhuma refeição encontrada"
             description="Tente outro tipo ou registre uma nova refeição."
             action={
-              <Button
-                variant="secondary"
-                onClick={() => handleMealTypeFilterChange(ALL_MEAL_TYPES)}
-              >
+              <Button variant="secondary" onClick={() => filterByMealType(undefined)}>
                 Limpar filtro
               </Button>
             }

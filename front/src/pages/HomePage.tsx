@@ -110,7 +110,7 @@ export default function HomePage() {
                 return (
                   <Link key={meal.id} to={`/meals/${meal.id}`} className={styles.mealRow}>
                     <div className={styles.mealInfo}>
-                      <span className={styles.mealName}>{meal.mealType.name}</span>
+                      <span className={styles.mealType}>{meal.mealType.name}</span>
                       <span className={styles.mealMeta}>
                         <ClockIcon size={12} />
                         {formatDateBR(meal.date)}
