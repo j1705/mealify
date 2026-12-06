@@ -74,7 +74,7 @@
   min-width: 0;
 }
 
-.mealName {
+.mealType {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   color: var(--color-text);

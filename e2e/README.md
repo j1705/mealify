@@ -39,11 +39,12 @@ Os testes rodam em sequência (`workers: 1`), com o navegador no locale `pt-BR`.
 env.ts                  URLs da API e do front de teste
 playwright.config.ts    servidores, navegador e relatórios
 tests/
-  fixtures.ts           cada teste cadastra um usuário e abre o navegador logado; fixture `data` cria itens e refeições pela API e limpa tudo no fim
+  fixtures.ts           cada teste cadastra um usuário e abre o navegador logado; fixture `data` cria itens, tipos e refeições pela API e limpa tudo no fim
   auth.spec.ts          criação de conta, logout, login, rotas protegidas e sessão encerrada no meio do uso
   home.spec.ts          resumo do dia e itens mais usados
   items.spec.ts         cadastro, edição, busca, ordenação, paginação e exclusão de itens
-  meals.spec.ts         cadastro, edição, exclusão, busca e paginação de refeições; isolamento entre usuários
+  meals.spec.ts         cadastro (com criação de tipo no formulário), edição, exclusão, filtro por tipo e paginação de refeições; isolamento entre usuários
+  meal-types.spec.ts    renomear e excluir tipos de refeição, inclusive um tipo em uso
 ```
 
 ## Escrevendo um teste

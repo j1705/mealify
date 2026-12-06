@@ -50,7 +50,7 @@ VITE_API_URL=http://localhost:3100 npm run dev
 src/
   pages/        telas, uma por rota (auth/, items/, meals/, mealTypes/, HomePage)
   components/   componentes por domínio (auth/, items/, meals/, mealTypes/), layout/ e ui/ (base reutilizável)
-  hooks/        estado e carregamento de dados (useAsync, usePagedSearch, useSaveAction, useAuthRedirect…)
+  hooks/        estado e carregamento de dados (useAsync, usePagedList, usePagedSearch, useSaveAction, useAuthRedirect…)
   services/     acesso à API (http.ts, authService, itemService, mealService, mealTypeService) e tradução das mensagens de erro
   utils/        funções puras: datas, números decimais, nutrição, validação
   types/        tipos do domínio (Item, Meal, Nutrition, Pagination, MealType, User)
