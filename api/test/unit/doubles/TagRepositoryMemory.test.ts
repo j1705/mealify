@@ -10,6 +10,7 @@ describe("TagRepositoryMemory", () => {
       repository,
       createUser: async () => ++lastUserId,
       createUserTag: async (userId, name) => repository.addUserTag(userId, name),
+      markAsUsedInMeal: async (tagId) => repository.markAsUsedInMeal(tagId),
       dispose: async () => {},
     };
   });

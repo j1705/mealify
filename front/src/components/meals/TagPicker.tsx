@@ -1,10 +1,8 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import styles from "./TagPicker.module.css";
-import Button from "../ui/Button";
-import Input from "../ui/Input";
+import TagNameField from "../tags/TagNameField";
 import { PlusIcon } from "../ui/icons";
 import type { Tag } from "../../types/Tag";
-import { TAG_NAME_MAX_LENGTH, validateTagName } from "../../utils/validation";
 
 type TagPickerProps = {
   id: string;
@@ -58,81 +56,19 @@ export default function TagPicker({
             onClick={() => setCreating(true)}
           >
             <PlusIcon size={14} />
-            Nova tag
+            Novo tipo
           </button>
         )}
       </div>
       {onCreate && creating && (
-        <NewTagField onCreate={onCreate} onClose={() => setCreating(false)} />
-      )}
-    </div>
-  );
-}
-
-type NewTagFieldProps = {
-  onCreate: (name: string) => Promise<void>;
-  onClose: () => void;
-};
-
-function NewTagField({ onCreate, onClose }: NewTagFieldProps) {
-  const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  async function create() {
-    const invalidName = validateTagName(name);
-    if (invalidName) {
-      setError(invalidName);
-      return;
-    }
-    setSaving(true);
-    try {
-      await onCreate(name);
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível criar a tag");
-      setSaving(false);
-    }
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      void create();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-    }
-  }
-
-  return (
-    <div className={styles.newTag}>
-      <div className={styles.newTagRow}>
-        <Input
-          aria-label="Nome da nova tag"
+        <TagNameField
+          label="Nome do novo tipo"
           placeholder="Ex: Pré-treino"
-          value={name}
-          maxLength={TAG_NAME_MAX_LENGTH}
-          onChange={(e) => {
-            setName(e.target.value);
-            setError(null);
-          }}
-          onKeyDown={handleKeyDown}
-          invalid={!!error}
-          disabled={saving}
-          autoFocus
+          submitLabel="Criar"
+          fallbackErrorMessage="Não foi possível criar o tipo"
+          onSubmit={onCreate}
+          onClose={() => setCreating(false)}
         />
-        <Button type="button" size="sm" onClick={() => void create()} disabled={saving}>
-          Criar
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={onClose} disabled={saving}>
-          Cancelar
-        </Button>
-      </div>
-      {error && (
-        <span className={styles.error} role="alert">
-          {error}
-        </span>
       )}
     </div>
   );

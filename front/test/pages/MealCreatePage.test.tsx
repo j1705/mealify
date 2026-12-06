@@ -56,8 +56,8 @@ describe("MealCreatePage", () => {
     vi.mocked(createTag).mockResolvedValue(postWorkout);
     renderWithProviders(<MealCreatePage />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Nova tag" }));
-    const input = screen.getByRole("textbox", { name: "Nome da nova tag" });
+    fireEvent.click(await screen.findByRole("button", { name: "Novo tipo" }));
+    const input = screen.getByRole("textbox", { name: "Nome do novo tipo" });
     fireEvent.change(input, { target: { value: "Pós-treino" } });
     fireEvent.keyDown(input, { key: "Enter" });
 
@@ -77,8 +77,8 @@ describe("MealCreatePage", () => {
     vi.mocked(createTag).mockReturnValue(new Promise((resolve) => (answerCreation = resolve)));
     renderWithProviders(<MealCreatePage />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Nova tag" }));
-    const input = screen.getByRole("textbox", { name: "Nome da nova tag" });
+    fireEvent.click(await screen.findByRole("button", { name: "Novo tipo" }));
+    const input = screen.getByRole("textbox", { name: "Nome do novo tipo" });
     fireEvent.change(input, { target: { value: "Pós-treino" } });
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.change(screen.getByLabelText(/Descrição/), { target: { value: "Shake" } });

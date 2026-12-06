@@ -13,6 +13,7 @@ import MealsPage from "./pages/meals/MealsPage";
 import MealCreatePage from "./pages/meals/MealCreatePage";
 import MealEditPage from "./pages/meals/MealEditPage";
 import MealDetailsPage from "./pages/meals/MealDetailsPage";
+import TagsPage from "./pages/tags/TagsPage";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
               <Route path="/meals/new" element={<MealCreatePage />} />
               <Route path="/meals/:mealId" element={<MealDetailsPage />} />
               <Route path="/meals/:mealId/edit" element={<MealEditPage />} />
+              <Route path="/meal-types" element={<TagsPage />} />
             </Route>
           </Route>
         </Routes>

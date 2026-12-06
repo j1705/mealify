@@ -54,4 +54,26 @@ describe("Tag", () => {
     expect(tag.isVisibleTo(1)).toBe(true);
     expect(tag.isVisibleTo(99)).toBe(true);
   });
+
+  test("Should rename a tag of the user, keeping its id and owner", () => {
+    const tag = new Tag({ id: 10, userId: 7, name: "Pré-treino", position: null });
+
+    const renamed = tag.rename("  Pós   treino ");
+
+    expect(renamed.getId()).toBe(10);
+    expect(renamed.getUserId()).toBe(7);
+    expect(renamed.getName()).toBe("Pós treino");
+    expect(renamed.getPosition()).toBeNull();
+    expect(tag.getName()).toBe("Pré-treino");
+  });
+
+  test("Should throw if the new name is invalid", () => {
+    const tag = new Tag({ id: 10, userId: 7, name: "Pré-treino", position: null });
+
+    expect(() => tag.rename("A")).toThrow(ValidationError);
+  });
+
+  test("Should refuse to rename a tag not yet persisted", () => {
+    expect(() => Tag.create(7, "Pré-treino").rename("Pós-treino")).toThrow(ValidationError);
+  });
 });

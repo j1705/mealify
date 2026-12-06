@@ -18,13 +18,16 @@ export default function Card({ padded = true, className, children, ...rest }: Ca
 
 type CardHeaderProps = {
   title: ReactNode;
+  titleId?: string;
   action?: ReactNode;
 };
 
-export function CardHeader({ title, action }: CardHeaderProps) {
+export function CardHeader({ title, titleId, action }: CardHeaderProps) {
   return (
     <div className={styles.header}>
-      <h2 className={styles.title}>{title}</h2>
+      <h2 id={titleId} className={styles.title}>
+        {title}
+      </h2>
       {action}
     </div>
   );

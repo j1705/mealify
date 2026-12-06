@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import App from "../../src/App";
 import { getCurrentUser } from "../../src/services/authService";
 import { getMeal } from "../../src/services/mealService";
+import { listTags } from "../../src/services/tagService";
 
 vi.mock("../../src/services/authService");
 vi.mock("../../src/services/mealService");
+vi.mock("../../src/services/tagService");
 
 function renderAppAt(route: string) {
   render(
@@ -30,6 +32,7 @@ describe("App routes", () => {
     "/meals/new",
     "/meals/7",
     "/meals/7/edit",
+    "/meal-types",
   ])("sends an anonymous visitor of %s to the login", async (route) => {
     vi.mocked(getCurrentUser).mockResolvedValue(null);
 
@@ -49,6 +52,21 @@ describe("App routes", () => {
 
     expect(await screen.findByText("Ana Silva")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Entrar" })).not.toBeInTheDocument();
+  });
+
+  test("opens the meal types page for a logged in user", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue({
+      userId: 1,
+      email: "ana@example.com",
+      name: "Ana Silva",
+    });
+    vi.mocked(listTags).mockResolvedValue([]);
+
+    renderAppAt("/meal-types");
+
+    expect(
+      await screen.findByRole("heading", { name: "Tipos de refeição", level: 1 }),
+    ).toBeInTheDocument();
   });
 
   test.each(["/login", "/register"])("keeps %s open to anonymous visitors", async (route) => {

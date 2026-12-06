@@ -60,14 +60,14 @@ describe("TagPicker creating a tag", () => {
         onCreate={onCreate}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Nova tag" }));
-    return { onCreate, input: screen.getByRole("textbox", { name: "Nome da nova tag" }) };
+    fireEvent.click(screen.getByRole("button", { name: "Novo tipo" }));
+    return { onCreate, input: screen.getByRole("textbox", { name: "Nome do novo tipo" }) };
   }
 
   test("hides the option when the form cannot create tags", () => {
     render(<TagPicker id="tag" label="Tipo" tags={visibleTags} value={null} onChange={vi.fn()} />);
 
-    expect(screen.queryByRole("button", { name: "Nova tag" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Novo tipo" })).not.toBeInTheDocument();
   });
 
   test("creates the typed tag with Enter and closes the field", async () => {
@@ -78,7 +78,7 @@ describe("TagPicker creating a tag", () => {
 
     expect(onCreate).toHaveBeenCalledWith("Pós-treino");
     await waitFor(() =>
-      expect(screen.queryByRole("textbox", { name: "Nome da nova tag" })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("textbox", { name: "Nome do novo tipo" })).not.toBeInTheDocument(),
     );
   });
 
@@ -97,19 +97,19 @@ describe("TagPicker creating a tag", () => {
     fireEvent.change(input, { target: { value: "A" } });
     fireEvent.keyDown(input, { key: "Enter" });
 
-    expect(screen.getByText("A tag deve ter pelo menos 2 caracteres.")).toBeInTheDocument();
+    expect(screen.getByText("O tipo deve ter pelo menos 2 caracteres.")).toBeInTheDocument();
     expect(onCreate).not.toHaveBeenCalled();
   });
 
   test("shows why the tag could not be created and keeps the field", async () => {
     const { input } = renderCreating(
-      vi.fn().mockRejectedValue(new Error("Já existe uma tag com esse nome.")),
+      vi.fn().mockRejectedValue(new Error("Já existe um tipo com esse nome.")),
     );
 
     fireEvent.change(input, { target: { value: "almoço" } });
     fireEvent.keyDown(input, { key: "Enter" });
 
-    expect(await screen.findByText("Já existe uma tag com esse nome.")).toBeInTheDocument();
+    expect(await screen.findByText("Já existe um tipo com esse nome.")).toBeInTheDocument();
     expect(input).toHaveValue("almoço");
   });
 
@@ -117,10 +117,10 @@ describe("TagPicker creating a tag", () => {
     const { input } = renderCreating();
 
     fireEvent.keyDown(input, { key: "Escape" });
-    expect(screen.queryByRole("textbox", { name: "Nome da nova tag" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Nome do novo tipo" })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Nova tag" }));
+    fireEvent.click(screen.getByRole("button", { name: "Novo tipo" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    expect(screen.queryByRole("textbox", { name: "Nome da nova tag" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Nome do novo tipo" })).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { insertTestUserTag } from "../testUsers";
-import { NO_SESSION, startTestApi, TestApi } from "./testApi";
+import { NO_SESSION, startTestApi, TestApi, uniqueSuffix } from "./testApi";
 
 describe("Tags API", () => {
   let api: TestApi;
@@ -79,5 +79,92 @@ describe("Tags API", () => {
 
     expect(response.status).toBe(401);
     expect(response.body).toEqual({ message: "Authentication required" });
+  });
+
+  async function createTag(name: string, cookie?: string): Promise<number> {
+    const response = await api.request("POST", "/tags", { name }, cookie);
+    return response.body.id;
+  }
+
+  async function createMealTagged(tagId: number): Promise<number> {
+    const item = await api.request("POST", "/items", {
+      name: `Banana ${uniqueSuffix()}`,
+      unit: "unit",
+      calories: 90,
+      protein: 1,
+      carbohydrate: 23,
+      fat: 0.3,
+    });
+    api.trackItem(item.body.itemId);
+    const meal = await api.request("POST", "/meals", {
+      tagId,
+      date: "2026-01-15",
+      items: [{ itemId: item.body.itemId, quantity: 1 }],
+    });
+    api.trackMeal(meal.body.mealId);
+    return meal.body.mealId;
+  }
+
+  test("PUT /tags/:tagId renames the tag, and the meals using it show the new name", async () => {
+    const tagId = await createTag(`Lanchinho ${uniqueSuffix()}`);
+    const mealId = await createMealTagged(tagId);
+
+    const renamed = await api.request("PUT", `/tags/${tagId}`, { name: " Pré-treino " });
+
+    expect(renamed.status).toBe(200);
+    expect(renamed.body).toEqual({ id: tagId, name: "Pré-treino", system: false, position: null });
+    const meal = await api.request("GET", `/meals/${mealId}`);
+    expect(meal.body.tag).toEqual({ id: tagId, name: "Pré-treino" });
+  });
+
+  test("DELETE /tags/:tagId refuses a tag in use, and deletes it once no meal uses it", async () => {
+    const tagId = await createTag(`Ceia leve ${uniqueSuffix()}`);
+    const mealId = await createMealTagged(tagId);
+
+    const inUse = await api.request("DELETE", `/tags/${tagId}`);
+    expect(inUse.status).toBe(409);
+    expect(inUse.body).toEqual({ message: "Tag is used in a meal" });
+
+    await api.request("DELETE", `/meals/${mealId}`);
+    const deleted = await api.request("DELETE", `/tags/${tagId}`);
+
+    expect(deleted.status).toBe(200);
+    expect(deleted.body).toEqual({ message: "Tag deleted!" });
+    const tags = await api.request("GET", "/tags");
+    expect(tags.body.map((tag: { id: number }) => tag.id)).not.toContain(tagId);
+  });
+
+  test.each([
+    ["a system tag name", "jantar", 409, "Tag already registered"],
+    ["no name", undefined, 422, "Tag name is required."],
+  ])("PUT /tags/:tagId with %s answers %i", async (_case, name, status, message) => {
+    const tagId = await createTag(`Pós-treino ${uniqueSuffix()}`);
+
+    const response = await api.request("PUT", `/tags/${tagId}`, { name });
+
+    expect(response.status).toBe(status);
+    expect(response.body).toEqual({ message });
+  });
+
+  test.each(["PUT", "DELETE"])(
+    "%s /tags/:tagId answers 404 for a system tag or a tag of another user",
+    async (method) => {
+      const other = await api.registerUser();
+      const othersTagId = await createTag(`Madrugada ${uniqueSuffix()}`, other.cookie);
+      const lunchTagId = await api.systemTagId("Almoço");
+
+      for (const tagId of [lunchTagId, othersTagId]) {
+        const response = await api.request(method, `/tags/${tagId}`, { name: "Outro nome" });
+
+        expect(response.status).toBe(404);
+        expect(response.body).toEqual({ message: "Tag not found" });
+      }
+    },
+  );
+
+  test.each(["PUT", "DELETE"])("%s /tags/:tagId answers 401 without a session", async (method) => {
+    const response = await api.request(method, "/tags/1", { name: "Outro nome" }, NO_SESSION);
+
+    expect(response.status).toBe(401);
   });
 });

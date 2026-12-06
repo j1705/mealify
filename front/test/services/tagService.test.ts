@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { API_URL } from "../../src/config";
-import { createTag, listTags } from "../../src/services/tagService";
+import { createTag, deleteTag, listTags, updateTag } from "../../src/services/tagService";
 import { preWorkoutTag, visibleTags } from "../tagFixtures";
 
 describe("tagService", () => {
@@ -44,6 +44,48 @@ describe("tagService", () => {
         ),
     );
 
-    await expect(createTag("Almoço")).rejects.toThrow("Já existe uma tag com esse nome.");
+    await expect(createTag("Almoço")).rejects.toThrow("Já existe um tipo com esse nome.");
+  });
+
+  test("renames a tag sending the trimmed name and answers it", async () => {
+    const renamed = { ...preWorkoutTag, name: "Pós-treino" };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(renamed)));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const tag = await updateTag(preWorkoutTag.id, "  Pós-treino ");
+
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe(`${API_URL}/tags/${preWorkoutTag.id}`);
+    expect(init).toMatchObject({ method: "PUT" });
+    expect(JSON.parse(init?.body as string)).toEqual({ name: "Pós-treino" });
+    expect(tag).toEqual(renamed);
+  });
+
+  test("deletes a tag", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ message: "Tag deleted!" })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await deleteTag(preWorkoutTag.id);
+
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe(`${API_URL}/tags/${preWorkoutTag.id}`);
+    expect(init).toMatchObject({ method: "DELETE" });
+  });
+
+  test("explains that a tag in use cannot be deleted", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ message: "Tag is used in a meal" }), { status: 409 }),
+        ),
+    );
+
+    await expect(deleteTag(preWorkoutTag.id)).rejects.toThrow(
+      "Esse tipo é usado por refeições e não pode ser excluído.",
+    );
   });
 });

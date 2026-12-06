@@ -1,12 +1,13 @@
 import TagRepository from "../../src/application/repository/TagRepository";
 import Tag from "../../src/domain/entity/Tag";
-import { TagAlreadyRegisteredError } from "../../src/domain/error/DomainError";
+import { TagAlreadyRegisteredError, TagInUseError } from "../../src/domain/error/DomainError";
 import { SYSTEM_TAG_NAMES } from "../doubles/systemTags";
 
 export type TagRepositoryHarness = {
   repository: TagRepository;
   createUser(): Promise<number>;
   createUserTag(userId: number, name: string): Promise<Tag>;
+  markAsUsedInMeal(tagId: number, userId: number): Promise<void>;
   dispose(): Promise<void>;
 };
 
@@ -80,6 +81,80 @@ export function describeTagRepositoryContract(createHarness: () => Promise<TagRe
         const { tagId } = await repository.saveTag(Tag.create(userId, "Madrugada"));
 
         expect((await repository.getVisibleTag(userId, tagId))?.getName()).toBe("Madrugada");
+      });
+    });
+
+    describe("renaming a tag of the user", () => {
+      let userId: number;
+      let snack: Tag;
+
+      beforeAll(async () => {
+        userId = await harness.createUser();
+        snack = await harness.createUserTag(userId, "Lanchinho");
+        await harness.createUserTag(userId, "Pré-treino");
+      });
+
+      test("Should rename the tag, finding it by the new name", async () => {
+        const { tagId } = await repository.updateTag(snack.rename("Merenda"));
+
+        expect(tagId).toBe(snack.getId());
+        expect((await repository.getVisibleTag(userId, tagId))?.getName()).toBe("Merenda");
+      });
+
+      test("Should accept the tag's own name in another case", async () => {
+        await repository.updateTag(snack.rename("MERENDA"));
+
+        expect((await repository.getVisibleTag(userId, snack.getId()!))?.getName()).toBe("MERENDA");
+      });
+
+      test.each(["pre-treino", "almoco"])(
+        "Should refuse a name of another visible tag, ignoring case and accents (%p)",
+        async (name) => {
+          await expect(repository.updateTag(snack.rename(name))).rejects.toThrow(
+            TagAlreadyRegisteredError,
+          );
+        },
+      );
+    });
+
+    describe("deleting a tag of the user", () => {
+      let userId: number;
+
+      beforeAll(async () => {
+        userId = await harness.createUser();
+      });
+
+      test("Should delete the tag", async () => {
+        const tag = await harness.createUserTag(userId, "Descartável");
+
+        await repository.deleteTag(userId, tag.getId()!);
+
+        expect(await repository.getVisibleTag(userId, tag.getId()!)).toBeNull();
+      });
+
+      test("Should not delete a tag of another user", async () => {
+        const othersTag = await harness.createUserTag(otherUserId, "Alheia");
+
+        await repository.deleteTag(userId, othersTag.getId()!);
+
+        expect(await repository.getVisibleTag(otherUserId, othersTag.getId()!)).not.toBeNull();
+      });
+
+      test("Should tell whether a tag is used in a meal", async () => {
+        const tag = await harness.createUserTag(userId, "Usada");
+        expect(await repository.isTagInUse(tag.getId()!)).toBe(false);
+
+        await harness.markAsUsedInMeal(tag.getId()!, userId);
+
+        expect(await repository.isTagInUse(tag.getId()!)).toBe(true);
+      });
+
+      test("Should refuse to delete a tag used in a meal, keeping it", async () => {
+        const tag = await harness.createUserTag(userId, "Em uso");
+        await harness.markAsUsedInMeal(tag.getId()!, userId);
+
+        await expect(repository.deleteTag(userId, tag.getId()!)).rejects.toThrow(TagInUseError);
+        expect(await repository.getVisibleTag(userId, tag.getId()!)).not.toBeNull();
       });
     });
 

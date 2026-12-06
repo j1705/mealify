@@ -17,7 +17,9 @@ import GetMealUseCase from "./application/usecase/meal/GetMeal";
 import GetMealsUseCase from "./application/usecase/meal/GetMeals";
 import UpdateMealUseCase from "./application/usecase/meal/UpdateMeal";
 import CreateTagUseCase from "./application/usecase/tag/CreateTag";
+import DeleteTagUseCase from "./application/usecase/tag/DeleteTag";
 import GetTagsUseCase from "./application/usecase/tag/GetTags";
+import UpdateTagUseCase from "./application/usecase/tag/UpdateTag";
 import CryptoSessionTokens from "./infra/auth/CryptoSessionTokens";
 import ScryptPasswordHasher from "./infra/auth/ScryptPasswordHasher";
 import SystemClock from "./infra/clock/SystemClock";
@@ -97,6 +99,8 @@ export function buildApp(
     authenticator,
     new GetTagsUseCase(tagRepository),
     new CreateTagUseCase(tagRepository),
+    new UpdateTagUseCase(tagRepository),
+    new DeleteTagUseCase(tagRepository),
   );
 
   return httpServer;
