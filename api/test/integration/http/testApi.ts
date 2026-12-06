@@ -56,9 +56,9 @@ export async function startTestApi() {
 
   defaultSessionCookie = (await registerUser()).cookie;
 
-  async function systemTagId(name: string): Promise<number> {
-    const tags: { id: number; name: string }[] = (await request("GET", "/tags")).body;
-    return tags.find((tag) => tag.name === name)!.id;
+  async function systemMealTypeId(name: string): Promise<number> {
+    const mealTypes: { id: number; name: string }[] = (await request("GET", "/meal-types")).body;
+    return mealTypes.find((mealType) => mealType.name === name)!.id;
   }
 
   return {
@@ -66,7 +66,7 @@ export async function startTestApi() {
     send,
     request,
     registerUser,
-    systemTagId,
+    systemMealTypeId,
     trackItem: (id: number) => itemIds.push(id),
     trackMeal: (id: number) => mealIds.push(id),
     trackUser: (id: number) => userIds.push(id),

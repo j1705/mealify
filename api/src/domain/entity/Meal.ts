@@ -4,16 +4,16 @@ import Calories from "../vo/Calories";
 import Description from "../vo/Description";
 import Macronutrients from "../vo/Macronutrients";
 import MealDate from "../vo/MealDate";
-import TagName from "../vo/TagName";
+import MealTypeName from "../vo/MealTypeName";
 import MealItem from "./MealItem";
-import Tag from "./Tag";
+import MealType from "./MealType";
 
-export type MealTag = { id: number; name: string };
+export type MealTypeSummary = { id: number; name: string };
 
 export type MealProps = Nutrients & {
   id?: number;
   userId: number;
-  tag: MealTag;
+  mealType: MealTypeSummary;
   description: string | null;
   date: string;
   items: MealItem[];
@@ -21,7 +21,7 @@ export type MealProps = Nutrients & {
 };
 
 export type MealChanges = Pick<MealProps, "date" | "items"> & {
-  tag: Tag;
+  mealType: MealType;
   description?: string | null | undefined;
 };
 
@@ -30,8 +30,8 @@ export type CreateMealProps = MealChanges & Pick<MealProps, "userId">;
 export default class Meal {
   private id: number | undefined;
   private userId: number;
-  private tagId: number;
-  private tagName: TagName;
+  private mealTypeId: number;
+  private mealTypeName: MealTypeName;
   private description: Description | null;
   private date: MealDate;
   private items: MealItem[];
@@ -42,7 +42,7 @@ export default class Meal {
   constructor({
     id,
     userId,
-    tag,
+    mealType,
     description,
     date,
     items,
@@ -54,8 +54,8 @@ export default class Meal {
   }: MealProps) {
     this.id = id;
     this.userId = userId;
-    this.tagId = tag.id;
-    this.tagName = new TagName(tag.name);
+    this.mealTypeId = mealType.id;
+    this.mealTypeName = new MealTypeName(mealType.name);
     this.description = description ? new Description(description) : null;
     this.date = new MealDate(date);
     this.items = items;
@@ -76,19 +76,20 @@ export default class Meal {
   private static build({
     items,
     description,
-    tag,
+    mealType,
     ...props
   }: CreateMealProps & Pick<MealProps, "id" | "createdAt">) {
     if (items.length === 0) throw new ValidationError("Meal must have at least one item");
-    const tagId = tag.getId();
-    if (tagId === undefined) throw new ValidationError("Tag must be persisted before use");
-    if (!tag.isVisibleTo(props.userId))
-      throw new ValidationError("Tag must be visible to the meal owner");
+    const mealTypeId = mealType.getId();
+    if (mealTypeId === undefined)
+      throw new ValidationError("Meal type must be persisted before use");
+    if (!mealType.isVisibleTo(props.userId))
+      throw new ValidationError("Meal type must be visible to the meal owner");
     const total = (getValue: (item: MealItem) => number) =>
       items.reduce((sum, item) => sum + getValue(item), 0);
     return new Meal({
       ...props,
-      tag: { id: tagId, name: tag.getName() },
+      mealType: { id: mealTypeId, name: mealType.getName() },
       description: description ?? null,
       items,
       calories: total((item) => item.getCalories()),
@@ -106,8 +107,8 @@ export default class Meal {
     return this.userId;
   }
 
-  getTag(): MealTag {
-    return { id: this.tagId, name: this.tagName.getValue() };
+  getMealType(): MealTypeSummary {
+    return { id: this.mealTypeId, name: this.mealTypeName.getValue() };
   }
 
   getDescription() {

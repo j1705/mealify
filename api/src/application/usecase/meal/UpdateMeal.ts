@@ -1,9 +1,9 @@
 import { MealNotFoundError } from "../../../domain/error/DomainError";
 import { ItemReader } from "../../repository/ItemRepository";
 import MealRepository from "../../repository/MealRepository";
-import { TagReader } from "../../repository/TagRepository";
+import { MealTypeReader } from "../../repository/MealTypeRepository";
 import buildMealItems from "../../service/buildMealItems";
-import findVisibleTag from "../../service/findVisibleTag";
+import findVisibleMealType from "../../service/findVisibleMealType";
 import {
   MealMutationOutput,
   toMealItemsOutput,
@@ -15,21 +15,21 @@ export default class UpdateMealUseCase {
   constructor(
     readonly mealRepository: MealRepository,
     readonly itemReader: ItemReader,
-    readonly tagReader: TagReader,
+    readonly mealTypeReader: MealTypeReader,
   ) {}
 
   async execute(
     userId: number,
     mealId: number,
-    { tagId, description, date, items }: MealInput,
+    { mealTypeId, description, date, items }: MealInput,
   ): Promise<MealMutationOutput> {
     const existingMeal = await this.mealRepository.getMealById(userId, mealId);
     if (!existingMeal) throw new MealNotFoundError();
 
     const mealItems = await buildMealItems(this.itemReader, items);
-    const tag = await findVisibleTag(this.tagReader, userId, tagId);
+    const mealType = await findVisibleMealType(this.mealTypeReader, userId, mealTypeId);
     const meal = existingMeal.update({
-      tag,
+      mealType,
       description,
       date,
       items: mealItems,

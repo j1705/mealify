@@ -7,7 +7,7 @@ import * as mealService from "../../src/services/mealService";
 import type { Item } from "../../src/types/Item";
 import type { Meal } from "../../src/types/Meal";
 
-const meal = { id: 7, tag: { id: 3, name: "Almoço" } } as Meal;
+const meal = { id: 7, mealType: { id: 3, name: "Almoço" } } as Meal;
 const item = { id: 3, name: "Rice" } as Item;
 
 describe("useMeal", () => {

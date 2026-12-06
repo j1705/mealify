@@ -1,5 +1,5 @@
 import type { Macronutrients, Unit } from "./Nutrition";
-import type { MealTag } from "./Tag";
+import type { MealTypeSummary } from "./MealType";
 
 export type MealItemInput = {
   itemId: number;
@@ -7,7 +7,7 @@ export type MealItemInput = {
 };
 
 export type MealInput = {
-  tagId: number;
+  mealTypeId: number;
   description: string;
   date: string;
   items: MealItemInput[];
@@ -22,7 +22,7 @@ export type MealItem = MealItemInput & {
 
 export type Meal = {
   id: number;
-  tag: MealTag;
+  mealType: MealTypeSummary;
   description: string | null;
   date: string;
   createdAt: string;

@@ -51,7 +51,7 @@ O `.env.test` (copie de `.env.test.example`) aponta para o banco `mealify_test` 
 
 A sessão fica no banco (tabela `sessions`, que guarda só o hash SHA-256 do token). O token viaja no cookie `mealify_session` (`HttpOnly`, `SameSite=Lax`, `Path=/`, 30 dias). As senhas são guardadas com `scrypt`.
 
-Todas as rotas de `/items`, `/meals` e `/tags` exigem sessão e respondem `401` sem ela. As refeições são de cada usuário: as de outro usuário respondem `404`, não aparecem nas listas e não entram nos totais. O catálogo de itens é compartilhado.
+Todas as rotas de `/items`, `/meals` e `/meal-types` exigem sessão e respondem `401` sem ela. As refeições são de cada usuário: as de outro usuário respondem `404`, não aparecem nas listas e não entram nos totais. O catálogo de itens é compartilhado.
 
 | Método e rota         | Descrição                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -86,31 +86,35 @@ Corpo de criação e edição:
 
 `unit` aceita `g`, `ml` ou `unit`. Os valores nutricionais são por 100 g, por 100 ml ou por unidade.
 
-### Tags
+### Tipos de refeição
 
-Toda refeição tem um tipo, a tag. As tags do sistema valem para todos: Café da manhã, Lanche da manhã, Almoço, Lanche da tarde, Jantar e Ceia, com `position` de 1 a 6 na ordem do dia. Cada usuário pode ter também as próprias tags, que só ele vê.
+Toda refeição tem exatamente um tipo. Os tipos do sistema valem para todos: Café da manhã, Lanche da manhã, Almoço, Lanche da tarde, Jantar e Ceia, com `position` de 1 a 6 na ordem do dia. Cada usuário pode ter também os próprios tipos, que só ele vê.
 
-| Método e rota | Descrição                                                                                                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /tags`   | Tags que o usuário pode usar: as do sistema na ordem do dia e depois as dele em ordem alfabética (`[{ id, name, system, position }]`)                                      |
-| `POST /tags`  | Cria uma tag do usuário com `{ name }` (2 a 50 caracteres) e responde a tag (`201`). Nome igual ao de outra tag que ele vê, ignorando maiúsculas e acentos, responde `409` |
+| Método e rota                    | Descrição                                                                                                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /meal-types`                | Tipos que o usuário pode usar: os do sistema na ordem do dia e depois os dele em ordem alfabética (`[{ id, name, system, position }]`)                                       |
+| `POST /meal-types`               | Cria um tipo do usuário com `{ name }` (2 a 50 caracteres) e responde o tipo (`201`). Nome igual ao de outro tipo que ele vê, ignorando maiúsculas e acentos, responde `409` |
+| `PUT /meal-types/:mealTypeId`    | Renomeia um tipo do usuário com `{ name }` e responde o tipo. As refeições que o usam passam a mostrar o novo nome. Nome repetido responde `409`                             |
+| `DELETE /meal-types/:mealTypeId` | Exclui um tipo do usuário. Um tipo usado por alguma refeição responde `409`                                                                                                  |
+
+Tipos do sistema e de outro usuário não podem ser alterados nem excluídos e respondem `404`.
 
 ### Refeições
 
-| Método e rota                       | Descrição                                                               |
-| ----------------------------------- | ----------------------------------------------------------------------- |
-| `POST /meals`                       | Cria uma refeição (`201`)                                               |
-| `GET /meals`                        | Lista paginada. Query: `page`, `limit`, `tagId` e `date` (`AAAA-MM-DD`) |
-| `GET /meals/totals?date=AAAA-MM-DD` | Totais de calorias e macronutrientes do dia                             |
-| `GET /meals/:mealId`                | Busca uma refeição com seus itens e a tag (`tag: { id, name }`)         |
-| `PUT /meals/:mealId`                | Atualiza uma refeição                                                   |
-| `DELETE /meals/:mealId`             | Exclui uma refeição                                                     |
+| Método e rota                       | Descrição                                                                    |
+| ----------------------------------- | ---------------------------------------------------------------------------- |
+| `POST /meals`                       | Cria uma refeição (`201`)                                                    |
+| `GET /meals`                        | Lista paginada. Query: `page`, `limit`, `mealTypeId` e `date` (`AAAA-MM-DD`) |
+| `GET /meals/totals?date=AAAA-MM-DD` | Totais de calorias e macronutrientes do dia                                  |
+| `GET /meals/:mealId`                | Busca uma refeição com seus itens e o tipo (`mealType: { id, name }`)        |
+| `PUT /meals/:mealId`                | Atualiza uma refeição                                                        |
+| `DELETE /meals/:mealId`             | Exclui uma refeição                                                          |
 
-Corpo de criação e edição (`tagId` é uma tag do sistema ou do próprio usuário; outra responde `404`):
+Corpo de criação e edição (`mealTypeId` é um tipo do sistema ou do próprio usuário; outro responde `404`):
 
 ```json
 {
-  "tagId": 3,
+  "mealTypeId": 3,
   "description": "Prato do dia",
   "date": "2026-11-22",
   "items": [{ "itemId": 1, "quantity": 150 }]
@@ -121,14 +125,14 @@ Corpo de criação e edição (`tagId` é uma tag do sistema ou do próprio usu�
 
 Os erros respondem `{ "message": "..." }`, em inglês. O front traduz essas mensagens para o usuário em `front/src/services/apiErrorMessages.ts`.
 
-| Status | Quando                                                                          |
-| ------ | ------------------------------------------------------------------------------- |
-| `400`  | Parâmetro ou corpo malformado (id, paginação, ordenação, data, JSON)            |
-| `401`  | Sem sessão válida ou credenciais erradas                                        |
-| `404`  | Item, refeição, tag ou rota não encontrados                                     |
-| `409`  | Conflito: nome de item, de tag ou e-mail repetido, ou item em uso               |
-| `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens…) |
-| `500`  | Erro inesperado                                                                 |
+| Status | Quando                                                                                 |
+| ------ | -------------------------------------------------------------------------------------- |
+| `400`  | Parâmetro ou corpo malformado (id, paginação, ordenação, data, JSON)                   |
+| `401`  | Sem sessão válida ou credenciais erradas                                               |
+| `404`  | Item, refeição, tipo de refeição ou rota não encontrados                               |
+| `409`  | Conflito: nome de item, de tipo de refeição ou e-mail repetido, ou item ou tipo em uso |
+| `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens…)        |
+| `500`  | Erro inesperado                                                                        |
 
 ## Arquitetura
 
@@ -137,7 +141,7 @@ O código segue uma arquitetura em camadas, e as dependências apontam sempre pa
 ```
 src/
   domain/        regras de negócio puras
-    entity/      Item, Meal, MealItem, Tag, User, Session
+    entity/      Item, Meal, MealItem, MealType, User, Session
     vo/          value objects que se validam (Name, Quantity, Calories, Unit, MealDate, Email, Password…)
     service/     cálculo de nutrientes
     error/       erros de domínio (NotFound, Conflict, Validation, Unauthorized)

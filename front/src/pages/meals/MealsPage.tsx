@@ -3,7 +3,7 @@ import listStyles from "../ListPage.module.css";
 import MealsTable from "../../components/meals/MealsTable";
 import { useDeleteConfirmation } from "../../hooks/useDeleteConfirmation";
 import { usePagedSearch, type PageQuery } from "../../hooks/usePagedSearch";
-import { useTags } from "../../hooks/useTags";
+import { useMealTypes } from "../../hooks/useMealTypes";
 import { deleteMeal, listMeals } from "../../services/mealService";
 import type { Meal } from "../../types/Meal";
 import PageHeader from "../../components/ui/PageHeader";
@@ -19,16 +19,22 @@ import { SkeletonRows } from "../../components/ui/Skeleton";
 import { MealsIcon, PlusIcon, SearchIcon } from "../../components/ui/icons";
 
 const PAGE_SIZE = 8;
-const ALL_TAGS = "";
+const ALL_MEAL_TYPES = "";
 
-function listMealsWithTag({ search: tagFilter, ...query }: PageQuery, signal: AbortSignal) {
-  return listMeals({ ...query, tagId: tagFilter ? Number(tagFilter) : undefined }, signal);
+function listMealsWithMealType(
+  { search: mealTypeFilter, ...query }: PageQuery,
+  signal: AbortSignal,
+) {
+  return listMeals(
+    { ...query, mealTypeId: mealTypeFilter ? Number(mealTypeFilter) : undefined },
+    signal,
+  );
 }
 
 export default function MealsPage() {
-  const [tagFilter, setTagFilter] = useState(ALL_TAGS);
+  const [mealTypeFilter, setMealTypeFilter] = useState(ALL_MEAL_TYPES);
   const [page, setPage] = useState(1);
-  const { tags } = useTags();
+  const { mealTypes } = useMealTypes();
 
   const {
     items: meals,
@@ -37,11 +43,11 @@ export default function MealsPage() {
     searchedTerm,
     error,
     reload,
-  } = usePagedSearch(listMealsWithTag, { search: tagFilter, page, limit: PAGE_SIZE });
+  } = usePagedSearch(listMealsWithMealType, { search: mealTypeFilter, page, limit: PAGE_SIZE });
   const firstLoad = searchedTerm === null;
 
-  function handleTagFilterChange(value: string) {
-    setTagFilter(value);
+  function handleMealTypeFilterChange(value: string) {
+    setMealTypeFilter(value);
     setPage(1);
   }
 
@@ -56,7 +62,7 @@ export default function MealsPage() {
     },
   });
 
-  const isBaseEmpty = searchedTerm === ALL_TAGS && total === 0;
+  const isBaseEmpty = searchedTerm === ALL_MEAL_TYPES && total === 0;
   const hasResults = meals.length > 0;
 
   return (
@@ -71,17 +77,17 @@ export default function MealsPage() {
         }
       />
 
-      {(!isBaseEmpty || tagFilter !== ALL_TAGS) && (
+      {(!isBaseEmpty || mealTypeFilter !== ALL_MEAL_TYPES) && (
         <Toolbar>
           <Select
             aria-label="Filtrar por tipo"
-            value={tagFilter}
-            onChange={(e) => handleTagFilterChange(e.target.value)}
+            value={mealTypeFilter}
+            onChange={(e) => handleMealTypeFilterChange(e.target.value)}
           >
-            <option value={ALL_TAGS}>Todos os tipos</option>
-            {tags.map((tag) => (
-              <option key={tag.id} value={String(tag.id)}>
-                {tag.name}
+            <option value={ALL_MEAL_TYPES}>Todos os tipos</option>
+            {mealTypes.map((mealType) => (
+              <option key={mealType.id} value={String(mealType.id)}>
+                {mealType.name}
               </option>
             ))}
           </Select>
@@ -126,7 +132,10 @@ export default function MealsPage() {
             title="Nenhuma refeição encontrada"
             description="Tente outro tipo ou registre uma nova refeição."
             action={
-              <Button variant="secondary" onClick={() => handleTagFilterChange(ALL_TAGS)}>
+              <Button
+                variant="secondary"
+                onClick={() => handleMealTypeFilterChange(ALL_MEAL_TYPES)}
+              >
                 Limpar filtro
               </Button>
             }
@@ -151,7 +160,7 @@ export default function MealsPage() {
 
       <ConfirmDialog
         open={deletion.target !== null}
-        title={`Excluir "${deletion.target?.tag.name}"?`}
+        title={`Excluir "${deletion.target?.mealType.name}"?`}
         description="Essa ação não pode ser desfeita."
         loading={deletion.deleting}
         onConfirm={deletion.confirm}

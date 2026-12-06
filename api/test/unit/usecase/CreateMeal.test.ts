@@ -1,10 +1,10 @@
-import TagRepositoryMemory from "../../doubles/TagRepositoryMemory";
-import { LUNCH_TAG_ID } from "../../doubles/systemTags";
+import MealTypeRepositoryMemory from "../../doubles/MealTypeRepositoryMemory";
+import { LUNCH_MEAL_TYPE_ID } from "../../doubles/systemMealTypes";
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
 import {
   NotFoundError,
-  TagNotFoundError,
+  MealTypeNotFoundError,
   ValidationError,
 } from "../../../src/domain/error/DomainError";
 import { createItemReaderWithFood } from "./mealFixtures";
@@ -17,7 +17,7 @@ const OTHER_USER_ID = 2;
 
 describe("CreateMealUseCase", () => {
   let mealRepository: MealRepositoryMemory;
-  let tagRepository: TagRepositoryMemory;
+  let mealTypeRepository: MealTypeRepositoryMemory;
   let createMeal: CreateMealUseCase;
   let riceId: number;
   let eggId: number;
@@ -26,11 +26,11 @@ describe("CreateMealUseCase", () => {
     mealRepository = new MealRepositoryMemory();
     const fixtures = createItemReaderWithFood();
     ({ riceId, eggId } = fixtures);
-    tagRepository = new TagRepositoryMemory();
+    mealTypeRepository = new MealTypeRepositoryMemory();
     createMeal = new CreateMealUseCase(
       mealRepository,
       fixtures.itemReader,
-      tagRepository,
+      mealTypeRepository,
       new FixedClock(now),
     );
   });
@@ -38,7 +38,7 @@ describe("CreateMealUseCase", () => {
   test("Should create a meal and return calculated calories and macronutrients", async () => {
     const output = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [
         { itemId: riceId, quantity: 150 },
         { itemId: eggId, quantity: 2 },
@@ -65,63 +65,65 @@ describe("CreateMealUseCase", () => {
   test("Should stamp the meal with the clock's current time", async () => {
     const { mealId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     });
 
     expect((await mealRepository.getMealById(USER_ID, mealId))?.getCreatedAt()).toEqual(now);
   });
 
-  test("Should store the meal with the chosen tag", async () => {
+  test("Should store the meal with the chosen meal type", async () => {
     const { mealId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     });
 
-    expect((await mealRepository.getMealById(USER_ID, mealId))?.getTag()).toEqual({
-      id: LUNCH_TAG_ID,
+    expect((await mealRepository.getMealById(USER_ID, mealId))?.getMealType()).toEqual({
+      id: LUNCH_MEAL_TYPE_ID,
       name: "Almoço",
     });
   });
 
-  test("Should accept a tag of the user", async () => {
-    const preWorkout = tagRepository.addUserTag(USER_ID, "Pré-treino");
+  test("Should accept a meal type of the user", async () => {
+    const preWorkout = mealTypeRepository.addUserMealType(USER_ID, "Pré-treino");
 
     const { mealId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: preWorkout.getId()!,
+      mealTypeId: preWorkout.getId()!,
       items: [{ itemId: riceId, quantity: 100 }],
     });
 
-    expect((await mealRepository.getMealById(USER_ID, mealId))?.getTag().name).toBe("Pré-treino");
+    expect((await mealRepository.getMealById(USER_ID, mealId))?.getMealType().name).toBe(
+      "Pré-treino",
+    );
   });
 
-  test("Should throw if the tag does not exist, saving nothing", async () => {
+  test("Should throw if the meal type does not exist, saving nothing", async () => {
     await expect(
       createMeal.execute(USER_ID, {
         date: "2026-11-06",
-        tagId: 999,
+        mealTypeId: 999,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
-    ).rejects.toThrow(TagNotFoundError);
+    ).rejects.toThrow(MealTypeNotFoundError);
     expect((await mealRepository.getMeals(USER_ID, { page: 1, limit: 20 })).total).toBe(0);
   });
 
-  test("Should not accept a tag of another user", async () => {
-    const othersTag = tagRepository.addUserTag(OTHER_USER_ID, "Madrugada");
+  test("Should not accept a meal type of another user", async () => {
+    const othersMealType = mealTypeRepository.addUserMealType(OTHER_USER_ID, "Madrugada");
 
     await expect(
       createMeal.execute(USER_ID, {
         date: "2026-11-06",
-        tagId: othersTag.getId()!,
+        mealTypeId: othersMealType.getId()!,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
-    ).rejects.toThrow(TagNotFoundError);
+    ).rejects.toThrow(MealTypeNotFoundError);
   });
 
-  test("Should allow meals with the same tag", async () => {
-    const input = { tagId: LUNCH_TAG_ID, items: [{ itemId: riceId, quantity: 100 }] };
+  test("Should allow meals with the same meal type", async () => {
+    const input = { mealTypeId: LUNCH_MEAL_TYPE_ID, items: [{ itemId: riceId, quantity: 100 }] };
     await createMeal.execute(USER_ID, { ...input, date: "2026-11-05" });
     await createMeal.execute(USER_ID, { ...input, date: "2026-11-06" });
 
@@ -132,7 +134,7 @@ describe("CreateMealUseCase", () => {
     await expect(
       createMeal.execute(USER_ID, {
         date: "2026-02-30",
-        tagId: LUNCH_TAG_ID,
+        mealTypeId: LUNCH_MEAL_TYPE_ID,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
     ).rejects.toThrow(new ValidationError("Invalid date"));
@@ -142,7 +144,7 @@ describe("CreateMealUseCase", () => {
     await expect(
       createMeal.execute(USER_ID, {
         date: "2026-11-06",
-        tagId: LUNCH_TAG_ID,
+        mealTypeId: LUNCH_MEAL_TYPE_ID,
         items: [
           { itemId: 999, quantity: 100 },
           { itemId: riceId, quantity: 0 },
@@ -155,7 +157,7 @@ describe("CreateMealUseCase", () => {
     await expect(
       createMeal.execute(USER_ID, {
         date: "2026-11-06",
-        tagId: LUNCH_TAG_ID,
+        mealTypeId: LUNCH_MEAL_TYPE_ID,
         items: [{ itemId: 999, quantity: 100 }],
       }),
     ).rejects.toThrow(NotFoundError);
@@ -165,7 +167,7 @@ describe("CreateMealUseCase", () => {
   test("Should create the meal for the given user only", async () => {
     const { mealId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     });
 

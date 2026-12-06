@@ -67,7 +67,7 @@ export default function MealDetailsPage() {
   return (
     <section>
       <PageHeader
-        title={meal.tag.name}
+        title={meal.mealType.name}
         subtitle={formatFullDateBR(meal.date)}
         backTo="/meals"
         actions={
@@ -116,7 +116,7 @@ export default function MealDetailsPage() {
 
       <ConfirmDialog
         open={deletion.target !== null}
-        title={`Excluir "${meal.tag.name}"?`}
+        title={`Excluir "${meal.mealType.name}"?`}
         description="Essa ação não pode ser desfeita."
         loading={deletion.deleting}
         onConfirm={deletion.confirm}

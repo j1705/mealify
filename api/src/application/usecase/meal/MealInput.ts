@@ -1,7 +1,7 @@
 import { InputMealItem } from "../../service/buildMealItems";
 
 export type MealInput = {
-  tagId: number;
+  mealTypeId: number;
   description?: string;
   date: string;
   items: InputMealItem[];

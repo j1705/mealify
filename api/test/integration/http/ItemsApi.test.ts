@@ -83,14 +83,14 @@ describe("Items API", () => {
   });
 
   test("GET /items sorts by the given field and order, then paginates", async () => {
-    const tag = `Ordenado ${suffix}`;
-    await createItem({ name: `${tag} B`, calories: 300 });
-    await createItem({ name: `${tag} A`, calories: 100 });
-    await createItem({ name: `${tag} C`, calories: 200 });
+    const mealType = `Ordenado ${suffix}`;
+    await createItem({ name: `${mealType} B`, calories: 300 });
+    await createItem({ name: `${mealType} A`, calories: 100 });
+    await createItem({ name: `${mealType} C`, calories: 200 });
     const list = async (query: string) => {
       const response = await api.request(
         "GET",
-        `/items?search=${encodeURIComponent(tag)}&${query}`,
+        `/items?search=${encodeURIComponent(mealType)}&${query}`,
       );
       expect(response.status).toBe(200);
       return response.body.data.map((item: { name: string }) => item.name.slice(-1));
@@ -139,7 +139,7 @@ describe("Items API", () => {
       ],
     ]) {
       const meal = await api.request("POST", "/meals", {
-        tagId: await api.systemTagId("Almoço"),
+        mealTypeId: await api.systemMealTypeId("Almoço"),
         date: "2026-01-15",
         items,
       });
@@ -163,7 +163,7 @@ describe("Items API", () => {
       "POST",
       "/meals",
       {
-        tagId: await api.systemTagId("Jantar"),
+        mealTypeId: await api.systemMealTypeId("Jantar"),
         date: "2026-01-15",
         items: [{ itemId: item.body.itemId, quantity: 10 }],
       },
@@ -190,7 +190,7 @@ describe("Items API", () => {
   test("DELETE /items/:id answers 409 when the item is used in a meal", async () => {
     const created = await createItem({ name: `In use ${suffix}` });
     const meal = await api.request("POST", "/meals", {
-      tagId: await api.systemTagId("Almoço"),
+      mealTypeId: await api.systemMealTypeId("Almoço"),
       date: "2026-01-15",
       items: [{ itemId: created.body.itemId, quantity: 100 }],
     });

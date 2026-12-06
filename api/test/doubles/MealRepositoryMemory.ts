@@ -19,10 +19,10 @@ export default class MealRepositoryMemory implements MealRepository {
 
   async getMeals(
     userId: number,
-    { page, limit, tagId, date }: MealListQuery,
+    { page, limit, mealTypeId, date }: MealListQuery,
   ): Promise<{ meals: Meal[]; total: number }> {
     const sorted = this.mealsOf(userId)
-      .filter((meal) => tagId === undefined || meal.getTag().id === tagId)
+      .filter((meal) => mealTypeId === undefined || meal.getMealType().id === mealTypeId)
       .filter((meal) => date === undefined || meal.getDate() === date)
       .sort((a, b) => b.getDate().localeCompare(a.getDate()) || b.getId()! - a.getId()!);
     return { meals: sorted.slice((page - 1) * limit, page * limit), total: sorted.length };
@@ -65,7 +65,7 @@ function withId(meal: Meal, id: number): Meal {
   return new Meal({
     id,
     userId: meal.getUserId(),
-    tag: meal.getTag(),
+    mealType: meal.getMealType(),
     description: meal.getDescription(),
     date: meal.getDate(),
     items: meal.getItems(),

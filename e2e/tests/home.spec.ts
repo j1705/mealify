@@ -11,9 +11,9 @@ test.describe("Home", () => {
   test("summarizes today's meals, the recent ones and the most used items", async ({ page, data }) => {
     const rice = `Rice ${data.suffix}`;
     const riceId = await data.createItem({ name: rice, unit: "g", calories: 130, protein: 2.5, carbohydrate: 28, fat: 0.5 });
-    await data.createMeal({ tag: "Almoço", date: todayISODate(), items: [{ itemId: riceId, quantity: 200 }] });
-    for (const tag of ["Jantar", "Ceia"] as const) {
-      await data.createMeal({ tag, date: "2020-01-01", items: [{ itemId: riceId, quantity: 100 }] });
+    await data.createMeal({ mealType: "Almoço", date: todayISODate(), items: [{ itemId: riceId, quantity: 200 }] });
+    for (const mealType of ["Jantar", "Ceia"] as const) {
+      await data.createMeal({ mealType, date: "2020-01-01", items: [{ itemId: riceId, quantity: 100 }] });
     }
 
     await page.goto("/");
@@ -30,7 +30,7 @@ test.describe("Home", () => {
     const mealsToday = 101;
     await Promise.all(
       Array.from({ length: mealsToday }, () =>
-        data.createMeal({ tag: "Lanche da tarde", date: todayISODate(), items: [{ itemId: oatsId, quantity: 100 }] }),
+        data.createMeal({ mealType: "Lanche da tarde", date: todayISODate(), items: [{ itemId: oatsId, quantity: 100 }] }),
       ),
     );
 

@@ -16,24 +16,24 @@ import GetDailyTotalsUseCase from "./application/usecase/meal/GetDailyTotals";
 import GetMealUseCase from "./application/usecase/meal/GetMeal";
 import GetMealsUseCase from "./application/usecase/meal/GetMeals";
 import UpdateMealUseCase from "./application/usecase/meal/UpdateMeal";
-import CreateTagUseCase from "./application/usecase/tag/CreateTag";
-import DeleteTagUseCase from "./application/usecase/tag/DeleteTag";
-import GetTagsUseCase from "./application/usecase/tag/GetTags";
-import UpdateTagUseCase from "./application/usecase/tag/UpdateTag";
+import CreateMealTypeUseCase from "./application/usecase/mealType/CreateMealType";
+import DeleteMealTypeUseCase from "./application/usecase/mealType/DeleteMealType";
+import GetMealTypesUseCase from "./application/usecase/mealType/GetMealTypes";
+import UpdateMealTypeUseCase from "./application/usecase/mealType/UpdateMealType";
 import CryptoSessionTokens from "./infra/auth/CryptoSessionTokens";
 import ScryptPasswordHasher from "./infra/auth/ScryptPasswordHasher";
 import SystemClock from "./infra/clock/SystemClock";
 import AuthController from "./infra/controller/AuthController";
 import ItemController from "./infra/controller/ItemController";
 import MealController from "./infra/controller/MealController";
-import TagController from "./infra/controller/TagController";
+import MealTypeController from "./infra/controller/MealTypeController";
 import DatabaseConnection from "./infra/database/DatabaseConnection";
 import HttpServer, { ExpressAdapter } from "./infra/http/HttpServer";
 import RequestAuthenticator from "./infra/http/RequestAuthenticator";
 import SessionCookie from "./infra/http/SessionCookie";
 import ItemRepositoryDatabase from "./infra/repositoryDatabase/item/ItemRepositoryDatabase";
 import MealRepositoryDatabase from "./infra/repositoryDatabase/meal/MealRepositoryDatabase";
-import TagRepositoryDatabase from "./infra/repositoryDatabase/tag/TagRepositoryDatabase";
+import MealTypeRepositoryDatabase from "./infra/repositoryDatabase/mealType/MealTypeRepositoryDatabase";
 import SessionRepositoryDatabase from "./infra/repositoryDatabase/session/SessionRepositoryDatabase";
 import UserRepositoryDatabase from "./infra/repositoryDatabase/user/UserRepositoryDatabase";
 
@@ -49,7 +49,7 @@ export function buildApp(
   const httpServer = new ExpressAdapter(corsOrigin);
   const itemRepository = new ItemRepositoryDatabase(connection);
   const mealRepository = new MealRepositoryDatabase(connection);
-  const tagRepository = new TagRepositoryDatabase(connection);
+  const mealTypeRepository = new MealTypeRepositoryDatabase(connection);
   const userRepository = new UserRepositoryDatabase(connection);
   const sessionRepository = new SessionRepositoryDatabase(connection);
   const clock = new SystemClock();
@@ -86,21 +86,21 @@ export function buildApp(
   new MealController(
     httpServer,
     authenticator,
-    new CreateMealUseCase(mealRepository, itemRepository, tagRepository, clock),
+    new CreateMealUseCase(mealRepository, itemRepository, mealTypeRepository, clock),
     new GetMealsUseCase(mealRepository),
     new GetMealUseCase(mealRepository),
-    new UpdateMealUseCase(mealRepository, itemRepository, tagRepository),
+    new UpdateMealUseCase(mealRepository, itemRepository, mealTypeRepository),
     new DeleteMealUseCase(mealRepository),
     new GetDailyTotalsUseCase(mealRepository),
   );
 
-  new TagController(
+  new MealTypeController(
     httpServer,
     authenticator,
-    new GetTagsUseCase(tagRepository),
-    new CreateTagUseCase(tagRepository),
-    new UpdateTagUseCase(tagRepository),
-    new DeleteTagUseCase(tagRepository),
+    new GetMealTypesUseCase(mealTypeRepository),
+    new CreateMealTypeUseCase(mealTypeRepository),
+    new UpdateMealTypeUseCase(mealTypeRepository),
+    new DeleteMealTypeUseCase(mealTypeRepository),
   );
 
   return httpServer;

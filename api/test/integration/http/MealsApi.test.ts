@@ -1,12 +1,12 @@
-import { insertTestUserTag } from "../testUsers";
+import { insertTestUserMealType } from "../testUsers";
 import { NO_SESSION, startTestApi, TestApi, uniqueSuffix } from "./testApi";
 
 describe("Meals API", () => {
   let api: TestApi;
   let riceId: number;
   let eggId: number;
-  let lunchTagId: number;
-  let dinnerTagId: number;
+  let lunchMealTypeId: number;
+  let dinnerMealTypeId: number;
   const suffix = uniqueSuffix();
 
   beforeAll(async () => {
@@ -31,8 +31,8 @@ describe("Meals API", () => {
     eggId = egg.body.itemId;
     api.trackItem(riceId);
     api.trackItem(eggId);
-    lunchTagId = await api.systemTagId("Almoço");
-    dinnerTagId = await api.systemTagId("Jantar");
+    lunchMealTypeId = await api.systemMealTypeId("Almoço");
+    dinnerMealTypeId = await api.systemMealTypeId("Jantar");
   });
 
   afterAll(async () => {
@@ -40,7 +40,7 @@ describe("Meals API", () => {
   });
 
   const validMeal = () => ({
-    tagId: lunchTagId,
+    mealTypeId: lunchMealTypeId,
     description: "Rice with egg",
     date: "2026-01-15",
     items: [
@@ -64,7 +64,7 @@ describe("Meals API", () => {
     expect(status).toBe(200);
     expect(body).toMatchObject({
       id: created.body.mealId,
-      tag: { id: lunchTagId, name: "Almoço" },
+      mealType: { id: lunchMealTypeId, name: "Almoço" },
       description: "Rice with egg",
       date: "2026-01-15",
       createdAt: expect.any(String),
@@ -92,16 +92,19 @@ describe("Meals API", () => {
     const listed = response.body.data.find(
       (meal: { id: number }) => meal.id === created.body.mealId,
     );
-    expect(listed).toMatchObject({ tag: { id: lunchTagId, name: "Almoço" }, date: "2026-01-15" });
+    expect(listed).toMatchObject({
+      mealType: { id: lunchMealTypeId, name: "Almoço" },
+      date: "2026-01-15",
+    });
     expect(listed.items).toHaveLength(2);
   });
 
-  test("GET /meals?tagId= lists only the meals with that tag, counting only matches", async () => {
+  test("GET /meals?mealTypeId= lists only the meals with that meal type, counting only matches", async () => {
     const DAY = "2996-05-01";
     await createMeal({ ...validMeal(), date: DAY });
-    const dinner = await createMeal({ ...validMeal(), tagId: dinnerTagId, date: DAY });
+    const dinner = await createMeal({ ...validMeal(), mealTypeId: dinnerMealTypeId, date: DAY });
 
-    const response = await api.request("GET", `/meals?tagId=${dinnerTagId}&date=${DAY}`);
+    const response = await api.request("GET", `/meals?mealTypeId=${dinnerMealTypeId}&date=${DAY}`);
 
     expect(response.status).toBe(200);
     expect(response.body.data.map((meal: { id: number }) => meal.id)).toEqual([dinner.body.mealId]);
@@ -151,7 +154,7 @@ describe("Meals API", () => {
 
   test.each([
     ["an impossible date", "/meals?date=2026-02-30", "Invalid date filter"],
-    ["an invalid tag", "/meals?tagId=abc", "Invalid tag filter"],
+    ["an invalid meal type", "/meals?mealTypeId=abc", "Invalid meal type filter"],
   ])("GET /meals answers 400 for %s", async (_case, path, message) => {
     const response = await api.request("GET", path);
 
@@ -165,7 +168,7 @@ describe("Meals API", () => {
     const before = await api.request("GET", `/meals/${id}`);
 
     const updated = await api.request("PUT", `/meals/${id}`, {
-      tagId: dinnerTagId,
+      mealTypeId: dinnerMealTypeId,
       date: "2026-01-16",
       items: [{ itemId: eggId, quantity: 3 }],
     });
@@ -174,7 +177,7 @@ describe("Meals API", () => {
 
     const after = await api.request("GET", `/meals/${id}`);
     expect(after.body).toMatchObject({
-      tag: { id: dinnerTagId, name: "Jantar" },
+      mealType: { id: dinnerMealTypeId, name: "Jantar" },
       date: "2026-01-16",
       description: null,
     });
@@ -193,7 +196,7 @@ describe("Meals API", () => {
     expect((await api.request("GET", `/meals/${id}`)).status).toBe(404);
   });
 
-  test("POST /meals accepts two meals with the same tag", async () => {
+  test("POST /meals accepts two meals with the same meal type", async () => {
     expect((await createMeal()).status).toBe(201);
     expect((await createMeal()).status).toBe(201);
   });
@@ -238,9 +241,9 @@ describe("Meals API", () => {
     ["unknown item", { items: [{ itemId: 2147483647, quantity: 1 }] }, 404, "Item not found"],
     ["date missing", { date: undefined }, 422, "Invalid date"],
     ["impossible date", { date: "2026-02-30" }, 422, "Invalid date"],
-    ["tag missing", { tagId: undefined }, 400, "Invalid tag id"],
-    ["invalid tag id", { tagId: "3" }, 400, "Invalid tag id"],
-    ["unknown tag", { tagId: 2147483647 }, 404, "Tag not found"],
+    ["meal type missing", { mealTypeId: undefined }, 400, "Invalid meal type id"],
+    ["invalid meal type id", { mealTypeId: "3" }, 400, "Invalid meal type id"],
+    ["unknown meal type", { mealTypeId: 2147483647 }, 404, "Meal type not found"],
     ["description not a string", { description: 123 }, 422, "Description must be a string."],
   ])("POST /meals with %s answers %i", async (_case, overrides, status, message) => {
     const response = await createMeal({ ...validMeal(), ...overrides });
@@ -281,20 +284,20 @@ describe("Meals API", () => {
     const DAY = "2026-02-20";
     let mealId: number;
     let otherCookie: string;
-    let othersTagId: number;
+    let othersMealTypeId: number;
 
     beforeAll(async () => {
       mealId = (await createMeal({ ...validMeal(), date: DAY })).body.mealId;
       const other = await api.registerUser();
       otherCookie = other.cookie;
-      othersTagId = await insertTestUserTag(api.connection, other.userId, "Madrugada");
+      othersMealTypeId = await insertTestUserMealType(api.connection, other.userId, "Madrugada");
     });
 
-    test("cannot have their tags used", async () => {
-      const response = await createMeal({ ...validMeal(), tagId: othersTagId });
+    test("cannot have their meal types used", async () => {
+      const response = await createMeal({ ...validMeal(), mealTypeId: othersMealTypeId });
 
       expect(response.status).toBe(404);
-      expect(response.body).toEqual({ message: "Tag not found" });
+      expect(response.body).toEqual({ message: "Meal type not found" });
     });
 
     test("are not found by id", async () => {
@@ -317,7 +320,7 @@ describe("Meals API", () => {
       const update = await api.request(
         "PUT",
         `/meals/${mealId}`,
-        { ...validMeal(), tagId: dinnerTagId },
+        { ...validMeal(), mealTypeId: dinnerMealTypeId },
         otherCookie,
       );
       const deletion = await api.request("DELETE", `/meals/${mealId}`, undefined, otherCookie);
@@ -325,7 +328,7 @@ describe("Meals API", () => {
       expect(update.status).toBe(404);
       expect(deletion.status).toBe(404);
       const mine = await api.request("GET", `/meals/${mealId}`);
-      expect(mine.body.tag.name).toBe("Almoço");
+      expect(mine.body.mealType.name).toBe("Almoço");
     });
   });
 });

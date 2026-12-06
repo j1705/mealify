@@ -2,7 +2,7 @@ import { API_URL, APP_URL } from "../env";
 import { expect, PASSWORD, test, uniqueEmail, USER_NAME } from "./fixtures";
 
 test.describe("Meals", () => {
-  test("creates a meal picking its tag, fixing an invalid quantity", async ({ page, data }) => {
+  test("creates a meal picking its meal type, fixing an invalid quantity", async ({ page, data }) => {
     const pepper = `Jalapeño ${data.suffix}`;
     const egg = `Egg ${data.suffix}`;
     await data.createItem({ name: pepper, unit: "g", calories: 76, protein: 4.8, carbohydrate: 13.6, fat: 0.5 });
@@ -45,14 +45,14 @@ test.describe("Meals", () => {
 
     const [saved] = await data.listOwnMeals();
     const meal = await (await data.getMeal(saved!.id)).json();
-    expect(meal.tag.name).toBe("Jantar");
+    expect(meal.mealType.name).toBe("Jantar");
     expect(meal.items).toEqual([
       expect.objectContaining({ name: pepper, quantity: 150 }),
       expect.objectContaining({ name: egg, quantity: 2 }),
     ]);
   });
 
-  test("creates a meal without touching the tag, using the one of the current time", async ({ page, data }) => {
+  test("creates a meal without touching the meal type, using the one of the current time", async ({ page, data }) => {
     const rice = `Rice ${data.suffix}`;
     await data.createItem({ name: rice, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
     await page.clock.setFixedTime(new Date(2026, 10, 21, 12, 30));
@@ -65,25 +65,25 @@ test.describe("Meals", () => {
 
     await expect(page.getByText("Refeição criada com sucesso!")).toBeVisible();
     const [saved] = await data.listOwnMeals();
-    expect(saved?.tag.name).toBe("Almoço");
+    expect(saved?.mealType.name).toBe("Almoço");
   });
 
-  test("creates a new tag in the meal form, refusing a system tag name", async ({ page, data }) => {
+  test("creates a new meal type in the meal form, refusing a system meal type name", async ({ page, data }) => {
     const rice = `Rice ${data.suffix}`;
     await data.createItem({ name: rice, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
 
     await page.goto("/meals/new");
     await page.getByRole("button", { name: "Novo tipo" }).click();
-    const newTag = page.getByRole("textbox", { name: "Nome do novo tipo" });
-    await newTag.fill("almoco");
-    await newTag.press("Enter");
+    const newMealType = page.getByRole("textbox", { name: "Nome do novo tipo" });
+    await newMealType.fill("almoco");
+    await newMealType.press("Enter");
     await expect(page.getByText("Já existe um tipo com esse nome.")).toBeVisible();
 
-    await newTag.fill("Pós-treino");
-    await newTag.press("Enter");
+    await newMealType.fill("Pós-treino");
+    await newMealType.press("Enter");
     const postWorkout = page.getByRole("radio", { name: "Pós-treino" });
     await expect(postWorkout).toHaveAttribute("aria-checked", "true");
-    await expect(newTag).toBeHidden();
+    await expect(newMealType).toBeHidden();
 
     await page.getByPlaceholder("Buscar item...").fill(rice);
     await page.getByRole("button", { name: new RegExp(rice) }).click();
@@ -107,7 +107,7 @@ test.describe("Meals", () => {
     });
     const description = "Light dinner after training";
     const mealId = await data.createMeal({
-      tag: "Jantar",
+      mealType: "Jantar",
       description,
       date: "2026-01-15",
       items: [{ itemId: riceId, quantity: 100 }],
@@ -131,7 +131,7 @@ test.describe("Meals", () => {
     await expect(row).toHaveCount(1);
     await expect(row).toContainText("Ceia");
     await expect(row).toContainText(String((200 / 100) * 128));
-    expect(await (await data.getMeal(mealId)).json()).toMatchObject({ tag: { name: "Ceia" }, description });
+    expect(await (await data.getMeal(mealId)).json()).toMatchObject({ mealType: { name: "Ceia" }, description });
 
     await page.getByRole("button", { name: "Excluir Ceia" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Excluir" }).click();
@@ -143,7 +143,7 @@ test.describe("Meals", () => {
 
   test("opens a meal from the list with the keyboard", async ({ page, data }) => {
     const riceId = await data.createItem({ name: `Rice ${data.suffix}`, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
-    const mealId = await data.createMeal({ tag: "Café da manhã", date: "2026-01-15", items: [{ itemId: riceId, quantity: 100 }] });
+    const mealId = await data.createMeal({ mealType: "Café da manhã", date: "2026-01-15", items: [{ itemId: riceId, quantity: 100 }] });
 
     await page.goto("/meals");
     await page.getByRole("link", { name: "Café da manhã", exact: true }).focus();
@@ -153,13 +153,13 @@ test.describe("Meals", () => {
     await expect(page.getByRole("heading", { name: "Café da manhã" })).toBeVisible();
   });
 
-  test("filters by tag and paginates meals through the API, beyond the 100 most recent", async ({ page, data }) => {
+  test("filters by meal type and paginates meals through the API, beyond the 100 most recent", async ({ page, data }) => {
     const riceId = await data.createItem({ name: `Rice ${data.suffix}`, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
     const oldest = `Oldest supper ${data.suffix}`;
-    await data.createMeal({ tag: "Ceia", description: oldest, date: "2020-01-01", items: [{ itemId: riceId, quantity: 100 }] });
+    await data.createMeal({ mealType: "Ceia", description: oldest, date: "2020-01-01", items: [{ itemId: riceId, quantity: 100 }] });
     await Promise.all(
       Array.from({ length: 100 }, () =>
-        data.createMeal({ tag: "Almoço", date: "2026-01-15", items: [{ itemId: riceId, quantity: 100 }] }),
+        data.createMeal({ mealType: "Almoço", date: "2026-01-15", items: [{ itemId: riceId, quantity: 100 }] }),
       ),
     );
     const rows = page.locator("tbody tr");
@@ -197,7 +197,7 @@ test.describe("Meals", () => {
   test("does not show a meal to another user", async ({ browser, data }) => {
     const itemId = await data.createItem({ name: `Private rice ${data.suffix}`, unit: "g", calories: 130, protein: 2.5, carbohydrate: 28, fat: 0.5 });
     const description = `Private lunch ${data.suffix}`;
-    const mealId = await data.createMeal({ tag: "Almoço", description, date: "2026-03-10", items: [{ itemId, quantity: 100 }] });
+    const mealId = await data.createMeal({ mealType: "Almoço", description, date: "2026-03-10", items: [{ itemId, quantity: 100 }] });
     const otherUser = await browser.newContext({ baseURL: APP_URL, locale: "pt-BR" });
     const registration = await otherUser.request.post(`${API_URL}/auth/register`, { data: { name: USER_NAME, email: uniqueEmail(), password: PASSWORD } });
     expect(registration.status()).toBe(201);

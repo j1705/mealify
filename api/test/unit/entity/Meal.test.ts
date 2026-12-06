@@ -1,7 +1,7 @@
 import Item from "../../../src/domain/entity/Item";
 import Meal, { MealProps } from "../../../src/domain/entity/Meal";
 import MealItem from "../../../src/domain/entity/MealItem";
-import Tag from "../../../src/domain/entity/Tag";
+import MealType from "../../../src/domain/entity/MealType";
 import { ValidationError } from "../../../src/domain/error/DomainError";
 
 const OWNER_ID = 7;
@@ -29,14 +29,24 @@ describe("Meal", () => {
     fat: 5,
     createdAt: date,
   });
-  const lunchTag = new Tag({ id: 3, userId: null, name: "Almoço", position: 3 });
-  const dinnerTag = new Tag({ id: 5, userId: null, name: "Jantar", position: 5 });
-  const ownersTag = new Tag({ id: 10, userId: OWNER_ID, name: "Pré-treino", position: null });
-  const othersTag = new Tag({ id: 11, userId: OTHER_USER_ID, name: "Ceia tardia", position: null });
+  const lunchMealType = new MealType({ id: 3, userId: null, name: "Almoço", position: 3 });
+  const dinnerMealType = new MealType({ id: 5, userId: null, name: "Jantar", position: 5 });
+  const ownersMealType = new MealType({
+    id: 10,
+    userId: OWNER_ID,
+    name: "Pré-treino",
+    position: null,
+  });
+  const othersMealType = new MealType({
+    id: 11,
+    userId: OTHER_USER_ID,
+    name: "Ceia tardia",
+    position: null,
+  });
   const lunch: MealProps = {
     id: 1,
     userId: OWNER_ID,
-    tag: { id: 3, name: "Almoço" },
+    mealType: { id: 3, name: "Almoço" },
     description: "Grilled chicken with rice",
     items: [MealItem.create(rice, 150)],
     calories: 450,
@@ -52,7 +62,7 @@ describe("Meal", () => {
 
     expect(meal.getId()).toBe(1);
     expect(meal.getUserId()).toBe(OWNER_ID);
-    expect(meal.getTag()).toEqual({ id: 3, name: "Almoço" });
+    expect(meal.getMealType()).toEqual({ id: 3, name: "Almoço" });
     expect(meal.getDescription()).toBe("Grilled chicken with rice");
     expect(meal.getItems()).toHaveLength(1);
     expect(meal.getItems()[0]?.getItemId()).toBe(1);
@@ -70,49 +80,59 @@ describe("Meal", () => {
   test.each([undefined, ""])("Should store a description given as %p as null", (description) => {
     const items = [MealItem.create(rice, 100)];
     const meal = Meal.create(
-      { userId: OWNER_ID, date: "2026-11-06", tag: lunchTag, description, items },
+      { userId: OWNER_ID, date: "2026-11-06", mealType: lunchMealType, description, items },
       new Date(),
     );
 
     expect(meal.getDescription()).toBeNull();
   });
 
-  test("Should throw if the tag name is invalid", () => {
-    expect(() => new Meal({ ...lunch, tag: { id: 3, name: "" } })).toThrow(
-      new ValidationError("Tag name is required."),
+  test("Should throw if the meal type name is invalid", () => {
+    expect(() => new Meal({ ...lunch, mealType: { id: 3, name: "" } })).toThrow(
+      new ValidationError("Meal type name is required."),
     );
   });
 
-  test("Should create a meal with the id and name of the given tag", () => {
+  test("Should create a meal with the id and name of the given meal type", () => {
     const meal = Meal.create(
-      { userId: OWNER_ID, date: "2026-11-06", tag: ownersTag, items: [MealItem.create(rice, 1)] },
+      {
+        userId: OWNER_ID,
+        date: "2026-11-06",
+        mealType: ownersMealType,
+        items: [MealItem.create(rice, 1)],
+      },
       new Date(),
     );
 
-    expect(meal.getTag()).toEqual({ id: 10, name: "Pré-treino" });
+    expect(meal.getMealType()).toEqual({ id: 10, name: "Pré-treino" });
   });
 
-  test("Should throw if the tag was never persisted", () => {
+  test("Should throw if the meal type was never persisted", () => {
     expect(() =>
       Meal.create(
         {
           userId: OWNER_ID,
           date: "2026-11-06",
-          tag: Tag.create(OWNER_ID, "Pré-treino"),
+          mealType: MealType.create(OWNER_ID, "Pré-treino"),
           items: [MealItem.create(rice, 1)],
         },
         new Date(),
       ),
-    ).toThrow(new ValidationError("Tag must be persisted before use"));
+    ).toThrow(new ValidationError("Meal type must be persisted before use"));
   });
 
-  test("Should throw if the tag belongs to another user", () => {
+  test("Should throw if the meal type belongs to another user", () => {
     expect(() =>
       Meal.create(
-        { userId: OWNER_ID, date: "2026-11-06", tag: othersTag, items: [MealItem.create(rice, 1)] },
+        {
+          userId: OWNER_ID,
+          date: "2026-11-06",
+          mealType: othersMealType,
+          items: [MealItem.create(rice, 1)],
+        },
         new Date(),
       ),
-    ).toThrow(new ValidationError("Tag must be visible to the meal owner"));
+    ).toThrow(new ValidationError("Meal type must be visible to the meal owner"));
   });
 
   test("Should throw if description is invalid", () => {
@@ -135,7 +155,7 @@ describe("Meal", () => {
     const items = [MealItem.create(rice, 100)];
 
     const meal = Meal.create(
-      { userId: OWNER_ID, date: "2026-11-06", tag: lunchTag, items },
+      { userId: OWNER_ID, date: "2026-11-06", mealType: lunchMealType, items },
       createdAt,
     );
 
@@ -147,7 +167,7 @@ describe("Meal", () => {
       {
         userId: OWNER_ID,
         date: "2026-11-06",
-        tag: lunchTag,
+        mealType: lunchMealType,
         description: null,
         items: [MealItem.create(rice, 150), MealItem.create(egg, 2)],
       },
@@ -178,7 +198,13 @@ describe("Meal", () => {
   test("Should throw if meal is created without items", () => {
     expect(() =>
       Meal.create(
-        { userId: OWNER_ID, date: "2026-11-06", tag: lunchTag, description: null, items: [] },
+        {
+          userId: OWNER_ID,
+          date: "2026-11-06",
+          mealType: lunchMealType,
+          description: null,
+          items: [],
+        },
         new Date(),
       ),
     ).toThrow("Meal must have at least one item");
@@ -187,7 +213,7 @@ describe("Meal", () => {
   test("Should update a persisted meal recalculating totals and keeping id, owner and createdAt", () => {
     const updated = new Meal(lunch).update({
       date: "2026-11-06",
-      tag: dinnerTag,
+      mealType: dinnerMealType,
       description: null,
       items: [MealItem.create(rice, 150), MealItem.create(egg, 2)],
     });
@@ -196,7 +222,7 @@ describe("Meal", () => {
     expect(updated.getUserId()).toBe(OWNER_ID);
     expect(updated.getDate()).toBe("2026-11-06");
     expect(updated.getCreatedAt()).toBe(date);
-    expect(updated.getTag()).toEqual({ id: 5, name: "Jantar" });
+    expect(updated.getMealType()).toEqual({ id: 5, name: "Jantar" });
     expect(updated.getDescription()).toBeNull();
     expect(updated.getItems()).toHaveLength(2);
     expect(updated.getCalories()).toBeCloseTo(335);
@@ -205,7 +231,12 @@ describe("Meal", () => {
 
   test("Should throw if meal is updated without items", () => {
     expect(() =>
-      new Meal(lunch).update({ date: "2026-11-06", tag: lunchTag, description: null, items: [] }),
+      new Meal(lunch).update({
+        date: "2026-11-06",
+        mealType: lunchMealType,
+        description: null,
+        items: [],
+      }),
     ).toThrow("Meal must have at least one item");
   });
 
@@ -214,7 +245,7 @@ describe("Meal", () => {
       {
         userId: OWNER_ID,
         date: "2026-11-06",
-        tag: lunchTag,
+        mealType: lunchMealType,
         description: null,
         items: [MealItem.create(rice, 1)],
       },
@@ -223,7 +254,7 @@ describe("Meal", () => {
     expect(() =>
       meal.update({
         date: "2026-11-06",
-        tag: lunchTag,
+        mealType: lunchMealType,
         description: null,
         items: [MealItem.create(rice, 2)],
       }),

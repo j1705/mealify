@@ -19,9 +19,9 @@ export class MealNotFoundError extends NotFoundError {
   }
 }
 
-export class TagNotFoundError extends NotFoundError {
+export class MealTypeNotFoundError extends NotFoundError {
   constructor() {
-    super("Tag not found");
+    super("Meal type not found");
   }
 }
 
@@ -33,15 +33,15 @@ export class ItemAlreadyRegisteredError extends ConflictError {
   }
 }
 
-export class TagAlreadyRegisteredError extends ConflictError {
+export class MealTypeAlreadyRegisteredError extends ConflictError {
   constructor() {
-    super("Tag already registered");
+    super("Meal type already registered");
   }
 }
 
-export class TagInUseError extends ConflictError {
+export class MealTypeInUseError extends ConflictError {
   constructor() {
-    super("Tag is used in a meal");
+    super("Meal type is used in a meal");
   }
 }
 

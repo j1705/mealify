@@ -1,12 +1,12 @@
-import TagRepositoryMemory from "../../doubles/TagRepositoryMemory";
-import { DINNER_TAG_ID, LUNCH_TAG_ID } from "../../doubles/systemTags";
+import MealTypeRepositoryMemory from "../../doubles/MealTypeRepositoryMemory";
+import { DINNER_MEAL_TYPE_ID, LUNCH_MEAL_TYPE_ID } from "../../doubles/systemMealTypes";
 import SystemClock from "../../../src/infra/clock/SystemClock";
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import UpdateMealUseCase from "../../../src/application/usecase/meal/UpdateMeal";
 import {
   ItemNotFoundError,
   MealNotFoundError,
-  TagNotFoundError,
+  MealTypeNotFoundError,
 } from "../../../src/domain/error/DomainError";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
 import { createItemReaderWithFood } from "./mealFixtures";
@@ -16,7 +16,7 @@ const OTHER_USER_ID = 2;
 
 describe("UpdateMealUseCase", () => {
   let mealRepository: MealRepositoryMemory;
-  let tagRepository: TagRepositoryMemory;
+  let mealTypeRepository: MealTypeRepositoryMemory;
   let createMeal: CreateMealUseCase;
   let updateMeal: UpdateMealUseCase;
   let riceId: number;
@@ -27,17 +27,17 @@ describe("UpdateMealUseCase", () => {
     mealRepository = new MealRepositoryMemory();
     const fixtures = createItemReaderWithFood();
     ({ riceId, eggId } = fixtures);
-    tagRepository = new TagRepositoryMemory();
+    mealTypeRepository = new MealTypeRepositoryMemory();
     createMeal = new CreateMealUseCase(
       mealRepository,
       fixtures.itemReader,
-      tagRepository,
+      mealTypeRepository,
       new SystemClock(),
     );
-    updateMeal = new UpdateMealUseCase(mealRepository, fixtures.itemReader, tagRepository);
+    updateMeal = new UpdateMealUseCase(mealRepository, fixtures.itemReader, mealTypeRepository);
     ({ mealId: lunchId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     }));
   });
@@ -45,7 +45,7 @@ describe("UpdateMealUseCase", () => {
   test("Should replace the items and recalculate the totals", async () => {
     const output = await updateMeal.execute(USER_ID, lunchId, {
       date: "2026-11-06",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       description: "Rice and eggs",
       items: [
         { itemId: riceId, quantity: 150 },
@@ -72,7 +72,7 @@ describe("UpdateMealUseCase", () => {
 
     await updateMeal.execute(USER_ID, lunchId, {
       date: "2026-11-01",
-      tagId: LUNCH_TAG_ID,
+      mealTypeId: LUNCH_MEAL_TYPE_ID,
       items: [{ itemId: eggId, quantity: 1 }],
     });
 
@@ -81,43 +81,45 @@ describe("UpdateMealUseCase", () => {
     expect(saved?.getCreatedAt()).toBe(before);
   });
 
-  test("Should change the tag of the meal", async () => {
+  test("Should change the meal type of the meal", async () => {
     await updateMeal.execute(USER_ID, lunchId, {
       date: "2026-11-06",
-      tagId: DINNER_TAG_ID,
+      mealTypeId: DINNER_MEAL_TYPE_ID,
       items: [{ itemId: riceId, quantity: 100 }],
     });
 
-    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getTag()).toEqual({
-      id: DINNER_TAG_ID,
+    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getMealType()).toEqual({
+      id: DINNER_MEAL_TYPE_ID,
       name: "Jantar",
     });
   });
 
-  test("Should throw if the tag is not visible to the user and keep the meal unchanged", async () => {
-    const othersTag = tagRepository.addUserTag(OTHER_USER_ID, "Madrugada");
+  test("Should throw if the meal type is not visible to the user and keep the meal unchanged", async () => {
+    const othersMealType = mealTypeRepository.addUserMealType(OTHER_USER_ID, "Madrugada");
 
     await expect(
       updateMeal.execute(USER_ID, lunchId, {
         date: "2026-11-06",
-        tagId: othersTag.getId()!,
+        mealTypeId: othersMealType.getId()!,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
-    ).rejects.toThrow(TagNotFoundError);
-    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getTag().id).toBe(LUNCH_TAG_ID);
+    ).rejects.toThrow(MealTypeNotFoundError);
+    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getMealType().id).toBe(
+      LUNCH_MEAL_TYPE_ID,
+    );
   });
 
-  test("Should allow using another meal's tag", async () => {
+  test("Should allow using another meal's meal type", async () => {
     await createMeal.execute(USER_ID, {
       date: "2026-11-06",
-      tagId: DINNER_TAG_ID,
+      mealTypeId: DINNER_MEAL_TYPE_ID,
       items: [{ itemId: eggId, quantity: 1 }],
     });
 
     await expect(
       updateMeal.execute(USER_ID, lunchId, {
         date: "2026-11-06",
-        tagId: DINNER_TAG_ID,
+        mealTypeId: DINNER_MEAL_TYPE_ID,
         items: [{ itemId: riceId, quantity: 50 }],
       }),
     ).resolves.toMatchObject({ mealId: lunchId });
@@ -127,7 +129,7 @@ describe("UpdateMealUseCase", () => {
     await expect(
       updateMeal.execute(USER_ID, 999, {
         date: "2026-11-06",
-        tagId: LUNCH_TAG_ID,
+        mealTypeId: LUNCH_MEAL_TYPE_ID,
         items: [{ itemId: riceId, quantity: 50 }],
       }),
     ).rejects.toThrow(MealNotFoundError);
@@ -137,7 +139,7 @@ describe("UpdateMealUseCase", () => {
     await expect(
       updateMeal.execute(USER_ID, lunchId, {
         date: "2026-11-06",
-        tagId: LUNCH_TAG_ID,
+        mealTypeId: LUNCH_MEAL_TYPE_ID,
         items: [{ itemId: 999, quantity: 50 }],
       }),
     ).rejects.toThrow(ItemNotFoundError);
@@ -148,10 +150,12 @@ describe("UpdateMealUseCase", () => {
     await expect(
       updateMeal.execute(OTHER_USER_ID, lunchId, {
         date: "2026-11-06",
-        tagId: DINNER_TAG_ID,
+        mealTypeId: DINNER_MEAL_TYPE_ID,
         items: [{ itemId: riceId, quantity: 100 }],
       }),
     ).rejects.toThrow(MealNotFoundError);
-    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getTag().id).toBe(LUNCH_TAG_ID);
+    expect((await mealRepository.getMealById(USER_ID, lunchId))?.getMealType().id).toBe(
+      LUNCH_MEAL_TYPE_ID,
+    );
   });
 });

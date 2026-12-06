@@ -10,10 +10,10 @@ type ItemInput = {
   fat: number;
 };
 
-export type SystemTagName = "Café da manhã" | "Lanche da manhã" | "Almoço" | "Lanche da tarde" | "Jantar" | "Ceia";
+export type SystemMealTypeName = "Café da manhã" | "Lanche da manhã" | "Almoço" | "Lanche da tarde" | "Jantar" | "Ceia";
 
 type MealInput = {
-  tag: SystemTagName | { id: number };
+  mealType: SystemMealTypeName | { id: number };
   description?: string;
   date: string;
   items: { itemId: number; quantity: number }[];
@@ -22,7 +22,7 @@ type MealInput = {
 class TestData {
   private itemIds = new Set<number>();
   private mealIds = new Set<number>();
-  private tagIdsByName: Promise<Map<string, number>> | undefined;
+  private mealTypeIdsByName: Promise<Map<string, number>> | undefined;
   readonly suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
   constructor(private readonly api: APIRequestContext) {}
@@ -35,17 +35,17 @@ class TestData {
     return itemId;
   }
 
-  async createMeal({ tag, ...input }: MealInput): Promise<number> {
-    const tagId = typeof tag === "string" ? await this.tagId(tag) : tag.id;
-    const response = await this.api.post("/meals", { data: { ...input, tagId } });
+  async createMeal({ mealType, ...input }: MealInput): Promise<number> {
+    const mealTypeId = typeof mealType === "string" ? await this.mealTypeId(mealType) : mealType.id;
+    const response = await this.api.post("/meals", { data: { ...input, mealTypeId } });
     expect(response.status(), await response.text()).toBe(201);
     const { mealId } = await response.json();
     this.mealIds.add(mealId);
     return mealId;
   }
 
-  async createTag(name: string): Promise<number> {
-    const response = await this.api.post("/tags", { data: { name } });
+  async createMealType(name: string): Promise<number> {
+    const response = await this.api.post("/meal-types", { data: { name } });
     expect(response.status(), await response.text()).toBe(201);
     const { id } = await response.json();
     return id;
@@ -68,15 +68,15 @@ class TestData {
     return item;
   }
 
-  async tagId(name: SystemTagName): Promise<number> {
-    this.tagIdsByName ??= this.api
-      .get("/tags")
+  async mealTypeId(name: SystemMealTypeName): Promise<number> {
+    this.mealTypeIdsByName ??= this.api
+      .get("/meal-types")
       .then((response) => response.json())
-      .then((tags: { id: number; name: string }[]) => new Map(tags.map((tag) => [tag.name, tag.id])));
-    return (await this.tagIdsByName).get(name)!;
+      .then((mealTypes: { id: number; name: string }[]) => new Map(mealTypes.map((mealType) => [mealType.name, mealType.id])));
+    return (await this.mealTypeIdsByName).get(name)!;
   }
 
-  async listOwnMeals(): Promise<{ id: number; tag: { name: string } }[]> {
+  async listOwnMeals(): Promise<{ id: number; mealType: { name: string } }[]> {
     const { data } = await (await this.api.get("/meals?limit=100")).json();
     for (const meal of data) this.mealIds.add(meal.id);
     return data;

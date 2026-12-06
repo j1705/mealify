@@ -9,8 +9,8 @@ import QueryParams from "../../database/QueryParams";
 type MealRow = {
   id: number;
   user_id: number;
-  tag_id: number;
-  tag_name: string;
+  meal_type_id: number;
+  meal_type_name: string;
   description: string | null;
   date: string;
   calories: string;
@@ -33,7 +33,7 @@ type MealItemRow = {
 };
 
 const MEAL_COLUMNS = [
-  "tag_id",
+  "meal_type_id",
   "description",
   "calories",
   "protein",
@@ -154,10 +154,10 @@ export default class MealRepositoryDatabase implements MealRepository {
 
   private async findMeals(filter: string, params: unknown[]): Promise<Meal[]> {
     const rows = await this.connection.query<MealRow>(
-      `select m.id, m.user_id, m.tag_id, t.name as tag_name, m.description, m.date::text as date,
+      `select m.id, m.user_id, m.meal_type_id, mt.name as meal_type_name, m.description, m.date::text as date,
               m.calories, m.protein, m.carbohydrate, m.fat, m.created_at
        from meals m
-       join tags t on t.id = m.tag_id
+       join meal_types mt on mt.id = m.meal_type_id
        ${filter}`,
       params,
     );
@@ -178,20 +178,20 @@ export default class MealRepositoryDatabase implements MealRepository {
 
 function mealListFilter(
   userId: number,
-  { tagId, date }: Omit<MealListQuery, "page" | "limit">,
+  { mealTypeId, date }: Omit<MealListQuery, "page" | "limit">,
   params: QueryParams,
 ): string {
   const owner = params.add(userId);
-  const tag = params.add(tagId ?? null);
+  const mealType = params.add(mealTypeId ?? null);
   const day = params.add(date ?? null);
   return `where m.user_id = ${owner}
-          and (${tag}::int is null or m.tag_id = ${tag}::int)
+          and (${mealType}::int is null or m.meal_type_id = ${mealType}::int)
           and (${day}::date is null or m.date = ${day}::date)`;
 }
 
 function mealValues(meal: Meal): Record<MealColumn, unknown> {
   return {
-    tag_id: meal.getTag().id,
+    meal_type_id: meal.getMealType().id,
     description: meal.getDescription(),
     date: meal.getDate(),
     calories: meal.getCalories(),
@@ -235,7 +235,7 @@ function toMeal(row: MealRow, itemRows: MealItemRow[]): Meal {
   return new Meal({
     id: row.id,
     userId: row.user_id,
-    tag: { id: row.tag_id, name: row.tag_name },
+    mealType: { id: row.meal_type_id, name: row.meal_type_name },
     description: row.description,
     date: row.date,
     items: itemRows.map(toMealItem),

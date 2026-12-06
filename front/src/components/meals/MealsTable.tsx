@@ -33,7 +33,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
               <tr key={meal.id}>
                 <td className={table.name} data-label="Refeição">
                   <Link to={`/meals/${meal.id}`} className={styles.rowLink}>
-                    {meal.tag.name}
+                    {meal.mealType.name}
                   </Link>
                   {meal.description && (
                     <span className={styles.description}>{meal.description}</span>
@@ -56,7 +56,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
                   <Link
                     to={`/meals/${meal.id}/edit`}
                     className={table.actionButton}
-                    aria-label={`Editar ${meal.tag.name}`}
+                    aria-label={`Editar ${meal.mealType.name}`}
                     title="Editar"
                   >
                     <EditIcon size={16} />
@@ -65,7 +65,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
                     type="button"
                     className={[table.actionButton, table.deleteButton].join(" ")}
                     onClick={() => onDelete(meal)}
-                    aria-label={`Excluir ${meal.tag.name}`}
+                    aria-label={`Excluir ${meal.mealType.name}`}
                     title="Excluir"
                   >
                     <TrashIcon size={16} />

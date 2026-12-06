@@ -9,7 +9,7 @@ import BadRequestError from "../http/BadRequestError";
 import HandleDateFilter from "../http/HandleDateFilter";
 import HandleId from "../http/HandleId";
 import HandlePagination from "../http/HandlePagination";
-import HandleTagFilter from "../http/HandleTagFilter";
+import HandleMealTypeFilter from "../http/HandleMealTypeFilter";
 import HttpServer from "../http/HttpServer";
 import RequestAuthenticator from "../http/RequestAuthenticator";
 import { isResourceId } from "../http/resourceId";
@@ -39,11 +39,11 @@ export default class MealController {
       "/meals",
       authenticator.guard(async ({ query }, userId) => {
         const pagination = new HandlePagination(query);
-        const tagId = new HandleTagFilter(query.tagId);
+        const mealTypeId = new HandleMealTypeFilter(query.mealTypeId);
         const date = new HandleDateFilter(query.date);
         return getMeals.execute(userId, {
           ...pagination.getValue(),
-          tagId: tagId.getValue(),
+          mealTypeId: mealTypeId.getValue(),
           date: date.getValue(),
         });
       }),
@@ -86,9 +86,9 @@ export default class MealController {
 }
 
 function validateMealBody(body: unknown): asserts body is MealInput {
-  const { tagId, items } = (body ?? {}) as Partial<Record<keyof MealInput, unknown>>;
+  const { mealTypeId, items } = (body ?? {}) as Partial<Record<keyof MealInput, unknown>>;
   validateItems(items);
-  if (!isResourceId(tagId)) throw new BadRequestError("Invalid tag id");
+  if (!isResourceId(mealTypeId)) throw new BadRequestError("Invalid meal type id");
 }
 
 function validateItems(items: unknown) {

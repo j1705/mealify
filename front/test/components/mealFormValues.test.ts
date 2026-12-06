@@ -11,7 +11,7 @@ describe("meal form values", () => {
   test("show saved quantities as text and a missing description as empty", () => {
     const values = toMealFormValues({
       id: 7,
-      tag: { id: 5, name: "Jantar" },
+      mealType: { id: 5, name: "Jantar" },
       description: null,
       date: "2026-11-21",
       createdAt: "2026-11-21T20:00:00.000Z",
@@ -30,7 +30,7 @@ describe("meal form values", () => {
     });
 
     expect(values).toEqual({
-      tagId: 5,
+      mealTypeId: 5,
       description: "",
       date: "2026-11-21",
       items: [{ itemId: 3, quantity: "150.5" }],
@@ -40,7 +40,7 @@ describe("meal form values", () => {
   test("turn typed quantities into numbers", () => {
     expect(
       toMealInput({
-        tagId: 5,
+        mealTypeId: 5,
         description: "",
         date: "2026-11-21",
         items: [
@@ -54,8 +54,10 @@ describe("meal form values", () => {
     ]);
   });
 
-  test("send the chosen tag", () => {
-    expect(toMealInput({ tagId: 5, description: "", date: "2026-11-21", items: [] }).tagId).toBe(5);
+  test("send the chosen meal type", () => {
+    expect(
+      toMealInput({ mealTypeId: 5, description: "", date: "2026-11-21", items: [] }).mealTypeId,
+    ).toBe(5);
   });
 
   test.each(["0.5", "1", "150,25"])("accepts the quantity %p", (text) => {

@@ -5,7 +5,7 @@ import { createMeal, getDailyTotals, listMeals, updateMeal } from "../../src/ser
 const emptyPage = { data: [], pagination: { page: 1, limit: 8, total: 0, totalPages: 0 } };
 
 const lunch = {
-  tagId: 3,
+  mealTypeId: 3,
   description: "Post-workout",
   date: "2026-11-21",
   items: [{ itemId: 1, quantity: 100 }],
@@ -19,7 +19,7 @@ describe("mealService", () => {
   test.each([
     ["creates", () => createMeal({ ...lunch, description: " Post-workout " })],
     ["updates", () => updateMeal(1, { ...lunch, description: " Post-workout " })],
-  ])("%s a meal sending the tag and the trimmed description", async (_action, send) => {
+  ])("%s a meal sending the meal type and the trimmed description", async (_action, send) => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ mealId: 1 })));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -42,15 +42,15 @@ describe("mealService", () => {
     expect(body).not.toHaveProperty("description");
   });
 
-  test("lists a page of meals filtered by the tag and the date", async () => {
+  test("lists a page of meals filtered by the meal type and the date", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(emptyPage)));
     vi.stubGlobal("fetch", fetchMock);
     const controller = new AbortController();
 
-    await listMeals({ tagId: 3, page: 2, limit: 8, date: "2026-11-21" }, controller.signal);
+    await listMeals({ mealTypeId: 3, page: 2, limit: 8, date: "2026-11-21" }, controller.signal);
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meals?page=2&limit=8&tagId=3&date=2026-11-21`);
+    expect(url).toBe(`${API_URL}/meals?page=2&limit=8&mealTypeId=3&date=2026-11-21`);
     expect(init).toMatchObject({ signal: controller.signal });
   });
 

@@ -6,7 +6,7 @@ import type { Meal } from "../../src/types/Meal";
 
 const lunch: Meal = {
   id: 7,
-  tag: { id: 3, name: "Almoço" },
+  mealType: { id: 3, name: "Almoço" },
   description: "Feijoada",
   date: "2026-11-21",
   createdAt: "2026-11-21T12:00:00Z",
@@ -25,13 +25,13 @@ function renderTable(onDelete = vi.fn()) {
 }
 
 describe("MealsTable", () => {
-  test("links the meal tag to its details", () => {
+  test("links the meal type to its details", () => {
     renderTable();
 
     expect(screen.getByRole("link", { name: "Almoço" })).toHaveAttribute("href", "/meals/7");
   });
 
-  test("shows the description under the tag", () => {
+  test("shows the description under the meal type", () => {
     renderTable();
 
     expect(screen.getByText("Feijoada")).toBeInTheDocument();
