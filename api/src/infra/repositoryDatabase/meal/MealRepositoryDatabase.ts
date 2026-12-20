@@ -1,5 +1,8 @@
 import { MealListQuery } from "../../../application/query/MealListQuery";
-import MealRepository, { DailyTotals } from "../../../application/repository/MealRepository";
+import MealRepository, {
+  DailyTotals,
+  DatedDailyTotals,
+} from "../../../application/repository/MealRepository";
 import Meal from "../../../domain/entity/Meal";
 import MealItem from "../../../domain/entity/MealItem";
 import { MealNotFoundError } from "../../../domain/error/DomainError";
@@ -132,17 +135,32 @@ export default class MealRepositoryDatabase implements MealRepository {
   }
 
   async getDailyTotals(userId: number, date: string): Promise<DailyTotals> {
-    const [row] = await this.connection.query<Record<keyof DailyTotals, number>>(
-      `select count(*)::int as "mealCount",
-              coalesce(sum(calories), 0)::float8 as calories,
-              coalesce(sum(carbohydrate), 0)::float8 as carbohydrate,
-              coalesce(sum(protein), 0)::float8 as protein,
-              coalesce(sum(fat), 0)::float8 as fat
-       from meals
-       where user_id = $1 and date = $2::date`,
-      [userId, date],
+    const [{ mealCount, calories, carbohydrate, protein, fat }] = (await this.getDailyTotalsInRange(
+      userId,
+      date,
+      date,
+    )) as [DatedDailyTotals];
+    return { mealCount, calories, carbohydrate, protein, fat };
+  }
+
+  async getDailyTotalsInRange(
+    userId: number,
+    from: string,
+    to: string,
+  ): Promise<DatedDailyTotals[]> {
+    return this.connection.query<DatedDailyTotals>(
+      `select day::date::text as date,
+              count(m.id)::int as "mealCount",
+              coalesce(sum(m.calories), 0)::float8 as calories,
+              coalesce(sum(m.carbohydrate), 0)::float8 as carbohydrate,
+              coalesce(sum(m.protein), 0)::float8 as protein,
+              coalesce(sum(m.fat), 0)::float8 as fat
+       from generate_series($2::date, $3::date, interval '1 day') as day
+       left join meals m on m.user_id = $1 and m.date = day::date
+       group by day
+       order by day`,
+      [userId, from, to],
     );
-    return row!;
   }
 
   async deleteMeal(userId: number, mealId: number): Promise<void> {

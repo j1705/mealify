@@ -13,6 +13,7 @@ import UpdateItemUseCase from "./application/usecase/item/UpdateItem";
 import CreateMealUseCase from "./application/usecase/meal/CreateMeal";
 import DeleteMealUseCase from "./application/usecase/meal/DeleteMeal";
 import GetDailyTotalsUseCase from "./application/usecase/meal/GetDailyTotals";
+import GetDailyTotalsInRangeUseCase from "./application/usecase/meal/GetDailyTotalsInRange";
 import GetMealUseCase from "./application/usecase/meal/GetMeal";
 import GetMealsUseCase from "./application/usecase/meal/GetMeals";
 import UpdateMealUseCase from "./application/usecase/meal/UpdateMeal";
@@ -92,6 +93,7 @@ export function buildApp(
     new UpdateMealUseCase(mealRepository, itemRepository, mealTypeRepository),
     new DeleteMealUseCase(mealRepository),
     new GetDailyTotalsUseCase(mealRepository),
+    new GetDailyTotalsInRangeUseCase(mealRepository),
   );
 
   new MealTypeController(

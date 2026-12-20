@@ -6,6 +6,7 @@ import SessionCookie, { SESSION_COOKIE_NAME } from "../../../src/infra/http/Sess
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import DeleteMealUseCase from "../../../src/application/usecase/meal/DeleteMeal";
 import GetDailyTotalsUseCase from "../../../src/application/usecase/meal/GetDailyTotals";
+import GetDailyTotalsInRangeUseCase from "../../../src/application/usecase/meal/GetDailyTotalsInRange";
 import GetMealUseCase from "../../../src/application/usecase/meal/GetMeal";
 import GetMealsUseCase from "../../../src/application/usecase/meal/GetMeals";
 import UpdateMealUseCase from "../../../src/application/usecase/meal/UpdateMeal";
@@ -29,7 +30,7 @@ const authenticate = {
 describe("MealController", () => {
   let handlers: Record<string, HttpCallback>;
   let useCases: Record<
-    "create" | "getAll" | "get" | "update" | "delete" | "dailyTotals",
+    "create" | "getAll" | "get" | "update" | "delete" | "dailyTotals" | "dailyTotalsInRange",
     { execute: jest.Mock }
   >;
   const route = (key: string) => (params: HttpParams, body: unknown, query: HttpQuery) =>
@@ -50,6 +51,7 @@ describe("MealController", () => {
       update: { execute: jest.fn() },
       delete: { execute: jest.fn() },
       dailyTotals: { execute: jest.fn() },
+      dailyTotalsInRange: { execute: jest.fn() },
     };
     new MealController(
       httpServer,
@@ -60,6 +62,7 @@ describe("MealController", () => {
       useCases.update as unknown as UpdateMealUseCase,
       useCases.delete as unknown as DeleteMealUseCase,
       useCases.dailyTotals as unknown as GetDailyTotalsUseCase,
+      useCases.dailyTotalsInRange as unknown as GetDailyTotalsInRangeUseCase,
     );
   });
 
@@ -191,10 +194,27 @@ describe("MealController", () => {
     expect(useCases.dailyTotals.execute).toHaveBeenCalledWith(USER_ID, "2026-11-22");
   });
 
+  test("GET /meals/daily-totals should ask the totals of the user for each day of the range", async () => {
+    await route("get /meals/daily-totals")({}, null, { from: "2026-12-14", to: "2026-12-20" });
+    expect(useCases.dailyTotalsInRange.execute).toHaveBeenCalledWith(
+      USER_ID,
+      "2026-12-14",
+      "2026-12-20",
+    );
+  });
+
+  test("GET /meals/daily-totals should reject an invalid range", async () => {
+    await expect(
+      route("get /meals/daily-totals")({}, null, { from: "2026-12-20", to: "2026-12-14" }),
+    ).rejects.toThrow(new BadRequestError("Invalid date range"));
+    expect(useCases.dailyTotalsInRange.execute).not.toHaveBeenCalled();
+  });
+
   test.each([
     "post /meals",
     "get /meals",
     "get /meals/totals",
+    "get /meals/daily-totals",
     "get /meals/:mealId",
     "put /meals/:mealId",
     "delete /meals/:mealId",

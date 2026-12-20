@@ -2,11 +2,13 @@ import CreateMealUseCase from "../../application/usecase/meal/CreateMeal";
 import { MealInput } from "../../application/usecase/meal/MealInput";
 import DeleteMealUseCase from "../../application/usecase/meal/DeleteMeal";
 import GetDailyTotalsUseCase from "../../application/usecase/meal/GetDailyTotals";
+import GetDailyTotalsInRangeUseCase from "../../application/usecase/meal/GetDailyTotalsInRange";
 import GetMealUseCase from "../../application/usecase/meal/GetMeal";
 import GetMealsUseCase from "../../application/usecase/meal/GetMeals";
 import UpdateMealUseCase from "../../application/usecase/meal/UpdateMeal";
 import BadRequestError from "../http/BadRequestError";
 import HandleDateFilter from "../http/HandleDateFilter";
+import HandleDateRange from "../http/HandleDateRange";
 import HandleId from "../http/HandleId";
 import HandlePagination from "../http/HandlePagination";
 import HandleMealTypeFilter from "../http/HandleMealTypeFilter";
@@ -24,6 +26,7 @@ export default class MealController {
     readonly updateMeal: UpdateMealUseCase,
     readonly deleteMeal: DeleteMealUseCase,
     readonly getDailyTotals: GetDailyTotalsUseCase,
+    readonly getDailyTotalsInRange: GetDailyTotalsInRangeUseCase,
   ) {
     httpServer.register(
       "post",
@@ -55,6 +58,14 @@ export default class MealController {
         const date = new HandleDateFilter(query.date).getValue();
         if (date === undefined) throw new BadRequestError("Date is required");
         return getDailyTotals.execute(userId, date);
+      }),
+    );
+    httpServer.register(
+      "get",
+      "/meals/daily-totals",
+      authenticator.guard(async ({ query }, userId) => {
+        const { from, to } = new HandleDateRange(query.from, query.to).getValue();
+        return getDailyTotalsInRange.execute(userId, from, to);
       }),
     );
     httpServer.register(

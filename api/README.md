@@ -101,14 +101,15 @@ Tipos do sistema e de outro usuário não podem ser alterados nem excluídos e r
 
 ### Refeições
 
-| Método e rota                       | Descrição                                                                    |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| `POST /meals`                       | Cria uma refeição (`201`)                                                    |
-| `GET /meals`                        | Lista paginada. Query: `page`, `limit`, `mealTypeId` e `date` (`AAAA-MM-DD`) |
-| `GET /meals/totals?date=AAAA-MM-DD` | Totais de calorias e macronutrientes do dia                                  |
-| `GET /meals/:mealId`                | Busca uma refeição com seus itens e o tipo (`mealType: { id, name }`)        |
-| `PUT /meals/:mealId`                | Atualiza uma refeição                                                        |
-| `DELETE /meals/:mealId`             | Exclui uma refeição                                                          |
+| Método e rota                                           | Descrição                                                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `POST /meals`                                           | Cria uma refeição (`201`)                                                                                           |
+| `GET /meals`                                            | Lista paginada. Query: `page`, `limit`, `mealTypeId` e `date` (`AAAA-MM-DD`)                                        |
+| `GET /meals/totals?date=AAAA-MM-DD`                     | Totais de calorias e macronutrientes do dia                                                                         |
+| `GET /meals/daily-totals?from=AAAA-MM-DD&to=AAAA-MM-DD` | Totais de cada dia do intervalo, um por dia e em ordem, inclusive os dias sem refeição. O intervalo vai até 31 dias |
+| `GET /meals/:mealId`                                    | Busca uma refeição com seus itens e o tipo (`mealType: { id, name }`)                                               |
+| `PUT /meals/:mealId`                                    | Atualiza uma refeição                                                                                               |
+| `DELETE /meals/:mealId`                                 | Exclui uma refeição                                                                                                 |
 
 Corpo de criação e edição (`mealTypeId` é um tipo do sistema ou do próprio usuário; outro responde `404`):
 
