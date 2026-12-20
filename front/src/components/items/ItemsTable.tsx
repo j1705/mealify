@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import table from "../ui/Table.module.css";
 import type { Item } from "../../types/Item";
-import { unitLabel } from "../../utils/nutrition";
+import { formatNumber, nutritionBasisLabel } from "../../utils/nutrition";
 import { EditIcon, TrashIcon } from "../ui/icons";
+import { MacroCells, MacroHeaders } from "../ui/MacroCells";
 
 type ItemsTableProps = {
   items: Item[];
@@ -12,37 +13,34 @@ type ItemsTableProps = {
 export default function ItemsTable({ items, onDelete }: ItemsTableProps) {
   return (
     <div className={table.wrap}>
-      <table className={[table.table, table.list, table.stacked].join(" ")}>
+      <table className={[table.table, table.list, table.cards].join(" ")}>
         <thead>
           <tr>
-            <th>Nome</th>
-            <th>Unidade</th>
-            <th className={table.numeric}>Kcal</th>
-            <th className={table.numeric}>Proteínas</th>
-            <th className={table.numeric}>Carboidratos</th>
-            <th className={table.numeric}>Gorduras</th>
-            <th />
+            <th scope="col">Nome</th>
+            <th scope="col" className={table.numeric}>
+              Kcal
+            </th>
+            <MacroHeaders />
+            <th scope="col" />
           </tr>
         </thead>
         <tbody>
           {items.map((item) => (
             <tr key={item.id}>
-              <td className={table.name} data-label="Nome">
+              <th scope="row" className={[table.name, table.title].join(" ")}>
                 {item.name}
+                <span className={table.subtitle}>{nutritionBasisLabel(item.unit)}</span>
+              </th>
+              <td
+                className={[table.numeric, table.kcal].join(" ")}
+                aria-label={`${formatNumber(item.calories)} kcal`}
+              >
+                {formatNumber(item.calories)}
+                <span className={table.cardOnly} aria-hidden="true">
+                  kcal
+                </span>
               </td>
-              <td data-label="Unidade">{unitLabel(item.unit)}</td>
-              <td className={table.numeric} data-label="Kcal">
-                {item.calories}
-              </td>
-              <td className={table.numeric} data-label="Proteínas">
-                {item.macronutrients.protein}g
-              </td>
-              <td className={table.numeric} data-label="Carboidratos">
-                {item.macronutrients.carbohydrate}g
-              </td>
-              <td className={table.numeric} data-label="Gorduras">
-                {item.macronutrients.fat}g
-              </td>
+              <MacroCells macronutrients={item.macronutrients} />
               <td className={table.actionsCell}>
                 <Link
                   to={`/items/${item.id}/edit`}

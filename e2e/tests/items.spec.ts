@@ -151,4 +151,21 @@ test.describe("Items", () => {
     await expect(summary).toHaveText("Mostrando 1–8 de 8");
     await expect(page.locator("tbody tr")).toHaveCount(8);
   });
+
+  test("shows items as cards on a phone and as a table on a desktop", async ({ page, data }) => {
+    const name = `Arroz cozido ${data.suffix}`;
+    await data.createItem({ name, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/items");
+    await page.getByPlaceholder("Buscar item...").fill(name);
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.locator("thead")).toBeHidden();
+    await expect(page.getByRole("rowheader", { name: new RegExp(name) })).toBeVisible();
+    await expect(page.getByRole("link", { name: `Editar ${name}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Excluir ${name}` })).toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByRole("columnheader", { name: "Kcal" })).toBeVisible();
+  });
 });
