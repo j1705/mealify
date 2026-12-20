@@ -4,6 +4,7 @@ import {
   formatGrams,
   formatNumber,
   isUnit,
+  itemCountLabel,
   macroSegments,
   nutritionBasis,
   nutritionBasisLabel,
@@ -73,5 +74,15 @@ describe("units", () => {
   ] as const)("describes the basis of %p", (unit, basis, label) => {
     expect(nutritionBasis(unit)).toBe(basis);
     expect(nutritionBasisLabel(unit)).toBe(label);
+  });
+});
+
+describe("itemCountLabel", () => {
+  test.each([
+    [1, "1 item"],
+    [0, "0 itens"],
+    [3, "3 itens"],
+  ])("counts %i as %s", (count, label) => {
+    expect(itemCountLabel(count)).toBe(label);
   });
 });

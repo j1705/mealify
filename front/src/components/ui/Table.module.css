@@ -96,7 +96,13 @@
 }
 
 .actionsCell {
+  position: relative;
+  z-index: 1;
   text-align: right;
+  white-space: nowrap;
+}
+
+.when {
   white-space: nowrap;
 }
 
@@ -229,6 +235,25 @@
     border: none;
   }
 
+  .cards tr:has(> .when) {
+    grid-template-areas:
+      "when  when  when  when"
+      "title title title title"
+      "kcal  kcal  kcal  kcal"
+      "p     c     f     .";
+  }
+
+  .cards .when {
+    grid-area: when;
+    margin-bottom: var(--space-1);
+    padding-right: 80px;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--color-primary-700);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
   .cards .title {
     grid-area: title;
     padding-right: 80px;
@@ -256,6 +281,12 @@
 
   .cards .cardOnly {
     display: inline;
+  }
+
+  .cards .kcal .kcalNote {
+    margin-left: var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-regular);
   }
 
   .cards .macro {

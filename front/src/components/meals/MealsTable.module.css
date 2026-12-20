@@ -1,22 +1,37 @@
+.row {
+  position: relative;
+}
+
+.row:hover {
+  cursor: pointer;
+}
+
 .rowLink {
-  display: block;
   color: inherit;
   text-decoration: none;
 }
 
-.rowLink:hover,
+.rowLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover .rowLink,
 .rowLink:focus-visible {
   text-decoration: underline;
 }
 
 .description {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-regular);
-  color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 320px;
+}
+
+@container (max-width: 720px) {
+  .description {
+    max-width: none;
+    white-space: normal;
+  }
 }
