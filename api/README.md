@@ -122,18 +122,25 @@ Corpo de criação e edição (`mealTypeId` é um tipo do sistema ou do próprio
 }
 ```
 
+### Metas diárias
+
+| Método e rota | Descrição                                                                                                                                                                                          |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /goals`  | Metas diárias do usuário (`{ calories, protein, carbohydrate, fat }`). Cada uma é um número ou `null` (sem meta); quem nunca definiu metas recebe tudo `null`                                      |
+| `PUT /goals`  | Substitui as metas com `{ calories, protein, carbohydrate, fat }` e responde as metas gravadas. Uma meta ausente ou `null` deixa de existir. Cada meta é maior que zero, até 20.000 kcal e 2.000 g |
+
 ### Erros
 
 Os erros respondem `{ "message": "..." }`, em inglês. O front traduz essas mensagens para o usuário em `front/src/services/apiErrorMessages.ts`.
 
-| Status | Quando                                                                                 |
-| ------ | -------------------------------------------------------------------------------------- |
-| `400`  | Parâmetro ou corpo malformado (id, paginação, ordenação, data, JSON)                   |
-| `401`  | Sem sessão válida ou credenciais erradas                                               |
-| `404`  | Item, refeição, tipo de refeição ou rota não encontrados                               |
-| `409`  | Conflito: nome de item, de tipo de refeição ou e-mail repetido, ou item ou tipo em uso |
-| `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens…)        |
-| `500`  | Erro inesperado                                                                        |
+| Status | Quando                                                                                         |
+| ------ | ---------------------------------------------------------------------------------------------- |
+| `400`  | Parâmetro ou corpo malformado (id, paginação, ordenação, data, JSON)                           |
+| `401`  | Sem sessão válida ou credenciais erradas                                                       |
+| `404`  | Item, refeição, tipo de refeição ou rota não encontrados                                       |
+| `409`  | Conflito: nome de item, de tipo de refeição ou e-mail repetido, ou item ou tipo em uso         |
+| `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens, meta inválida…) |
+| `500`  | Erro inesperado                                                                                |
 
 ## Arquitetura
 
@@ -142,8 +149,8 @@ O código segue uma arquitetura em camadas, e as dependências apontam sempre pa
 ```
 src/
   domain/        regras de negócio puras
-    entity/      Item, Meal, MealItem, MealType, User, Session
-    vo/          value objects que se validam (Name, Quantity, Calories, Unit, MealDate, Email, Password…)
+    entity/      Item, Meal, MealItem, MealType, User, UserGoals, Session
+    vo/          value objects que se validam (Name, Quantity, Calories, Unit, MealDate, DailyGoal, Email, Password…)
     service/     cálculo de nutrientes
     error/       erros de domínio (NotFound, Conflict, Validation, Unauthorized)
   application/   casos de uso e as portas que eles usam
