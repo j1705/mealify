@@ -153,6 +153,28 @@ test.describe("Meals", () => {
     await expect(page.getByRole("heading", { name: "Café da manhã" })).toBeVisible();
   });
 
+  test("shows meals as cards on a phone, opening one from anywhere on its card", async ({ page, data }) => {
+    const riceId = await data.createItem({ name: `Rice ${data.suffix}`, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
+    const description = `Card lunch ${data.suffix}`;
+    const mealId = await data.createMeal({ mealType: "Almoço", description, date: "2026-02-11", items: [{ itemId: riceId, quantity: 100 }] });
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/meals?date=2026-02-11");
+    const row = page.locator("tbody tr", { hasText: description });
+    await expect(page.locator("thead")).toBeHidden();
+    await expect(row.getByRole("rowheader", { name: /Almoço/ })).toBeVisible();
+    await expect(row).toContainText("1 item");
+
+    await row.getByText("1 item").click({ force: true });
+    await expect(page).toHaveURL(new RegExp(`/meals/${mealId}$`));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goBack();
+    await expect(page.getByRole("columnheader", { name: "Kcal" })).toBeVisible();
+    await row.getByRole("cell", { name: "Proteínas 2.5g" }).click({ force: true });
+    await expect(page).toHaveURL(new RegExp(`/meals/${mealId}$`));
+  });
+
   test("filters by meal type and paginates meals through the API, beyond the 100 most recent", async ({ page, data }) => {
     const riceId = await data.createItem({ name: `Rice ${data.suffix}`, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
     const oldest = `Oldest supper ${data.suffix}`;

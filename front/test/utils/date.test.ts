@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   addDays,
   formatDayMonthBR,
+  formatShortDayBR,
   formatLongDayBR,
   formatWeekRange,
   isISODate,
@@ -100,6 +101,14 @@ describe("day labels", () => {
 
   test("shows the day and the month", () => {
     expect(formatDayMonthBR("2026-03-05")).toBe("05/03");
+  });
+
+  test("shows a day of this year by the short weekday, the day and the month", () => {
+    expect(formatShortDayBR("2026-11-21", today)).toBe("sáb · 21/11");
+  });
+
+  test("adds the year to a day of another year", () => {
+    expect(formatShortDayBR("2025-11-21", today)).toBe("sex · 21/11/2025");
   });
 
   test.each([

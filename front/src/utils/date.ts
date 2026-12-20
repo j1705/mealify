@@ -120,3 +120,9 @@ export function formatWeekRange(weekStart: string): string {
   }
   return `${dayOf(first)} – ${lastLabel}`;
 }
+
+export function formatShortDayBR(isoDate: string, today = todayISODate()): string {
+  const isSameYear = isoDate.slice(0, 4) === today.slice(0, 4);
+  const day = isSameYear ? formatDayMonthBR(isoDate) : formatDateBR(isoDate);
+  return `${shortWeekday(isoDate)} · ${day}`;
+}

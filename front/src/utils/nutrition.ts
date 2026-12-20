@@ -48,6 +48,10 @@ export function formatKcal(value: number): string {
   return `${Math.round(value)} kcal`;
 }
 
+export function itemCountLabel(count: number): string {
+  return count === 1 ? "1 item" : `${count} itens`;
+}
+
 export const KCAL_PER_GRAM = { protein: 4, carbohydrate: 4, fat: 9 };
 
 export type MacroTotals = {
