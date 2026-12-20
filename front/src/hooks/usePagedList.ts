@@ -3,22 +3,20 @@ import type { Paginated } from "../types/Pagination";
 
 const UNEXPECTED_ERROR = "Erro inesperado";
 
-export type PageFilter = string | number | undefined;
+export type PagedQuery<F> = { filter: F; page: number; limit: number };
 
-export type PagedQuery<F extends PageFilter> = { filter: F; page: number; limit: number };
-
-export type PagedFetcher<F extends PageFilter, T> = (
+export type PagedFetcher<F, T> = (
   query: PagedQuery<F>,
   signal: AbortSignal,
 ) => Promise<Paginated<T>>;
 
-type Request<F extends PageFilter, T> = {
+type Request<F, T> = {
   fetchPage: PagedFetcher<F, T>;
   query: PagedQuery<F>;
   round: number;
 };
 
-type PageState<F extends PageFilter, T> = {
+type PageState<F, T> = {
   request: Request<F, T> | null;
   items: T[];
   total: number;
@@ -26,7 +24,7 @@ type PageState<F extends PageFilter, T> = {
   error: string | null;
 };
 
-export function usePagedList<F extends PageFilter, T>(
+export function usePagedList<F, T>(
   fetchPage: PagedFetcher<F, T>,
   { filter, page, limit }: PagedQuery<F>,
 ) {

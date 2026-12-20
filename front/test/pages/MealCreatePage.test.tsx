@@ -30,6 +30,27 @@ describe("MealCreatePage", () => {
     vi.useRealTimers();
   });
 
+  test("starts on today", async () => {
+    renderWithProviders(<MealCreatePage />, { route: "/meals/new" });
+
+    expect(await screen.findByLabelText(/Data/)).toHaveValue("2026-11-21");
+  });
+
+  test("starts on the day in the address", async () => {
+    renderWithProviders(<MealCreatePage />, { route: "/meals/new?date=2026-11-15" });
+
+    expect(await screen.findByLabelText(/Data/)).toHaveValue("2026-11-15");
+  });
+
+  test.each(["2026-11-22", "2026-02-30"])(
+    "starts on today when the day in the address is %s",
+    async (date) => {
+      renderWithProviders(<MealCreatePage />, { route: `/meals/new?date=${date}` });
+
+      expect(await screen.findByLabelText(/Data/)).toHaveValue("2026-11-21");
+    },
+  );
+
   test("marks the meal type of the current time", async () => {
     renderWithProviders(<MealCreatePage />);
 

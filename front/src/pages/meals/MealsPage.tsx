@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import listStyles from "../ListPage.module.css";
+import styles from "./MealsPage.module.css";
 import MealsTable from "../../components/meals/MealsTable";
+import { DATE_PARAM, useDateParam } from "../../hooks/useDateParam";
 import { useDeleteConfirmation } from "../../hooks/useDeleteConfirmation";
 import { usePagedList, type PagedQuery } from "../../hooks/usePagedList";
 import { useMealTypes } from "../../hooks/useMealTypes";
@@ -16,21 +19,35 @@ import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import Pagination from "../../components/ui/Pagination";
 import Select from "../../components/ui/Select";
 import { SkeletonRows } from "../../components/ui/Skeleton";
-import { MealsIcon, PlusIcon, SearchIcon } from "../../components/ui/icons";
+import { CloseIcon, MealsIcon, PlusIcon, SearchIcon } from "../../components/ui/icons";
+import { formatDateBR } from "../../utils/date";
 
 const PAGE_SIZE = 8;
 const ALL_MEAL_TYPES_OPTION = "";
 
 type MealTypeFilter = number | undefined;
 
-function listMealsOfType({ filter, ...paging }: PagedQuery<MealTypeFilter>, signal: AbortSignal) {
-  return listMeals({ mealTypeId: filter, ...paging }, signal);
+type MealFilter = { mealTypeId: MealTypeFilter; date: string | undefined };
+
+function listFilteredMeals({ filter, ...paging }: PagedQuery<MealFilter>, signal: AbortSignal) {
+  return listMeals({ ...filter, ...paging }, signal);
+}
+
+function isUnfiltered(filter: MealFilter) {
+  return filter.mealTypeId === undefined && filter.date === undefined;
 }
 
 export default function MealsPage() {
+  const date = useDateParam();
+  const [, setSearchParams] = useSearchParams();
   const [mealTypeFilter, setMealTypeFilter] = useState<MealTypeFilter>(undefined);
-  const [page, setPage] = useState(1);
+  const [paging, setPaging] = useState({ date, page: 1 });
+  const page = paging.date === date ? paging.page : 1;
   const { mealTypes } = useMealTypes();
+  const filter = useMemo<MealFilter>(
+    () => ({ mealTypeId: mealTypeFilter, date }),
+    [mealTypeFilter, date],
+  );
 
   const {
     items: meals,
@@ -39,12 +56,28 @@ export default function MealsPage() {
     loadedFilter,
     error,
     reload,
-  } = usePagedList(listMealsOfType, { filter: mealTypeFilter, page, limit: PAGE_SIZE });
+  } = usePagedList(listFilteredMeals, { filter, page, limit: PAGE_SIZE });
   const firstLoad = loadedFilter === null;
+
+  function setPage(nextPage: number) {
+    setPaging({ date, page: nextPage });
+  }
 
   function filterByMealType(mealTypeId: MealTypeFilter) {
     setMealTypeFilter(mealTypeId);
     setPage(1);
+  }
+
+  function removeDayFilter() {
+    setSearchParams((params) => {
+      params.delete(DATE_PARAM);
+      return params;
+    });
+  }
+
+  function clearFilters() {
+    filterByMealType(undefined);
+    removeDayFilter();
   }
 
   const deletion = useDeleteConfirmation<Meal>({
@@ -58,7 +91,7 @@ export default function MealsPage() {
     },
   });
 
-  const isBaseEmpty = loadedFilter === undefined && total === 0;
+  const isBaseEmpty = loadedFilter !== null && isUnfiltered(loadedFilter) && total === 0;
   const hasResults = meals.length > 0;
 
   return (
@@ -73,8 +106,21 @@ export default function MealsPage() {
         }
       />
 
-      {(!isBaseEmpty || mealTypeFilter !== undefined) && (
+      {(!isBaseEmpty || !isUnfiltered(filter)) && (
         <Toolbar>
+          {date && (
+            <span className={styles.dayFilter}>
+              <span>{`Dia ${formatDateBR(date)}`}</span>
+              <button
+                type="button"
+                className={styles.removeDayFilter}
+                aria-label="Remover filtro do dia"
+                onClick={removeDayFilter}
+              >
+                <CloseIcon size={14} />
+              </button>
+            </span>
+          )}
           <Select
             aria-label="Filtrar por tipo"
             value={mealTypeFilter === undefined ? ALL_MEAL_TYPES_OPTION : String(mealTypeFilter)}
@@ -130,10 +176,10 @@ export default function MealsPage() {
           <EmptyState
             icon={<SearchIcon size={26} />}
             title="Nenhuma refeição encontrada"
-            description="Tente outro tipo ou registre uma nova refeição."
+            description="Tente outro filtro ou registre uma nova refeição."
             action={
-              <Button variant="secondary" onClick={() => filterByMealType(undefined)}>
-                Limpar filtro
+              <Button variant="secondary" onClick={clearFilters}>
+                Limpar filtros
               </Button>
             }
           />
