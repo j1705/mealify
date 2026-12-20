@@ -176,6 +176,27 @@ test.describe("Meals", () => {
     await expect(summary).toHaveText("Mostrando 1–1 de 1");
   });
 
+  test("lists the meals of the day in the address, and creates a meal on that day", async ({ page, data }) => {
+    const riceId = await data.createItem({ name: `Rice ${data.suffix}`, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
+    const onTheDay = `On the day ${data.suffix}`;
+    const dayAfter = `Day after ${data.suffix}`;
+    await data.createMeal({ mealType: "Almoço", description: onTheDay, date: "2026-03-10", items: [{ itemId: riceId, quantity: 100 }] });
+    await data.createMeal({ mealType: "Jantar", description: dayAfter, date: "2026-03-11", items: [{ itemId: riceId, quantity: 100 }] });
+    const rows = page.locator("tbody tr");
+
+    await page.goto("/meals?date=2026-03-10");
+    await expect(page.getByText("Dia 10/03/2026")).toBeVisible();
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText(onTheDay);
+
+    await page.getByRole("button", { name: "Remover filtro do dia" }).click();
+    await expect(page).toHaveURL(/\/meals$/);
+    await expect(rows).toHaveCount(2);
+
+    await page.goto("/meals/new?date=2026-03-10");
+    await expect(page.getByLabel(/Data/)).toHaveValue("2026-03-10");
+  });
+
   test("finds an item beyond the 100 most recent in the select", async ({ page, data }) => {
     const target = `Tapioca ${data.suffix}`;
     await data.createItem({ name: target, unit: "g", calories: 240, protein: 0, carbohydrate: 60, fat: 0 });

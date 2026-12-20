@@ -43,7 +43,7 @@ tests/
   auth.spec.ts          criação de conta, logout, login, rotas protegidas e sessão encerrada no meio do uso
   home.spec.ts          resumo do dia e itens mais usados
   items.spec.ts         cadastro, edição, busca, ordenação, paginação e exclusão de itens
-  meals.spec.ts         cadastro (com criação de tipo no formulário), edição, exclusão, filtro por tipo e paginação de refeições; isolamento entre usuários
+  meals.spec.ts         cadastro (com criação de tipo no formulário e data vinda do endereço), edição, exclusão, filtro por tipo e por dia e paginação de refeições; isolamento entre usuários
   meal-types.spec.ts    renomear e excluir tipos de refeição, inclusive um tipo em uso
 ```
 

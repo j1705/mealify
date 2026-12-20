@@ -7,17 +7,21 @@ import SaveErrorAlert from "../../components/ui/SaveErrorAlert";
 import { useSaveAction } from "../../hooks/useSaveAction";
 import PageHeader from "../../components/ui/PageHeader";
 import Card from "../../components/ui/Card";
+import { useDateParam } from "../../hooks/useDateParam";
 import { useMealTypes } from "../../hooks/useMealTypes";
 import { todayISODate } from "../../utils/date";
 import { suggestSystemMealType } from "../../utils/mealTypeSuggestion";
 
-function emptyMeal(): MealFormValues {
-  return { mealTypeId: null, description: "", date: todayISODate(), items: [] };
+function emptyMealOn(date: string): MealFormValues {
+  return { mealTypeId: null, description: "", date, items: [] };
 }
 
 export default function MealCreatePage() {
   const navigate = useNavigate();
-  const [typedValues, setValues] = useState<MealFormValues>(emptyMeal());
+  const dateParam = useDateParam();
+  const [typedValues, setValues] = useState<MealFormValues>(() =>
+    emptyMealOn(dateParam ?? todayISODate()),
+  );
   const { mealTypes, error: mealTypesError, createMealType } = useMealTypes();
   const suggestedMealTypeId = useMemo(
     () => suggestSystemMealType(new Date().getHours(), mealTypes)?.id ?? null,
