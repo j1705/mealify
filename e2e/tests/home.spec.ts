@@ -20,7 +20,7 @@ test.describe("Home", () => {
 
     await expect(page.getByText("Total de calorias").locator("..")).toContainText("260kcal");
     await expect(page.getByText("Proteínas", { exact: true }).first().locator("..")).toContainText("5g");
-    await expect(page.getByRole("link", { name: /Almoço/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Almoço/ })).toBeVisible();
     const mostUsed = page.locator("section").filter({ hasText: "Itens mais utilizados" });
     await expect(mostUsed.getByText(rice).locator("..")).toContainText("3x");
   });
@@ -38,5 +38,67 @@ test.describe("Home", () => {
 
     await expect(page.getByText("Total de calorias").locator("..")).toContainText(`${mealsToday * 100}kcal`);
     await expect(page.getByText("Proteínas", { exact: true }).first().locator("..")).toContainText(`${mealsToday}g`);
+  });
+
+  test.describe("on another day", () => {
+    const THURSDAY = new Date(2026, 10, 19, 12, 0);
+
+    test("sums up a day chosen in the week, opens its meals and goes back to today", async ({ page, data }) => {
+      const rice = `Rice ${data.suffix}`;
+      const riceId = await data.createItem({ name: rice, unit: "g", calories: 130, protein: 2.5, carbohydrate: 28, fat: 0.5 });
+      await data.createMeal({ mealType: "Almoço", date: "2026-11-19", items: [{ itemId: riceId, quantity: 200 }] });
+      const dinnerId = await data.createMeal({
+        mealType: "Jantar",
+        description: `Late dinner ${data.suffix}`,
+        date: "2026-11-17",
+        items: [{ itemId: riceId, quantity: 100 }],
+      });
+      await page.clock.setFixedTime(THURSDAY);
+
+      await page.goto("/");
+      const week = page.getByRole("group", { name: "Dias da semana" });
+      await expect(week.getByRole("button", { name: "hoje: 260 kcal" })).toHaveAttribute("aria-pressed", "true");
+      await expect(week.getByRole("button", { name: "segunda-feira, 16 de novembro: sem registro" })).toBeVisible();
+
+      await week.getByRole("button", { name: "terça-feira, 17 de novembro: 130 kcal" }).click();
+      await expect(page).toHaveURL(/\/\?date=2026-11-17$/);
+      await expect(page.getByText("Resumo de terça-feira, 17 de novembro")).toBeVisible();
+      await expect(page.getByText("Calorias no dia").locator("..")).toContainText("130kcal");
+      await expect(page.getByRole("heading", { name: "Refeições de 17/11" })).toBeVisible();
+
+      await page.getByRole("button", { name: /Jantar/ }).click();
+      const dinner = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /Jantar/ }) });
+      await expect(dinner.getByText(rice)).toBeVisible();
+      await page.getByRole("link", { name: "Ver detalhes" }).click();
+      await expect(page).toHaveURL(new RegExp(`/meals/${dinnerId}$`));
+
+      await page.goBack();
+      await expect(page.getByRole("heading", { name: "Refeições de 17/11" })).toBeVisible();
+      await page.getByRole("button", { name: "Voltar para hoje" }).click();
+      await expect(page.getByRole("heading", { name: "Refeições de hoje" })).toBeVisible();
+      await expect(page.getByText("Total de calorias").locator("..")).toContainText("260kcal");
+    });
+
+    test("goes back in the browser to the day seen before", async ({ page }) => {
+      await page.clock.setFixedTime(THURSDAY);
+
+      await page.goto("/");
+      await page.getByRole("button", { name: /^terça-feira, 17 de novembro/ }).click();
+      await expect(page.getByRole("heading", { name: "Refeições de 17/11" })).toBeVisible();
+
+      await page.goBack();
+      await expect(page.getByRole("heading", { name: "Refeições de hoje" })).toBeVisible();
+    });
+
+    test("registers a meal on a past day without any", async ({ page }) => {
+      await page.clock.setFixedTime(THURSDAY);
+
+      await page.goto("/?date=2026-11-10");
+      await expect(page.getByText("Nenhuma refeição neste dia", { exact: true }).last()).toBeVisible();
+      await page.getByRole("link", { name: "Registrar refeição neste dia" }).click();
+
+      await expect(page).toHaveURL(/\/meals\/new\?date=2026-11-10$/);
+      await expect(page.getByLabel(/Data/)).toHaveValue("2026-11-10");
+    });
   });
 });

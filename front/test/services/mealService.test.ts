@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { API_URL } from "../../src/config";
-import { createMeal, getDailyTotals, listMeals, updateMeal } from "../../src/services/mealService";
+import {
+  createMeal,
+  getDailyTotals,
+  getDailyTotalsInRange,
+  listMeals,
+  updateMeal,
+} from "../../src/services/mealService";
 
 const emptyPage = { data: [], pagination: { page: 1, limit: 8, total: 0, totalPages: 0 } };
 
@@ -71,6 +77,33 @@ describe("mealService", () => {
     expect(url).toBe(`${API_URL}/meals/totals?date=2026-11-22`);
     expect(init).toMatchObject({ signal: controller.signal });
     expect(answer).toEqual(totals);
+  });
+
+  test("asks the API for the totals of each day of a range", async () => {
+    const days = [
+      {
+        date: "2026-12-14",
+        mealCount: 1,
+        calories: 450,
+        macronutrients: { protein: 30, carbohydrate: 40, fat: 10 },
+      },
+      {
+        date: "2026-12-15",
+        mealCount: 0,
+        calories: 0,
+        macronutrients: { protein: 0, carbohydrate: 0, fat: 0 },
+      },
+    ];
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(days)));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+
+    const answer = await getDailyTotalsInRange("2026-12-14", "2026-12-15", controller.signal);
+
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe(`${API_URL}/meals/daily-totals?from=2026-12-14&to=2026-12-15`);
+    expect(init).toMatchObject({ signal: controller.signal });
+    expect(answer).toEqual(days);
   });
 
   test("leaves missing filters out", async () => {
