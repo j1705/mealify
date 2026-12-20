@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { API_URL } from "../../src/config";
+import { API_BASE_PATH } from "../../src/config";
 import {
   createMealType,
   deleteMealType,
@@ -21,7 +21,7 @@ describe("mealTypeService", () => {
     const mealTypes = await listMealTypes(controller.signal);
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meal-types`);
+    expect(url).toBe(`${API_BASE_PATH}/meal-types`);
     expect(init).toMatchObject({ signal: controller.signal });
     expect(mealTypes).toEqual(visibleMealTypes);
   });
@@ -33,7 +33,7 @@ describe("mealTypeService", () => {
     const mealType = await createMealType("  Pré-treino ");
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meal-types`);
+    expect(url).toBe(`${API_BASE_PATH}/meal-types`);
     expect(init).toMatchObject({ method: "POST" });
     expect(JSON.parse(init?.body as string)).toEqual({ name: "Pré-treino" });
     expect(mealType).toEqual(preWorkoutMealType);
@@ -60,7 +60,7 @@ describe("mealTypeService", () => {
     const mealType = await updateMealType(preWorkoutMealType.id, "  Pós-treino ");
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meal-types/${preWorkoutMealType.id}`);
+    expect(url).toBe(`${API_BASE_PATH}/meal-types/${preWorkoutMealType.id}`);
     expect(init).toMatchObject({ method: "PUT" });
     expect(JSON.parse(init?.body as string)).toEqual({ name: "Pós-treino" });
     expect(mealType).toEqual(renamed);
@@ -75,7 +75,7 @@ describe("mealTypeService", () => {
     await deleteMealType(preWorkoutMealType.id);
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meal-types/${preWorkoutMealType.id}`);
+    expect(url).toBe(`${API_BASE_PATH}/meal-types/${preWorkoutMealType.id}`);
     expect(init).toMatchObject({ method: "DELETE" });
   });
 

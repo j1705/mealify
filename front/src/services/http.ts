@@ -1,4 +1,4 @@
-import { API_URL } from "../config";
+import { API_BASE_PATH } from "../config";
 import { translateApiMessage } from "./apiErrorMessages";
 
 type RequestOptions = {
@@ -40,7 +40,7 @@ export async function request<T>(
   fallbackMessage: string,
   { body, ...options }: RequestOptions = {},
 ): Promise<T> {
-  const response = await send(`${API_URL}${path}`, {
+  const response = await send(`${API_BASE_PATH}${path}`, {
     ...options,
     credentials: "include",
     ...(body === undefined

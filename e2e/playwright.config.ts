@@ -25,7 +25,7 @@ export default defineConfig({
       command: "npx vite --port 5174 --strictPort",
       cwd: "../front",
       url: APP_URL,
-      env: { VITE_API_URL: API_URL },
+      env: { API_PROXY_TARGET: API_URL },
       reuseExistingServer: false,
       timeout: 60_000,
     },

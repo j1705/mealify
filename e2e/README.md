@@ -27,7 +27,7 @@ O Playwright sobe os próprios servidores e os desliga no fim:
 | Serviço | Porta  | Detalhe                                                                      |
 | ------- | ------ | ---------------------------------------------------------------------------- |
 | API     | `3100` | Usa o banco `mealify_test`, migrado e populado com `npm run db:test:prepare` |
-| Front   | `5174` | Vite com `VITE_API_URL=http://localhost:3100`                                |
+| Front   | `5174` | Vite com `API_PROXY_TARGET=http://localhost:3100`                            |
 
 Por isso a suíte **não mexe** nos servidores de desenvolvimento (`3000` e `5173`) nem no banco `mealify`, e pode rodar com eles ligados. Se a `3100` ou a `5174` já estiverem ocupadas, a execução falha de propósito (`reuseExistingServer: false`).
 

@@ -19,24 +19,35 @@ Todas as telas, menos `/login` e `/register`, exigem login. Quem não está loga
 
 ## Como rodar
 
-Pré-requisitos: Node 24 e a API do Mealify rodando (veja `../api`). Por padrão, o front chama a API em `http://localhost:3000`.
+Pré-requisitos: Node 24 e a API do Mealify rodando (veja `../api`).
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-Para usar a API em outro endereço, defina `VITE_API_URL`:
+O front chama a API em `/api`, na mesma origem da página, e o Vite repassa essas chamadas para a API sem o prefixo (`/api/items` vira `/items`). Por padrão, o destino é `http://localhost:3000`. Para usar a API em outro endereço, defina `API_PROXY_TARGET` (na linha de comando ou num `.env.local`):
 
 ```bash
-VITE_API_URL=http://localhost:3100 npm run dev
+API_PROXY_TARGET=http://localhost:3100 npm run dev
 ```
+
+### Acessar pelo celular
+
+Com o celular na mesma rede Wi-Fi:
+
+```bash
+npm run dev:lan    # o Vite mostra o endereço em "Network", ex.: http://192.168.0.10:5173
+```
+
+Como o celular só fala com o Vite, não é preciso mudar o endereço da API nem o `CORS_ORIGIN`.
 
 ## Scripts
 
 | Comando                                   | O que faz                                                            |
 | ----------------------------------------- | -------------------------------------------------------------------- |
 | `npm run dev`                             | Servidor de desenvolvimento com HMR                                  |
+| `npm run dev:lan`                         | O mesmo, aberto para outros aparelhos da rede (ex.: o celular)       |
 | `npm run build`                           | Checagem de tipos e build de produção em `dist/`                     |
 | `npm run preview`                         | Serve o build de produção                                            |
 | `npm test` / `npm run test:watch`         | Testes com Vitest e Testing Library                                  |
