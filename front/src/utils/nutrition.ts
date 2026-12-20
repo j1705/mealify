@@ -48,7 +48,7 @@ export function formatKcal(value: number): string {
   return `${Math.round(value)} kcal`;
 }
 
-const KCAL_PER_GRAM = { protein: 4, carbohydrate: 4, fat: 9 };
+export const KCAL_PER_GRAM = { protein: 4, carbohydrate: 4, fat: 9 };
 
 export type MacroTotals = {
   calories: number;

@@ -1,0 +1,34 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.track {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+.over .fill {
+  background: var(--color-warning);
+}
+
+.label {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.over .label {
+  color: var(--color-carb);
+  font-weight: var(--fw-medium);
+}

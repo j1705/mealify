@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { useGoals } from "../../src/hooks/useGoals";
 import { useHomeSummary } from "../../src/hooks/useHomeSummary";
 import { useWeekTotals } from "../../src/hooks/useWeekTotals";
 import HomePage from "../../src/pages/HomePage";
@@ -8,6 +9,7 @@ import { renderWithAuth } from "../renderWithAuth";
 
 vi.mock("../../src/hooks/useHomeSummary");
 vi.mock("../../src/hooks/useWeekTotals");
+vi.mock("../../src/hooks/useGoals");
 
 const julio = { userId: 1, email: "julio@example.com", name: "Julio Calheiros" };
 const TODAY = new Date(2026, 11, 19, 15, 30);
@@ -36,6 +38,21 @@ function summaryWith(overrides: Partial<ReturnType<typeof useHomeSummary>> = {})
   };
 }
 
+const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null };
+
+function goalsWith(overrides: Partial<ReturnType<typeof useGoals>> = {}) {
+  return {
+    goals: NO_GOALS,
+    loading: false,
+    error: null,
+    saving: false,
+    saveError: null,
+    saveGoals: vi.fn().mockResolvedValue(true),
+    clearSaveError: vi.fn(),
+    ...overrides,
+  };
+}
+
 function renderHome(route = "/") {
   return renderWithAuth(<HomePage />, {
     route,
@@ -50,6 +67,7 @@ describe("HomePage", () => {
     vi.setSystemTime(TODAY);
     vi.mocked(useHomeSummary).mockReturnValue(summaryWith());
     vi.mocked(useWeekTotals).mockReturnValue({ days: [], loading: false, error: null });
+    vi.mocked(useGoals).mockReturnValue(goalsWith());
   });
 
   afterEach(() => {
@@ -166,5 +184,112 @@ describe("HomePage", () => {
     renderHome();
 
     expect(screen.getByText("Falhou")).toBeInTheDocument();
+  });
+
+  describe("daily goals", () => {
+    const goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65 };
+
+    beforeEach(() => {
+      vi.mocked(useHomeSummary).mockReturnValue(
+        summaryWith({
+          dayMealCount: 1,
+          dayTotals: { calories: 742, protein: 64, carbohydrate: 84, fat: 17 },
+        }),
+      );
+      vi.mocked(useWeekTotals).mockReturnValue({
+        days: [
+          {
+            date: "2026-12-19",
+            mealCount: 1,
+            calories: 742,
+            macronutrients: { protein: 64, carbohydrate: 84, fat: 17 },
+          },
+        ],
+        loading: false,
+        error: null,
+      });
+    });
+
+    test("shows the progress of the day towards each goal", () => {
+      vi.mocked(useGoals).mockReturnValue(goalsWith({ goals }));
+
+      renderHome();
+
+      expect(screen.getByText("37% de 2000 kcal")).toBeInTheDocument();
+      expect(screen.getByText("49% de 130 g")).toBeInTheDocument();
+      expect(screen.getByText("Sem meta")).toBeInTheDocument();
+      expect(screen.getByText("26% de 65 g")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "hoje: 742 kcal, 37% da meta" })).toBeVisible();
+      expect(screen.getByRole("button", { name: "Editar metas" })).toBeInTheDocument();
+    });
+
+    test("offers to set the goals while there is none", () => {
+      renderHome();
+
+      expect(screen.getByRole("button", { name: "Definir metas" })).toBeInTheDocument();
+      expect(screen.getAllByText("Sem meta")).toHaveLength(4);
+    });
+
+    test("shows no progress while the goals load", () => {
+      vi.mocked(useGoals).mockReturnValue(goalsWith({ loading: true }));
+
+      renderHome();
+
+      expect(screen.queryByText("Sem meta")).not.toBeInTheDocument();
+    });
+
+    test("tells when the goals could not be loaded", () => {
+      vi.mocked(useGoals).mockReturnValue(
+        goalsWith({ error: "Não foi possível carregar suas metas" }),
+      );
+
+      renderHome();
+
+      expect(screen.getByText("Não foi possível carregar suas metas")).toBeInTheDocument();
+    });
+
+    test("edits the goals in a dialog, closing it once they are saved", async () => {
+      const saveGoals = vi.fn().mockResolvedValue(true);
+      vi.mocked(useGoals).mockReturnValue(goalsWith({ goals, saveGoals }));
+      renderHome();
+
+      fireEvent.click(screen.getByRole("button", { name: "Editar metas" }));
+      const dialog = screen.getByRole("dialog", { name: "Metas diárias" });
+      fireEvent.change(within(dialog).getByRole("textbox", { name: "Carboidratos" }), {
+        target: { value: "250" },
+      });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Salvar" }));
+
+      expect(saveGoals).toHaveBeenCalledWith({ ...goals, carbohydrate: 250 });
+      await vi.waitFor(() =>
+        expect(screen.queryByRole("dialog", { name: "Metas diárias" })).not.toBeInTheDocument(),
+      );
+    });
+
+    test("keeps the dialog open when saving fails", async () => {
+      const saveGoals = vi.fn().mockResolvedValue(false);
+      vi.mocked(useGoals).mockReturnValue(goalsWith({ goals, saveGoals }));
+      renderHome();
+
+      fireEvent.click(screen.getByRole("button", { name: "Editar metas" }));
+      fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+      await vi.waitFor(() => expect(saveGoals).toHaveBeenCalled());
+      expect(screen.getByRole("dialog", { name: "Metas diárias" })).toBeInTheDocument();
+    });
+
+    test("closes the dialog on cancel, forgetting the last save error", () => {
+      const clearSaveError = vi.fn();
+      vi.mocked(useGoals).mockReturnValue(
+        goalsWith({ goals, saveError: "Meta de gorduras inválida.", clearSaveError }),
+      );
+      renderHome();
+
+      fireEvent.click(screen.getByRole("button", { name: "Editar metas" }));
+      fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+      expect(screen.queryByRole("dialog", { name: "Metas diárias" })).not.toBeInTheDocument();
+      expect(clearSaveError).toHaveBeenCalled();
+    });
   });
 });

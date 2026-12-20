@@ -25,4 +25,26 @@ describe("MacroStatCards", () => {
 
     expect(screen.getByText("Nenhuma refeição hoje")).toBeInTheDocument();
   });
+
+  test("shows the progress of each daily goal, when given the goals", () => {
+    render(
+      <MacroStatCards
+        totals={totals}
+        caloriesLabel="Total de calorias"
+        goals={{ calories: 2000, protein: 20, carbohydrate: null, fat: 20 }}
+      />,
+    );
+
+    expect(screen.getByText("23% de 2000 kcal")).toBeInTheDocument();
+    expect(screen.getByText("10.3 g acima da meta")).toBeInTheDocument();
+    expect(screen.getByText("Sem meta")).toBeInTheDocument();
+    expect(screen.getByText("50% de 20 g")).toBeInTheDocument();
+  });
+
+  test("shows no goal progress without the goals", () => {
+    render(<MacroStatCards totals={totals} caloriesLabel="Calorias totais" />);
+
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sem meta")).not.toBeInTheDocument();
+  });
 });

@@ -2,6 +2,36 @@
   margin-bottom: var(--space-6);
 }
 
+.goalsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.goalsTitle {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+}
+
+.editGoals {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-600);
+  cursor: pointer;
+}
+
+.editGoals:disabled {
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

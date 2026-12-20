@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "./HomePage.module.css";
+import { useGoals } from "../hooks/useGoals";
 import { useHomeSummary } from "../hooks/useHomeSummary";
 import { useSelectedDate } from "../hooks/useSelectedDate";
 import { useWeekTotals } from "../hooks/useWeekTotals";
@@ -15,6 +16,8 @@ import MacroDonut from "../components/meals/MacroDonut";
 import MacroStatCards from "../components/meals/MacroStatCards";
 import DayMealsList from "../components/home/DayMealsList";
 import WeekStrip from "../components/home/WeekStrip";
+import GoalsDialog from "../components/goals/GoalsDialog";
+import type { Goals } from "../types/Goals";
 import { macroPercentages, macroSegments } from "../utils/nutrition";
 import {
   addDays,
@@ -55,16 +58,30 @@ export default function HomePage() {
     error,
   } = useHomeSummary(selectedDate);
 
+  const goals = useGoals();
+  const [editingGoals, setEditingGoals] = useState(false);
+  const shownGoals = goals.loading ? undefined : goals.goals;
+  const hasAnyGoal = Object.values(goals.goals).some((goal) => goal !== null);
+
   const percentages = useMemo(() => macroPercentages(dayTotals), [dayTotals]);
 
   const isToday = selectedDate === today;
   const hasDayMeals = dayMealCount > 0;
   const dayLabel = relativeDayLabel(selectedDate, today);
   const newMealPath = isToday ? "/meals/new" : `/meals/new?date=${selectedDate}`;
-  const loadError = error ?? week.error;
+  const loadError = error ?? week.error ?? goals.error;
 
   function showWeek(nextWeekStart: string) {
     setShownWeek({ forDate: selectedDate, weekStart: nextWeekStart });
+  }
+
+  async function saveGoals(nextGoals: Goals) {
+    if (await goals.saveGoals(nextGoals)) setEditingGoals(false);
+  }
+
+  function cancelGoalsEdit() {
+    goals.clearSaveError();
+    setEditingGoals(false);
   }
 
   return (
@@ -89,9 +106,22 @@ export default function HomePage() {
         selectedDate={selectedDate}
         today={today}
         days={week.days}
+        calorieGoal={shownGoals?.calories ?? null}
         onSelectDate={selectDate}
         onShowWeek={showWeek}
       />
+
+      <div className={styles.goalsHeader}>
+        <h2 className={styles.goalsTitle}>Metas diárias</h2>
+        <button
+          type="button"
+          className={styles.editGoals}
+          onClick={() => setEditingGoals(true)}
+          disabled={goals.loading}
+        >
+          {hasAnyGoal ? "Editar metas" : "Definir metas"}
+        </button>
+      </div>
 
       {isLoading ? (
         <div className={styles.statsGrid}>
@@ -109,6 +139,7 @@ export default function HomePage() {
             caloriesHint={
               hasDayMeals ? undefined : `Nenhuma refeição ${isToday ? "hoje" : "neste dia"}`
             }
+            goals={shownGoals}
           />
         </div>
       )}
@@ -181,6 +212,16 @@ export default function HomePage() {
           </div>
         </Card>
       </div>
+
+      {editingGoals && (
+        <GoalsDialog
+          goals={goals.goals}
+          saving={goals.saving}
+          error={goals.saveError}
+          onSave={saveGoals}
+          onCancel={cancelGoalsEdit}
+        />
+      )}
 
       {!isLoading && itemCount === 0 && (
         <Alert variant="info" title="Sua base de itens está vazia">
