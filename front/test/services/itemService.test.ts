@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { API_URL } from "../../src/config";
+import { API_BASE_PATH } from "../../src/config";
 import type { ItemInput } from "../../src/types/Item";
 import {
   countItems,
@@ -37,7 +37,7 @@ describe("itemService", () => {
 
     await listItems();
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_URL}/items?page=1&limit=100`);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_PATH}/items?page=1&limit=100`);
   });
 
   test("sends the trimmed search, the page, the limit and the sort", async () => {
@@ -50,7 +50,7 @@ describe("itemService", () => {
     );
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/items?page=2&limit=8&search=rice&sort=calories&order=desc`);
+    expect(url).toBe(`${API_BASE_PATH}/items?page=2&limit=8&search=rice&sort=calories&order=desc`);
     expect(init).toMatchObject({ signal: controller.signal });
   });
 
@@ -59,7 +59,7 @@ describe("itemService", () => {
 
     await listItems({ search: "   " });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_URL}/items?page=1&limit=100`);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_PATH}/items?page=1&limit=100`);
   });
 
   test("explains why an item cannot be deleted", async () => {
@@ -87,7 +87,7 @@ describe("itemService", () => {
 
     const items = await getMostUsedItems(5);
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_URL}/items/most-used?limit=5`);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_PATH}/items/most-used?limit=5`);
     expect(items).toEqual([{ id: 1, name: "Rice", unit: "g", mealCount: 3 }]);
   });
 
@@ -98,6 +98,6 @@ describe("itemService", () => {
     });
 
     expect(await countItems()).toBe(36);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_URL}/items?page=1&limit=1`);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_PATH}/items?page=1&limit=1`);
   });
 });

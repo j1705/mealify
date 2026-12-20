@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { API_URL } from "../../src/config";
+import { API_BASE_PATH } from "../../src/config";
 import { ApiError, onUnauthorized, request } from "../../src/services/http";
 
 function stubFetch(status: number, body?: unknown) {
@@ -14,13 +14,13 @@ describe("request", () => {
     vi.unstubAllGlobals();
   });
 
-  test("fetches the path under the API url and returns the parsed body", async () => {
+  test("fetches the path under /api, on the same origin as the page, and returns the parsed body", async () => {
     const fetchMock = stubFetch(200, { id: 1 });
 
     const data = await request<{ id: number }>("/items/1", "Falhou");
 
     expect(data).toEqual({ id: 1 });
-    expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/items/1`, expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith("/api/items/1", expect.anything());
   });
 
   test("sends a JSON body with its content type", async () => {
@@ -28,7 +28,7 @@ describe("request", () => {
 
     await request("/items", "Falhou", { method: "POST", body: { name: "Rice" } });
 
-    expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/items`, {
+    expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_PATH}/items`, {
       method: "POST",
       body: JSON.stringify({ name: "Rice" }),
       headers: { "Content-Type": "application/json" },

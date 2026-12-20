@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { API_URL } from "../../src/config";
+import { API_BASE_PATH } from "../../src/config";
 import { getCurrentUser, login, logout, registerUser } from "../../src/services/authService";
 
 function stubFetch(status: number, body?: unknown) {
@@ -23,7 +23,7 @@ describe("authService", () => {
 
     await expect(registerUser(registration)).resolves.toEqual(ana);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${API_URL}/auth/register`,
+      `${API_BASE_PATH}/auth/register`,
       expect.objectContaining({ method: "POST", body: JSON.stringify(registration) }),
     );
   });
@@ -41,7 +41,7 @@ describe("authService", () => {
 
     await expect(login(credentials)).resolves.toEqual(ana);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${API_URL}/auth/login`,
+      `${API_BASE_PATH}/auth/login`,
       expect.objectContaining({ method: "POST", body: JSON.stringify(credentials) }),
     );
   });
@@ -58,7 +58,7 @@ describe("authService", () => {
     await logout();
 
     expect(fetchMock).toHaveBeenCalledWith(
-      `${API_URL}/auth/logout`,
+      `${API_BASE_PATH}/auth/logout`,
       expect.objectContaining({ method: "POST" }),
     );
   });
@@ -67,7 +67,7 @@ describe("authService", () => {
     const fetchMock = stubFetch(200, ana);
 
     await expect(getCurrentUser()).resolves.toEqual(ana);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_URL}/auth/me`);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_PATH}/auth/me`);
   });
 
   test("returns null when there is no session", async () => {

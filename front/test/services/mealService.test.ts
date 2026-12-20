@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { API_URL } from "../../src/config";
+import { API_BASE_PATH } from "../../src/config";
 import {
   createMeal,
   getDailyTotals,
@@ -56,7 +56,7 @@ describe("mealService", () => {
     await listMeals({ mealTypeId: 3, page: 2, limit: 8, date: "2026-11-21" }, controller.signal);
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meals?page=2&limit=8&mealTypeId=3&date=2026-11-21`);
+    expect(url).toBe(`${API_BASE_PATH}/meals?page=2&limit=8&mealTypeId=3&date=2026-11-21`);
     expect(init).toMatchObject({ signal: controller.signal });
   });
 
@@ -74,7 +74,7 @@ describe("mealService", () => {
     const answer = await getDailyTotals("2026-11-22", controller.signal);
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meals/totals?date=2026-11-22`);
+    expect(url).toBe(`${API_BASE_PATH}/meals/totals?date=2026-11-22`);
     expect(init).toMatchObject({ signal: controller.signal });
     expect(answer).toEqual(totals);
   });
@@ -101,7 +101,7 @@ describe("mealService", () => {
     const answer = await getDailyTotalsInRange("2026-12-14", "2026-12-15", controller.signal);
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${API_URL}/meals/daily-totals?from=2026-12-14&to=2026-12-15`);
+    expect(url).toBe(`${API_BASE_PATH}/meals/daily-totals?from=2026-12-14&to=2026-12-15`);
     expect(init).toMatchObject({ signal: controller.signal });
     expect(answer).toEqual(days);
   });
@@ -112,6 +112,6 @@ describe("mealService", () => {
 
     await listMeals({ page: 1, limit: 4 });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_URL}/meals?page=1&limit=4`);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_PATH}/meals?page=1&limit=4`);
   });
 });
