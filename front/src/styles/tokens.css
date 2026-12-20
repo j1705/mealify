@@ -33,6 +33,9 @@
   --color-carb-bg: #fef3e0;
   --color-fat: #8b5cf6;
   --color-fat-bg: #f2ecfe;
+  --color-protein-strong: #1d5fc9;
+  --color-carb-strong: #9a5300;
+  --color-fat-strong: #6236c9;
   --color-calories: var(--color-primary-500);
   --color-calories-bg: var(--color-primary-50);
 
