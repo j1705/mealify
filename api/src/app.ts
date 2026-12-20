@@ -4,6 +4,8 @@ import LoginUseCase from "./application/usecase/auth/Login";
 import LogoutUseCase from "./application/usecase/auth/Logout";
 import RegisterUserUseCase from "./application/usecase/auth/RegisterUser";
 import SessionStarter from "./application/service/SessionStarter";
+import GetUserGoalsUseCase from "./application/usecase/goals/GetUserGoals";
+import UpdateUserGoalsUseCase from "./application/usecase/goals/UpdateUserGoals";
 import CreateItemUseCase from "./application/usecase/item/CreateItem";
 import DeleteItemUseCase from "./application/usecase/item/DeleteItem";
 import GetItemUseCase from "./application/usecase/item/GetItem";
@@ -25,6 +27,7 @@ import CryptoSessionTokens from "./infra/auth/CryptoSessionTokens";
 import ScryptPasswordHasher from "./infra/auth/ScryptPasswordHasher";
 import SystemClock from "./infra/clock/SystemClock";
 import AuthController from "./infra/controller/AuthController";
+import GoalsController from "./infra/controller/GoalsController";
 import ItemController from "./infra/controller/ItemController";
 import MealController from "./infra/controller/MealController";
 import MealTypeController from "./infra/controller/MealTypeController";
@@ -37,6 +40,7 @@ import MealRepositoryDatabase from "./infra/repositoryDatabase/meal/MealReposito
 import MealTypeRepositoryDatabase from "./infra/repositoryDatabase/mealType/MealTypeRepositoryDatabase";
 import SessionRepositoryDatabase from "./infra/repositoryDatabase/session/SessionRepositoryDatabase";
 import UserRepositoryDatabase from "./infra/repositoryDatabase/user/UserRepositoryDatabase";
+import UserGoalsRepositoryDatabase from "./infra/repositoryDatabase/userGoals/UserGoalsRepositoryDatabase";
 
 export type AppOptions = {
   corsOrigin?: string;
@@ -53,6 +57,7 @@ export function buildApp(
   const mealTypeRepository = new MealTypeRepositoryDatabase(connection);
   const userRepository = new UserRepositoryDatabase(connection);
   const sessionRepository = new SessionRepositoryDatabase(connection);
+  const userGoalsRepository = new UserGoalsRepositoryDatabase(connection);
   const clock = new SystemClock();
   const passwordHasher = new ScryptPasswordHasher();
   const sessionTokens = new CryptoSessionTokens();
@@ -103,6 +108,13 @@ export function buildApp(
     new CreateMealTypeUseCase(mealTypeRepository),
     new UpdateMealTypeUseCase(mealTypeRepository),
     new DeleteMealTypeUseCase(mealTypeRepository),
+  );
+
+  new GoalsController(
+    httpServer,
+    authenticator,
+    new GetUserGoalsUseCase(userGoalsRepository),
+    new UpdateUserGoalsUseCase(userGoalsRepository),
   );
 
   return httpServer;
