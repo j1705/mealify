@@ -22,6 +22,11 @@ const DAY_FOR_TOTALS = "2997-07-20";
 const EMPTY_DAY = "2997-07-21";
 const DAY_FOR_OTHER_USER = "2997-08-10";
 const DAY_FOR_MEAL_TYPE_FILTER = "2997-09-01";
+const RANGE_FIRST_DAY = "2997-10-06";
+const RANGE_EMPTY_DAY = "2997-10-07";
+const RANGE_LAST_DAY = "2997-10-08";
+const DAY_BEFORE_RANGE = "2997-10-05";
+const DAY_AFTER_RANGE = "2997-10-09";
 
 export function describeMealRepositoryContract(
   createHarness: () => Promise<MealRepositoryHarness>,
@@ -252,6 +257,38 @@ export function describeMealRepositoryContract(
         protein: 0,
         fat: 0,
       });
+    });
+
+    test("Should sum each day of a range, the empty ones and the bounds included", async () => {
+      const item = harness.persistedItem;
+      await save({ date: DAY_BEFORE_RANGE, items: [MealItem.create(item, 100)] });
+      await save({ date: RANGE_FIRST_DAY, items: [MealItem.create(item, 100)] });
+      await save({ date: RANGE_FIRST_DAY, items: [MealItem.create(item, 50)] });
+      await save({ date: RANGE_LAST_DAY, items: [MealItem.create(item, 200)] });
+      await save({ date: DAY_AFTER_RANGE, items: [MealItem.create(item, 100)] });
+      await save({ userId: otherUserId, date: RANGE_EMPTY_DAY });
+
+      const days = await repository.getDailyTotalsInRange(ownerId, RANGE_FIRST_DAY, RANGE_LAST_DAY);
+
+      const perGram = (grams: number) => (item.getCalories() / item.getUnitBase()) * grams;
+      expect(days.map(({ date, mealCount }) => ({ date, mealCount }))).toEqual([
+        { date: RANGE_FIRST_DAY, mealCount: 2 },
+        { date: RANGE_EMPTY_DAY, mealCount: 0 },
+        { date: RANGE_LAST_DAY, mealCount: 1 },
+      ]);
+      expect(days[0]?.calories).toBeCloseTo(perGram(150));
+      expect(days[0]?.protein).toBeCloseTo(
+        (item.getMacronutrients().protein / item.getUnitBase()) * 150,
+      );
+      expect(days[1]).toEqual({
+        date: RANGE_EMPTY_DAY,
+        mealCount: 0,
+        calories: 0,
+        carbohydrate: 0,
+        protein: 0,
+        fat: 0,
+      });
+      expect(days[2]?.calories).toBeCloseTo(perGram(200));
     });
 
     describe("owned by another user", () => {

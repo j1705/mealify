@@ -1,4 +1,7 @@
-import MealRepository, { DailyTotals } from "../../src/application/repository/MealRepository";
+import MealRepository, {
+  DailyTotals,
+  DatedDailyTotals,
+} from "../../src/application/repository/MealRepository";
 import { MealListQuery } from "../../src/application/query/MealListQuery";
 import Meal from "../../src/domain/entity/Meal";
 import { MealNotFoundError } from "../../src/domain/error/DomainError";
@@ -41,6 +44,19 @@ export default class MealRepositoryMemory implements MealRepository {
     };
   }
 
+  async getDailyTotalsInRange(
+    userId: number,
+    from: string,
+    to: string,
+  ): Promise<DatedDailyTotals[]> {
+    return Promise.all(
+      calendarDays(from, to).map(async (date) => ({
+        date,
+        ...(await this.getDailyTotals(userId, date)),
+      })),
+    );
+  }
+
   async updateMeal(meal: Meal): Promise<{ mealId: number }> {
     const index = this.meals.findIndex(
       (existing) => existing.getId() === meal.getId() && existing.getUserId() === meal.getUserId(),
@@ -73,4 +89,12 @@ function withId(meal: Meal, id: number): Meal {
     ...meal.getMacronutrients(),
     createdAt: meal.getCreatedAt(),
   });
+}
+
+function calendarDays(from: string, to: string): string[] {
+  const days: string[] = [];
+  for (let day = new Date(from); day <= new Date(to); day.setUTCDate(day.getUTCDate() + 1)) {
+    days.push(day.toISOString().slice(0, 10));
+  }
+  return days;
 }

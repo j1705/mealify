@@ -152,6 +152,48 @@ describe("Meals API", () => {
     expect(response.body).toEqual({ message });
   });
 
+  test("GET /meals/daily-totals?from=&to= sums each day of the range, the empty ones included", async () => {
+    await createMeal({ ...validMeal(), date: "2996-05-11" });
+    await createMeal({ ...validMeal(), date: "2996-05-11" });
+    const single = await api.request("POST", "/meals", { ...validMeal(), date: "2996-05-13" });
+    api.trackMeal(single.body.mealId);
+
+    const response = await api.request("GET", "/meals/daily-totals?from=2996-05-11&to=2996-05-13");
+
+    expect(response.status).toBe(200);
+    expect(
+      response.body.map(({ date, mealCount }: { date: string; mealCount: number }) => ({
+        date,
+        mealCount,
+      })),
+    ).toEqual([
+      { date: "2996-05-11", mealCount: 2 },
+      { date: "2996-05-12", mealCount: 0 },
+      { date: "2996-05-13", mealCount: 1 },
+    ]);
+    expect(response.body[0].calories).toBeCloseTo(single.body.calories * 2);
+    expect(response.body[2].macronutrients.protein).toBeCloseTo(single.body.macronutrients.protein);
+  });
+
+  test.each([
+    ["without the dates", "/meals/daily-totals", "From and to dates are required"],
+    [
+      "for an inverted range",
+      "/meals/daily-totals?from=2026-12-20&to=2026-12-14",
+      "Invalid date range",
+    ],
+    [
+      "for a range that is too long",
+      "/meals/daily-totals?from=2026-01-01&to=2026-03-01",
+      "Date range must be at most 31 days",
+    ],
+  ])("GET /meals/daily-totals answers 400 %s", async (_case, path, message) => {
+    const response = await api.request("GET", path);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message });
+  });
+
   test.each([
     ["an impossible date", "/meals?date=2026-02-30", "Invalid date filter"],
     ["an invalid meal type", "/meals?mealTypeId=abc", "Invalid meal type filter"],
@@ -268,6 +310,7 @@ describe("Meals API", () => {
       ["POST", "/meals"],
       ["GET", "/meals"],
       ["GET", "/meals/totals?date=2026-01-15"],
+      ["GET", "/meals/daily-totals?from=2026-01-15&to=2026-01-21"],
       ["GET", "/meals/1"],
       ["PUT", "/meals/1"],
       ["DELETE", "/meals/1"],
@@ -310,10 +353,19 @@ describe("Meals API", () => {
     test("are not listed nor summed", async () => {
       const list = await api.request("GET", `/meals?date=${DAY}`, undefined, otherCookie);
       const totals = await api.request("GET", `/meals/totals?date=${DAY}`, undefined, otherCookie);
+      const days = await api.request(
+        "GET",
+        `/meals/daily-totals?from=${DAY}&to=${DAY}`,
+        undefined,
+        otherCookie,
+      );
 
       expect(list.body.data).toEqual([]);
       expect(list.body.pagination.total).toBe(0);
       expect(totals.body).toMatchObject({ mealCount: 0, calories: 0 });
+      expect(days.body).toEqual([
+        expect.objectContaining({ date: DAY, mealCount: 0, calories: 0 }),
+      ]);
     });
 
     test("cannot be updated nor deleted, and stay untouched", async () => {
