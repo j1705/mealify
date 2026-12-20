@@ -11,6 +11,7 @@ import {
   shortWeekday,
   weekDays,
 } from "../../utils/date";
+import { formatGoalAmount, goalProgress } from "../../utils/goals";
 import { formatKcal } from "../../utils/nutrition";
 
 const DAYS_PER_WEEK = 7;
@@ -20,16 +21,36 @@ type WeekStripProps = {
   selectedDate: string;
   today: string;
   days: DailyTotals[] | undefined;
+  calorieGoal: number | null;
   onSelectDate: (date: string) => void;
   onShowWeek: (weekStart: string) => void;
 };
 
 const NO_VALUE = "—";
+const FULL = 100;
 
 function caloriesLabel(totals: DailyTotals | undefined, isFuture: boolean): string | undefined {
   if (isFuture) return "dia futuro";
   if (!totals) return undefined;
   return totals.mealCount > 0 ? formatKcal(totals.calories) : "sem registro";
+}
+
+function goalLabel(calories: number, calorieGoal: number): string {
+  const { percent, isOver, excess } = goalProgress(calories, calorieGoal);
+  return isOver ? `${formatGoalAmount(excess, "calories")} acima da meta` : `${percent}% da meta`;
+}
+
+function dayAccessibleLabel(
+  dayName: string,
+  totals: DailyTotals | undefined,
+  isFuture: boolean,
+  calorieGoal: number | null,
+): string {
+  const calories = caloriesLabel(totals, isFuture);
+  if (!calories) return dayName;
+  const hasMeals = !!totals && totals.mealCount > 0;
+  if (!hasMeals || calorieGoal === null) return `${dayName}: ${calories}`;
+  return `${dayName}: ${calories}, ${goalLabel(totals.calories, calorieGoal)}`;
 }
 
 function caloriesShortLabel(totals: DailyTotals | undefined, isFuture: boolean): string {
@@ -42,6 +63,7 @@ export default function WeekStrip({
   selectedDate,
   today,
   days,
+  calorieGoal,
   onSelectDate,
   onShowWeek,
 }: WeekStripProps) {
@@ -102,7 +124,15 @@ export default function WeekStrip({
           const isFuture = date > today;
           const totals = totalsByDate.get(date);
           const calories = caloriesLabel(totals, isFuture);
-          const dayLabel = relativeDayLabel(date, today);
+          const hasMeals = !!totals && totals.mealCount > 0;
+          const progress =
+            hasMeals && calorieGoal !== null ? goalProgress(totals.calories, calorieGoal) : null;
+          const dayLabel = dayAccessibleLabel(
+            relativeDayLabel(date, today),
+            totals,
+            isFuture,
+            calorieGoal,
+          );
           const classes = [
             styles.day,
             date === today ? styles.today : "",
@@ -116,7 +146,7 @@ export default function WeekStrip({
               type="button"
               className={classes}
               aria-pressed={date === selectedDate}
-              aria-label={calories ? `${dayLabel}: ${calories}` : dayLabel}
+              aria-label={dayLabel}
               disabled={isFuture}
               onClick={() => onSelectDate(date)}
             >
@@ -128,6 +158,14 @@ export default function WeekStrip({
                 </span>
                 <span className={styles.caloriesShort}>{caloriesShortLabel(totals, isFuture)}</span>
               </span>
+              {calorieGoal !== null && (
+                <span
+                  className={[styles.goalBar, progress?.isOver ? styles.goalBarOver : ""].join(" ")}
+                  aria-hidden="true"
+                >
+                  <span style={{ width: `${Math.min(progress?.percent ?? 0, FULL)}%` }} />
+                </span>
+              )}
             </button>
           );
         })}

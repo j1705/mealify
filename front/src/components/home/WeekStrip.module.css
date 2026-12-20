@@ -127,6 +127,39 @@
   display: none;
 }
 
+.goalBar {
+  display: block;
+  width: 70%;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.goalBar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-500);
+}
+
+.goalBarOver > span {
+  background: var(--color-warning);
+}
+
+.selected .goalBar {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.selected .goalBar > span {
+  background: #fff;
+}
+
+.selected .goalBarOver > span {
+  background: var(--color-secondary-100);
+}
+
 .today .dayNumber {
   color: var(--color-primary-600);
 }

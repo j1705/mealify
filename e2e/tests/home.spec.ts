@@ -40,6 +40,35 @@ test.describe("Home", () => {
     await expect(page.getByText("Proteínas", { exact: true }).first().locator("..")).toContainText(`${mealsToday}g`);
   });
 
+  test("sets the daily goals and measures the day against them", async ({ page, data }) => {
+    const riceId = await data.createItem({ name: `Rice ${data.suffix}`, unit: "g", calories: 130, protein: 2.5, carbohydrate: 28, fat: 0.5 });
+    await data.createMeal({ mealType: "Almoço", date: todayISODate(), items: [{ itemId: riceId, quantity: 200 }] });
+
+    await page.goto("/");
+    await expect(page.getByText("Sem meta")).toHaveCount(4);
+    await page.getByRole("button", { name: "Definir metas" }).click();
+    const dialog = page.getByRole("dialog", { name: "Metas diárias" });
+    await dialog.getByRole("textbox", { name: "Calorias" }).fill("2000");
+    await dialog.getByRole("textbox", { name: "Proteínas" }).fill("100");
+    await dialog.getByRole("textbox", { name: "Carboidratos" }).fill("50");
+    await dialog.getByRole("textbox", { name: "Gorduras" }).fill("70,5");
+    await expect(dialog.getByRole("status")).toHaveText("As metas de macros somam 1235 kcal, longe da meta de 2000 kcal.");
+    await dialog.getByRole("button", { name: "Salvar" }).click();
+
+    await expect(page.getByText("Metas salvas!")).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("13% de 2000 kcal")).toBeVisible();
+    await expect(page.getByText("5% de 100 g")).toBeVisible();
+    await expect(page.getByText("6 g acima da meta")).toBeVisible();
+    await expect(page.getByText("1% de 70.5 g")).toBeVisible();
+    await expect(page.getByRole("button", { name: "hoje: 260 kcal, 13% da meta" })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText("13% de 2000 kcal")).toBeVisible();
+    await page.getByRole("button", { name: "Editar metas" }).click();
+    await expect(dialog.getByRole("textbox", { name: "Gorduras" })).toHaveValue("70.5");
+  });
+
   test.describe("on another day", () => {
     const THURSDAY = new Date(2026, 10, 19, 12, 0);
 

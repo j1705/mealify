@@ -20,13 +20,19 @@ const thisWeekDays = [
   day("2026-12-20", 0, 0),
 ];
 
-type StripOptions = { weekStart?: string; selectedDate?: string; days?: DailyTotals[] };
+type StripOptions = {
+  weekStart?: string;
+  selectedDate?: string;
+  days?: DailyTotals[];
+  calorieGoal?: number | null;
+};
 
 function renderStrip(options: StripOptions = {}) {
-  const { weekStart, selectedDate, days } = {
+  const { weekStart, selectedDate, days, calorieGoal } = {
     weekStart: THIS_WEEK,
     selectedDate: TODAY,
     days: thisWeekDays,
+    calorieGoal: null,
     ...options,
   };
   const onSelectDate = vi.fn();
@@ -37,6 +43,7 @@ function renderStrip(options: StripOptions = {}) {
       selectedDate={selectedDate}
       today={TODAY}
       days={days}
+      calorieGoal={calorieGoal}
       onSelectDate={onSelectDate}
       onShowWeek={onShowWeek}
     />,
@@ -141,5 +148,19 @@ describe("WeekStrip", () => {
     fireEvent.change(screen.getByLabelText("Escolher uma data"), { target: { value } });
 
     expect(onSelectDate).not.toHaveBeenCalled();
+  });
+
+  test("tells how each day measures up to the calories goal", () => {
+    renderStrip({ calorieGoal: 1500 });
+
+    expect(dayButtons().map((button) => button.getAttribute("aria-label"))).toEqual([
+      "segunda-feira, 14 de dezembro: 1121 kcal, 75% da meta",
+      "terça-feira, 15 de dezembro: sem registro",
+      "quarta-feira, 16 de dezembro: 911 kcal, 61% da meta",
+      "quinta-feira, 17 de dezembro: 1189 kcal, 79% da meta",
+      "ontem: 1579 kcal, 79 kcal acima da meta",
+      "hoje: 742 kcal, 49% da meta",
+      "domingo, 20 de dezembro: dia futuro",
+    ]);
   });
 });

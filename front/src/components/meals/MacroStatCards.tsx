@@ -1,53 +1,96 @@
+import type { ComponentType } from "react";
 import StatCard from "../ui/StatCard";
+import GoalProgress from "../goals/GoalProgress";
 import { CarbIcon, FatIcon, FlameIcon, ProteinIcon } from "../ui/icons";
+import type { Goals } from "../../types/Goals";
 import { formatNumber, type MacroTotals } from "../../utils/nutrition";
+
+type MacroKind = "protein" | "carbohydrate" | "fat";
+
+type MacroCard = {
+  kind: MacroKind;
+  label: string;
+  Icon: ComponentType<{ size?: number }>;
+  color: string;
+  background: string;
+};
+
+const MACRO_CARDS: MacroCard[] = [
+  {
+    kind: "protein",
+    label: "Proteínas",
+    Icon: ProteinIcon,
+    color: "var(--color-protein)",
+    background: "var(--color-protein-bg)",
+  },
+  {
+    kind: "carbohydrate",
+    label: "Carboidratos",
+    Icon: CarbIcon,
+    color: "var(--color-carb)",
+    background: "var(--color-carb-bg)",
+  },
+  {
+    kind: "fat",
+    label: "Gorduras",
+    Icon: FatIcon,
+    color: "var(--color-fat)",
+    background: "var(--color-fat-bg)",
+  },
+];
+
+const CALORIES_COLOR = "var(--color-calories)";
 
 type MacroStatCardsProps = {
   totals: MacroTotals;
   caloriesLabel: string;
   caloriesHint?: string;
+  goals?: Goals;
 };
 
 export default function MacroStatCards({
   totals,
   caloriesLabel,
   caloriesHint,
+  goals,
 }: MacroStatCardsProps) {
   return (
     <>
       <StatCard
         icon={<FlameIcon size={20} />}
-        iconColor="var(--color-calories)"
+        iconColor={CALORIES_COLOR}
         iconBg="var(--color-calories-bg)"
         label={caloriesLabel}
         value={String(Math.round(totals.calories))}
         unit="kcal"
         hint={caloriesHint}
+        footer={
+          goals && (
+            <GoalProgress
+              value={totals.calories}
+              goal={goals.calories}
+              kind="calories"
+              color={CALORIES_COLOR}
+            />
+          )
+        }
       />
-      <StatCard
-        icon={<ProteinIcon size={20} />}
-        iconColor="var(--color-protein)"
-        iconBg="var(--color-protein-bg)"
-        label="Proteínas"
-        value={formatNumber(totals.protein)}
-        unit="g"
-      />
-      <StatCard
-        icon={<CarbIcon size={20} />}
-        iconColor="var(--color-carb)"
-        iconBg="var(--color-carb-bg)"
-        label="Carboidratos"
-        value={formatNumber(totals.carbohydrate)}
-        unit="g"
-      />
-      <StatCard
-        icon={<FatIcon size={20} />}
-        iconColor="var(--color-fat)"
-        iconBg="var(--color-fat-bg)"
-        label="Gorduras"
-        value={formatNumber(totals.fat)}
-        unit="g"
-      />
+      {MACRO_CARDS.map(({ kind, label, Icon, color, background }) => (
+        <StatCard
+          key={kind}
+          icon={<Icon size={20} />}
+          iconColor={color}
+          iconBg={background}
+          label={label}
+          value={formatNumber(totals[kind])}
+          unit="g"
+          footer={
+            goals && (
+              <GoalProgress value={totals[kind]} goal={goals[kind]} kind={kind} color={color} />
+            )
+          }
+        />
+      ))}
     </>
   );
 }
