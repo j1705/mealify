@@ -4,24 +4,25 @@ import { useHomeSummary } from "../../src/hooks/useHomeSummary";
 import * as itemService from "../../src/services/itemService";
 import * as mealService from "../../src/services/mealService";
 import type { Meal } from "../../src/types/Meal";
-import { todayISODate } from "../../src/utils/date";
 
-const todayTotals = {
-  date: todayISODate(),
+const DAY = "2026-12-15";
+const OTHER_DAY = "2026-12-16";
+const dayTotals = {
+  date: DAY,
   mealCount: 3,
   calories: 1800,
   macronutrients: { protein: 120, carbohydrate: 200, fat: 60 },
 };
-const lunch = { id: 1, mealType: { id: 3, name: "Almoço" } } as Meal;
-const breakfast = { id: 2, mealType: { id: 1, name: "Café da manhã" } } as Meal;
+const lunch = { id: 2, mealType: { id: 3, name: "Almoço" } } as Meal;
+const breakfast = { id: 1, mealType: { id: 1, name: "Café da manhã" } } as Meal;
 const page = (data: Meal[]) => ({
   data,
-  pagination: { page: 1, limit: 4, total: data.length, totalPages: 1 },
+  pagination: { page: 1, limit: 100, total: data.length, totalPages: 1 },
 });
 
 function stubServices() {
   const listMeals = vi.spyOn(mealService, "listMeals").mockResolvedValue(page([lunch, breakfast]));
-  const getDailyTotals = vi.spyOn(mealService, "getDailyTotals").mockResolvedValue(todayTotals);
+  const getDailyTotals = vi.spyOn(mealService, "getDailyTotals").mockResolvedValue(dayTotals);
   const getMostUsedItems = vi
     .spyOn(itemService, "getMostUsedItems")
     .mockResolvedValue([{ id: 9, name: "Rice", unit: "g", mealCount: 3 }]);
@@ -34,32 +35,61 @@ describe("useHomeSummary", () => {
     vi.restoreAllMocks();
   });
 
-  test("asks the API only for what the home page shows", async () => {
+  test("asks the API for the totals and every meal of the day, and the most used items", async () => {
     const { listMeals, getDailyTotals, getMostUsedItems, countItems } = stubServices();
 
-    const { result } = renderHook(() => useHomeSummary());
+    const { result } = renderHook(() => useHomeSummary(DAY));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(getDailyTotals).toHaveBeenCalledWith(todayISODate(), expect.any(AbortSignal));
+    expect(getDailyTotals).toHaveBeenCalledWith(DAY, expect.any(AbortSignal));
     expect(listMeals).toHaveBeenCalledOnce();
-    expect(listMeals).toHaveBeenCalledWith({ page: 1, limit: 4 }, expect.any(AbortSignal));
+    expect(listMeals).toHaveBeenCalledWith(
+      { date: DAY, page: 1, limit: 100 },
+      expect.any(AbortSignal),
+    );
     expect(getMostUsedItems).toHaveBeenCalledWith(5, expect.any(AbortSignal));
     expect(countItems).toHaveBeenCalledWith(expect.any(AbortSignal));
     expect(result.current).toMatchObject({
-      todayMealCount: 3,
-      todayTotals: { calories: 1800, protein: 120, carbohydrate: 200, fat: 60 },
-      recentMeals: [lunch, breakfast],
+      dayMealCount: 3,
+      dayTotals: { calories: 1800, protein: 120, carbohydrate: 200, fat: 60 },
       mostUsedItems: [{ id: 9, name: "Rice", unit: "g", mealCount: 3 }],
       itemCount: 36,
       error: null,
     });
   });
 
+  test("lists the meals of the day in the order they were registered", async () => {
+    stubServices();
+
+    const { result } = renderHook(() => useHomeSummary(DAY));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.dayMeals).toEqual([breakfast, lunch]);
+  });
+
+  test("loads the day again when another one is chosen, but not the most used items", async () => {
+    const { listMeals, getDailyTotals, getMostUsedItems } = stubServices();
+    const { result, rerender } = renderHook(({ date }) => useHomeSummary(date), {
+      initialProps: { date: DAY },
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    rerender({ date: OTHER_DAY });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(getDailyTotals).toHaveBeenLastCalledWith(OTHER_DAY, expect.any(AbortSignal));
+    expect(listMeals).toHaveBeenLastCalledWith(
+      { date: OTHER_DAY, page: 1, limit: 100 },
+      expect.any(AbortSignal),
+    );
+    expect(getMostUsedItems).toHaveBeenCalledOnce();
+  });
+
   test("is loading until every part has answered", () => {
     stubServices();
     vi.spyOn(itemService, "countItems").mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useHomeSummary());
+    const { result } = renderHook(() => useHomeSummary(DAY));
 
     expect(result.current.loading).toBe(true);
   });
@@ -68,29 +98,20 @@ describe("useHomeSummary", () => {
     stubServices();
     vi.spyOn(itemService, "getMostUsedItems").mockRejectedValue(new Error("Falhou"));
 
-    const { result } = renderHook(() => useHomeSummary());
+    const { result } = renderHook(() => useHomeSummary(DAY));
 
     await waitFor(() => expect(result.current.error).toBe("Falhou"));
   });
-});
 
-describe("useHomeSummary before the totals arrive", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  test("starts with no meals today and zero totals", () => {
+  test("starts with no meals and zero totals", () => {
     stubServices();
     vi.spyOn(mealService, "getDailyTotals").mockReturnValue(new Promise(() => {}));
+    vi.spyOn(mealService, "listMeals").mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useHomeSummary());
+    const { result } = renderHook(() => useHomeSummary(DAY));
 
-    expect(result.current.todayMealCount).toBe(0);
-    expect(result.current.todayTotals).toEqual({
-      calories: 0,
-      protein: 0,
-      carbohydrate: 0,
-      fat: 0,
-    });
+    expect(result.current.dayMealCount).toBe(0);
+    expect(result.current.dayMeals).toEqual([]);
+    expect(result.current.dayTotals).toEqual({ calories: 0, protein: 0, carbohydrate: 0, fat: 0 });
   });
 });

@@ -44,6 +44,19 @@ export async function getDailyTotals(date: string, signal?: AbortSignal): Promis
   );
 }
 
+export async function getDailyTotalsInRange(
+  from: string,
+  to: string,
+  signal?: AbortSignal,
+): Promise<DailyTotals[]> {
+  const params = new URLSearchParams({ from, to });
+  return request<DailyTotals[]>(
+    `/meals/daily-totals?${params}`,
+    "Não foi possível carregar os totais da semana",
+    { signal },
+  );
+}
+
 export async function createMeal(input: MealInput): Promise<void> {
   await request("/meals", "Não foi possível criar a refeição", {
     method: "POST",
