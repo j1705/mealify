@@ -230,7 +230,11 @@ test.describe("Meals", () => {
     );
 
     await page.goto("/meals/new");
+    await page.getByPlaceholder("Buscar item...").fill(data.suffix);
+    const moreResults = page.getByText("Mostrando 20 de 101 itens. Digite mais para refinar a busca.");
+    await expect(moreResults).toBeVisible();
     await page.getByPlaceholder("Buscar item...").fill(`tapioca ${data.suffix}`);
+    await expect(moreResults).toBeHidden();
     await page.getByRole("button", { name: new RegExp(target) }).click();
 
     await expect(page.getByLabel(`Quantidade de ${target}`)).toHaveValue("100");
