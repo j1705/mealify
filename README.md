@@ -23,7 +23,7 @@ cd api
 cp .env.example .env
 npm install
 npm run db:migrate
-npm run db:seed                      # 35 alimentos reais
+npm run db:seed                      # 595 alimentos reais
 npm run dev                          # API em http://localhost:3000
 
 cd ../front                          # em outro terminal

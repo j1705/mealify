@@ -68,6 +68,27 @@ describe("Item", () => {
     expect(item.update(chickenProps).getFiber()).toBeNull();
   });
 
+  test("Should have the code of the TACO food it comes from", () => {
+    const item = Item.createFromTaco(chickenProps, 410, createdAt);
+
+    expect(item.getTacoCode()).toBe(410);
+    expect(item.getName()).toBe("Chicken");
+    expect(item.getCreatedAt()).toBe(createdAt);
+  });
+
+  test("Should not take a TACO code from the props of a common item", () => {
+    const props = { ...chickenProps, tacoCode: 410 };
+
+    expect(Item.create(props, createdAt).getTacoCode()).toBeNull();
+    expect(new Item(chicken).update(props).getTacoCode()).toBeNull();
+  });
+
+  test("Should keep the TACO code on update", () => {
+    const item = new Item({ ...chicken, tacoCode: 410 });
+
+    expect(item.update({ ...chickenProps, name: "Grilled chicken" }).getTacoCode()).toBe(410);
+  });
+
   test("Should throw if fiber is invalid", () => {
     expect(() => new Item({ ...chicken, fiber: -1 })).toThrow("Invalid Fiber");
   });

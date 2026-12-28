@@ -56,6 +56,14 @@ describe("Items API", () => {
     expect(fetched.body.fiber).toBeNull();
   });
 
+  test("POST /items ignores a TACO code sent by the client", async () => {
+    const tacoCode = 1;
+    const first = await createItem({ name: `Fake code A ${suffix}`, ...{ tacoCode } });
+    const second = await createItem({ name: `Fake code B ${suffix}`, ...{ tacoCode } });
+
+    expect([first.status, second.status]).toEqual([201, 201]);
+  });
+
   test("GET /items lists items with grouped numeric macronutrients and pagination", async () => {
     const created = await createItem({ name: `Listed ${suffix}` });
 
