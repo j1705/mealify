@@ -1,5 +1,6 @@
 import { ValidationError } from "../error/DomainError";
 import Calories from "../vo/Calories";
+import Fiber from "../vo/Fiber";
 import Macronutrients, { MacronutrientsValues } from "../vo/Macronutrients";
 import Name from "../vo/Name";
 import Unit from "../vo/Unit";
@@ -9,6 +10,7 @@ export type ItemProps = MacronutrientsValues & {
   name: string;
   unit: string;
   calories: number;
+  fiber?: number | null | undefined;
   createdAt: Date;
 };
 
@@ -20,14 +22,26 @@ export default class Item {
   private unit: Unit;
   private calories: Calories;
   private macronutrients: Macronutrients;
+  private fiber: Fiber;
   private createdAt: Date;
 
-  constructor({ id, name, unit, calories, carbohydrate, protein, fat, createdAt }: ItemProps) {
+  constructor({
+    id,
+    name,
+    unit,
+    calories,
+    carbohydrate,
+    protein,
+    fat,
+    fiber,
+    createdAt,
+  }: ItemProps) {
     this.id = id;
     this.name = new Name(name);
     this.unit = new Unit(unit);
     this.calories = new Calories(calories);
     this.macronutrients = new Macronutrients({ carbohydrate, protein, fat });
+    this.fiber = new Fiber(fiber);
     this.createdAt = createdAt;
   }
 
@@ -62,6 +76,10 @@ export default class Item {
 
   getMacronutrients() {
     return this.macronutrients.toValues();
+  }
+
+  getFiber() {
+    return this.fiber.getValue();
   }
 
   getCreatedAt() {

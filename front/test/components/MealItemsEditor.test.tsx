@@ -12,6 +12,7 @@ const rice: Item = {
   unit: "g",
   calories: 128,
   macronutrients: { protein: 2.5, carbohydrate: 28.1, fat: 0.2 },
+  fiber: 1.6,
 };
 
 function renderEditor() {

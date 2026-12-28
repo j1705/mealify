@@ -14,6 +14,7 @@ describe("item form values", () => {
       protein: "",
       carbohydrate: "",
       fat: "",
+      fiber: "",
     });
   });
 
@@ -24,6 +25,7 @@ describe("item form values", () => {
       unit: "g",
       calories: 130,
       macronutrients: { protein: 2.666, carbohydrate: 28.1, fat: 0 },
+      fiber: 1.555,
     });
 
     expect(values).toEqual({
@@ -33,7 +35,28 @@ describe("item form values", () => {
       protein: "2.67",
       carbohydrate: "28.1",
       fat: "0",
+      fiber: "1.56",
     });
+  });
+
+  test("leave unknown fiber empty, but show a known zero", () => {
+    const rice = {
+      id: 1,
+      name: "Rice",
+      unit: "g" as const,
+      calories: 130,
+      macronutrients: { protein: 2.6, carbohydrate: 28.1, fat: 0 },
+    };
+
+    expect(toItemFormValues({ ...rice, fiber: null }).fiber).toBe("");
+    expect(toItemFormValues({ ...rice, fiber: 0 }).fiber).toBe("0");
+  });
+
+  test("turn empty fiber into unknown, not into zero", () => {
+    const values = { ...EMPTY_ITEM_FORM_VALUES, name: "Rice" };
+
+    expect(toItemInput(values).fiber).toBeNull();
+    expect(toItemInput({ ...values, fiber: "0" }).fiber).toBe(0);
   });
 
   test("turn nutrients typed with comma or dot into numbers", () => {
@@ -45,6 +68,7 @@ describe("item form values", () => {
         protein: "2,5",
         carbohydrate: "28.15",
         fat: "0",
+        fiber: "1,6",
       }),
     ).toEqual({
       name: "Rice",
@@ -53,6 +77,7 @@ describe("item form values", () => {
       protein: 2.5,
       carbohydrate: 28.15,
       fat: 0,
+      fiber: 1.6,
     });
   });
 });

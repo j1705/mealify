@@ -17,6 +17,7 @@ describe("GetItemsUseCase", () => {
         unit: "unit",
         calories: 70,
         macronutrients: { carbohydrate: 0.6, protein: 6, fat: 5 },
+        fiber: null,
       },
     ]);
     expect(output.pagination).toEqual({ page: 1, limit: 1, total: 2, totalPages: 2 });

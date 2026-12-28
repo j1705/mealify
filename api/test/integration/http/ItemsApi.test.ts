@@ -10,6 +10,7 @@ describe("Items API", () => {
     protein: 32,
     carbohydrate: 0,
     fat: 2.5,
+    fiber: 0,
   };
 
   beforeAll(async () => {
@@ -39,7 +40,20 @@ describe("Items API", () => {
       unit: "g",
       calories: 159,
       macronutrients: { carbohydrate: 0, protein: 32, fat: 2.5 },
+      fiber: 0,
     });
+  });
+
+  test("POST /items without fiber creates an item with unknown fiber", async () => {
+    const created = await api.request("POST", "/items", {
+      ...chicken,
+      name: `No fiber ${suffix}`,
+      fiber: undefined,
+    });
+    api.trackItem(created.body.itemId);
+
+    const fetched = await api.request("GET", `/items/${created.body.itemId}`);
+    expect(fetched.body.fiber).toBeNull();
   });
 
   test("GET /items lists items with grouped numeric macronutrients and pagination", async () => {
@@ -57,6 +71,7 @@ describe("Items API", () => {
       unit: "g",
       calories: 159,
       macronutrients: { carbohydrate: 0, protein: 32, fat: 2.5 },
+      fiber: 0,
     });
   });
 
@@ -213,6 +228,8 @@ describe("Items API", () => {
     ["name too short", { name: "Ab" }, "Name must be at least 3 characters long."],
     ["invalid unit", { unit: "kg" }, "Invalid Unit"],
     ["unit as an array", { unit: ["g"] }, "Invalid Unit"],
+    ["fiber negative", { fiber: -1 }, "Invalid Fiber"],
+    ["fiber as text", { fiber: "abc" }, "Invalid Fiber"],
     ["calories missing", { calories: undefined }, "Invalid Calories"],
     ["calories as text", { calories: "abc" }, "Invalid Calories"],
     ["negative protein", { protein: -1 }, "Invalid Protein"],

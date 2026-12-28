@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { MACRO_SVG_COLORS } from "../../src/utils/colors";
 import {
   formatGrams,
+  formatOptionalGrams,
   formatNumber,
   isUnit,
   itemCountLabel,
@@ -26,6 +27,17 @@ describe("formatNumber", () => {
 describe("formatGrams", () => {
   test("appends the gram unit to the formatted number", () => {
     expect(formatGrams(12.25)).toBe("12.3g");
+  });
+});
+
+describe("formatOptionalGrams", () => {
+  test("formats a known amount like any other, even zero", () => {
+    expect(formatOptionalGrams(1.56)).toBe("1.6g");
+    expect(formatOptionalGrams(0)).toBe("0g");
+  });
+
+  test("shows a dash for an unknown amount", () => {
+    expect(formatOptionalGrams(null)).toBe("—");
   });
 });
 

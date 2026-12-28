@@ -44,6 +44,12 @@ export function formatGrams(value: number): string {
   return `${formatNumber(value)}g`;
 }
 
+const UNKNOWN_AMOUNT = "—";
+
+export function formatOptionalGrams(value: number | null): string {
+  return value === null ? UNKNOWN_AMOUNT : formatGrams(value);
+}
+
 export function formatKcal(value: number): string {
   return `${Math.round(value)} kcal`;
 }

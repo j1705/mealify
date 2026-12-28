@@ -10,6 +10,7 @@ const rice: Item = {
   unit: "g",
   calories: 128,
   macronutrients: { protein: 2.5, carbohydrate: 28.1, fat: 0.2 },
+  fiber: 1.6,
 };
 
 const egg: Item = {
@@ -18,6 +19,7 @@ const egg: Item = {
   unit: "unit",
   calories: 73,
   macronutrients: { protein: 6.6, carbohydrate: 0.3, fat: 4.8 },
+  fiber: null,
 };
 
 function renderTable(onDelete = vi.fn()) {
@@ -60,6 +62,15 @@ describe("ItemsTable", () => {
     expect(within(row).getByRole("cell", { name: "Proteínas 2.5g" })).toBeInTheDocument();
     expect(within(row).getByRole("cell", { name: "Carboidratos 28.1g" })).toBeInTheDocument();
     expect(within(row).getByRole("cell", { name: "Gorduras 0.2g" })).toBeInTheDocument();
+  });
+
+  test("shows the fiber, telling when it is unknown", () => {
+    renderTable();
+
+    expect(screen.getByRole("columnheader", { name: "Fibras" })).toBeInTheDocument();
+    expect(within(riceRow()).getByRole("cell", { name: "Fibras 1.6g" })).toBeInTheDocument();
+    const unknown = screen.getByRole("cell", { name: "Fibras sem informação" });
+    expect(unknown).toHaveTextContent("—");
   });
 
   test("shows the calories with their unit", () => {

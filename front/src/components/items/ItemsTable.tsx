@@ -3,6 +3,7 @@ import table from "../ui/Table.module.css";
 import type { Item } from "../../types/Item";
 import { formatNumber, nutritionBasisLabel } from "../../utils/nutrition";
 import { EditIcon, TrashIcon } from "../ui/icons";
+import { FiberCell, FiberHeader } from "../ui/FiberCell";
 import { MacroCells, MacroHeaders } from "../ui/MacroCells";
 
 type ItemsTableProps = {
@@ -21,6 +22,7 @@ export default function ItemsTable({ items, onDelete }: ItemsTableProps) {
               Kcal
             </th>
             <MacroHeaders />
+            <FiberHeader />
             <th scope="col" />
           </tr>
         </thead>
@@ -41,6 +43,7 @@ export default function ItemsTable({ items, onDelete }: ItemsTableProps) {
                 </span>
               </td>
               <MacroCells macronutrients={item.macronutrients} />
+              <FiberCell fiber={item.fiber} />
               <td className={table.actionsCell}>
                 <Link
                   to={`/items/${item.id}/edit`}

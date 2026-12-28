@@ -91,6 +91,10 @@
   background: var(--color-fat);
 }
 
+.dot.fiber {
+  background: var(--color-fiber);
+}
+
 .cardOnly {
   display: none;
 }
@@ -212,11 +216,11 @@
     display: grid;
     position: relative;
     align-content: start;
-    grid-template-columns: auto auto auto 1fr;
+    grid-template-columns: auto auto auto auto 1fr;
     grid-template-areas:
-      "title title title title"
-      "kcal  kcal  kcal  kcal"
-      "p     c     f     .";
+      "title title title title title"
+      "kcal  kcal  kcal  kcal  kcal"
+      "p     c     f     fiber .";
     min-width: 0;
     padding: 14px var(--space-4);
     border: 1px solid var(--color-border);
@@ -237,10 +241,10 @@
 
   .cards tr:has(> .when) {
     grid-template-areas:
-      "when  when  when  when"
-      "title title title title"
-      "kcal  kcal  kcal  kcal"
-      "p     c     f     .";
+      "when  when  when  when  when"
+      "title title title title title"
+      "kcal  kcal  kcal  kcal  kcal"
+      "p     c     f     fiber .";
   }
 
   .cards .when {
@@ -324,6 +328,12 @@
     color: var(--color-fat-strong);
   }
 
+  .cards .macro.fiber {
+    grid-area: fiber;
+    background: var(--color-fiber-bg);
+    color: var(--color-fiber-strong);
+  }
+
   .cards .actionsCell {
     position: absolute;
     top: 6px;
@@ -342,5 +352,9 @@
 @container (min-width: 520px) and (max-width: 720px) {
   .cards tbody {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cards .macro.fiber {
+    grid-area: auto / 1 / auto / -1;
   }
 }

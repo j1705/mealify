@@ -1,6 +1,7 @@
 import UserGoalsRepository from "../../../application/repository/UserGoalsRepository";
 import UserGoals from "../../../domain/entity/UserGoals";
 import DatabaseConnection from "../../database/DatabaseConnection";
+import toNumberOrNull from "../../database/toNumberOrNull";
 
 type UserGoalsRow = {
   user_id: number;
@@ -44,8 +45,4 @@ function toUserGoals(row: UserGoalsRow): UserGoals {
     carbohydrate: toNumberOrNull(row.carbohydrate),
     fat: toNumberOrNull(row.fat),
   });
-}
-
-function toNumberOrNull(value: string | null): number | null {
-  return value === null ? null : Number(value);
 }

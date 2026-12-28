@@ -23,6 +23,7 @@ const rice: ItemInput = {
   protein: 2.7,
   carbohydrate: 28,
   fat: 0.3,
+  fiber: 1.6,
 };
 
 const emptyPage = { data: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } };

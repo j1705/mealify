@@ -120,6 +120,7 @@ function withId(item: Item, id: number): Item {
     unit: item.getUnit(),
     calories: item.getCalories(),
     ...item.getMacronutrients(),
+    fiber: item.getFiber(),
     createdAt: item.getCreatedAt(),
   });
 }
