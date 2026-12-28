@@ -17,6 +17,10 @@ export function goalProgress(value: number, goal: number): GoalProgress {
   };
 }
 
+export function isMinimumGoal(kind: GoalKind): boolean {
+  return kind === "fiber";
+}
+
 export function macroGoalsCalories({ protein, carbohydrate, fat }: Goals): number | null {
   if (protein === null || carbohydrate === null || fat === null) return null;
   return (
@@ -56,6 +60,7 @@ export function formatGoalAmount(amount: number, kind: GoalKind): string {
 }
 
 export function goalProgressLabel(value: number, goal: number, kind: GoalKind): string {
+  if (isMinimumGoal(kind) && value >= goal) return "Meta atingida";
   const { percent, isOver, excess } = goalProgress(value, goal);
   if (isOver) return `${formatGoalAmount(excess, kind)} acima da meta`;
   return `${percent}% de ${formatGoalAmount(goal, kind)}`;

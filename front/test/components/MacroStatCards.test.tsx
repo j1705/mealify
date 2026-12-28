@@ -60,7 +60,7 @@ describe("MacroStatCards", () => {
         totals={totals}
         fiber={fiber}
         caloriesLabel="Total de calorias"
-        goals={{ calories: 2000, protein: 20, carbohydrate: null, fat: 20 }}
+        goals={{ calories: 2000, protein: 20, carbohydrate: null, fat: 20, fiber: 25 }}
       />,
     );
 
@@ -68,6 +68,7 @@ describe("MacroStatCards", () => {
     expect(screen.getByText("10.3 g acima da meta")).toBeInTheDocument();
     expect(screen.getByText("Sem meta")).toBeInTheDocument();
     expect(screen.getByText("50% de 20 g")).toBeInTheDocument();
+    expect(screen.getByText("49% de 25 g")).toBeInTheDocument();
   });
 
   test("shows no goal progress without the goals", () => {

@@ -1,12 +1,13 @@
 import { describe, expect, test } from "vitest";
 import {
   goalProgress,
+  goalProgressLabel,
   goalsMismatch,
   macroGoalsCalories,
   validateGoal,
 } from "../../src/utils/goals";
 
-const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null };
+const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null, fiber: null };
 
 describe("goalProgress", () => {
   test("tells how much of the goal was reached", () => {
@@ -19,6 +20,22 @@ describe("goalProgress", () => {
 
   test("tells how far past the goal it went", () => {
     expect(goalProgress(2158, 2000)).toEqual({ percent: 108, isOver: true, excess: 158 });
+  });
+});
+
+describe("goalProgressLabel", () => {
+  test("tells how far past a goal it went", () => {
+    expect(goalProgressLabel(142.5, 130, "protein")).toBe("12.5 g acima da meta");
+  });
+
+  test("takes the fiber goal as a minimum, reached from there on", () => {
+    expect(goalProgressLabel(15, 30, "fiber")).toBe("50% de 30 g");
+    expect(goalProgressLabel(30, 30, "fiber")).toBe("Meta atingida");
+    expect(goalProgressLabel(42, 30, "fiber")).toBe("Meta atingida");
+  });
+
+  test("does not take the fiber goal as reached just because it rounds to 100%", () => {
+    expect(goalProgressLabel(29.9, 30, "fiber")).toBe("100% de 30 g");
   });
 });
 
@@ -35,7 +52,7 @@ describe("macroGoalsCalories", () => {
 });
 
 describe("goalsMismatch", () => {
-  const macros = { protein: 130, carbohydrate: 250, fat: 65 };
+  const macros = { protein: 130, carbohydrate: 250, fat: 65, fiber: 30 };
 
   test.each([2000, 2300, 1914])("accepts %i kcal, within 10%% of 2105 kcal", (calories) => {
     expect(goalsMismatch({ calories, ...macros })).toBe(false);

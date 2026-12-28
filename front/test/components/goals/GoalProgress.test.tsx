@@ -24,6 +24,22 @@ describe("GoalProgress", () => {
     expect(screen.getByText("31% de 97.5 g")).toBeInTheDocument();
   });
 
+  test("shows the fiber goal as reached, not exceeded", () => {
+    render(<GoalProgress value={42} goal={30} kind="fiber" color="teal" />);
+
+    expect(screen.getByText("Meta atingida")).toBeInTheDocument();
+    const bar = screen.getByRole("progressbar");
+    expect(bar).toHaveAttribute("aria-valuenow", "100");
+    expect(bar.firstElementChild).toHaveStyle({ background: "teal" });
+  });
+
+  test("tells there is no data instead of 0% when the amount is unknown", () => {
+    render(<GoalProgress value={null} goal={30} kind="fiber" color="teal" />);
+
+    expect(screen.getByText("Sem informação")).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
   test("tells there is no goal", () => {
     render(<GoalProgress value={742} goal={null} kind="calories" color="green" />);
 

@@ -33,7 +33,13 @@ export function describeUserGoalsRepositoryContract(
       const userId = await harness.createUser();
 
       await repository.save(
-        new UserGoals(userId, { calories: 2000, protein: 97.5, carbohydrate: 250, fat: null }),
+        new UserGoals(userId, {
+          calories: 2000,
+          protein: 97.5,
+          carbohydrate: 250,
+          fat: null,
+          fiber: null,
+        }),
       );
 
       const goals = await repository.getByUserId(userId);
@@ -43,17 +49,30 @@ export function describeUserGoalsRepositoryContract(
         protein: 97.5,
         carbohydrate: 250,
         fat: null,
+        fiber: null,
       });
     });
 
     test("Should replace the goals a user had", async () => {
       const userId = await harness.createUser();
       await repository.save(
-        new UserGoals(userId, { calories: 2000, protein: 130, carbohydrate: 250, fat: 65 }),
+        new UserGoals(userId, {
+          calories: 2000,
+          protein: 130,
+          carbohydrate: 250,
+          fat: 65,
+          fiber: 30,
+        }),
       );
 
       await repository.save(
-        new UserGoals(userId, { calories: null, protein: 140, carbohydrate: null, fat: 70 }),
+        new UserGoals(userId, {
+          calories: null,
+          protein: 140,
+          carbohydrate: null,
+          fat: 70,
+          fiber: 30,
+        }),
       );
 
       expect((await repository.getByUserId(userId))?.getGoals()).toEqual({
@@ -61,6 +80,7 @@ export function describeUserGoalsRepositoryContract(
         protein: 140,
         carbohydrate: null,
         fat: 70,
+        fiber: 30,
       });
     });
 
@@ -68,7 +88,13 @@ export function describeUserGoalsRepositoryContract(
       const userId = await harness.createUser();
       const otherUserId = await harness.createUser();
       await repository.save(
-        new UserGoals(userId, { calories: 1800, protein: null, carbohydrate: null, fat: null }),
+        new UserGoals(userId, {
+          calories: 1800,
+          protein: null,
+          carbohydrate: null,
+          fat: null,
+          fiber: null,
+        }),
       );
 
       await repository.save(
@@ -77,6 +103,7 @@ export function describeUserGoalsRepositoryContract(
           protein: null,
           carbohydrate: null,
           fat: null,
+          fiber: null,
         }),
       );
 

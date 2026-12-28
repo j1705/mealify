@@ -1,6 +1,6 @@
 import { NO_SESSION, startTestApi, TestApi } from "./testApi";
 
-const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null };
+const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null, fiber: null };
 
 describe("Goals API", () => {
   let api: TestApi;
@@ -25,7 +25,7 @@ describe("Goals API", () => {
   test("PUT /goals saves the goals of the user, apart from the goals of others", async () => {
     const me = await api.registerUser();
     const other = await api.registerUser();
-    const goals = { calories: 2000, protein: 97.5, carbohydrate: 250, fat: null };
+    const goals = { calories: 2000, protein: 97.5, carbohydrate: 250, fat: null, fiber: null };
 
     const saved = await api.request("PUT", "/goals", goals, me.cookie);
 
@@ -40,7 +40,7 @@ describe("Goals API", () => {
     await api.request(
       "PUT",
       "/goals",
-      { calories: 2000, protein: 130, carbohydrate: 250, fat: 65 },
+      { calories: 2000, protein: 130, carbohydrate: 250, fat: 65, fiber: 30 },
       me.cookie,
     );
 
@@ -58,6 +58,7 @@ describe("Goals API", () => {
     [{ protein: "130" }, "Invalid protein goal"],
     [{ carbohydrate: 2001 }, "Invalid carbohydrate goal"],
     [{ fat: -1 }, "Invalid fat goal"],
+    [{ fiber: 2001 }, "Invalid fiber goal"],
   ])("PUT /goals answers 422 for %p", async (goals, message) => {
     const me = await api.registerUser();
 

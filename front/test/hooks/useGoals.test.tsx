@@ -5,8 +5,8 @@ import { ToastProvider } from "../../src/components/ui/ToastProvider";
 import { useGoals } from "../../src/hooks/useGoals";
 import * as goalsService from "../../src/services/goalsService";
 
-const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null };
-const goals = { calories: 2000, protein: 130, carbohydrate: 250, fat: 65 };
+const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null, fiber: null };
+const goals = { calories: 2000, protein: 130, carbohydrate: 250, fat: 65, fiber: 30 };
 
 function renderGoals() {
   const wrapper = ({ children }: { children: ReactNode }) => (

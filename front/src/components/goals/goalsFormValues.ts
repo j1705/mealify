@@ -3,7 +3,7 @@ import { formatDecimal, parseDecimal } from "../../utils/decimal";
 import { validateGoal } from "../../utils/goals";
 import type { FieldErrors } from "../../hooks/useFormValidation";
 
-export const GOAL_KINDS: GoalKind[] = ["calories", "protein", "carbohydrate", "fat"];
+export const GOAL_KINDS: GoalKind[] = ["calories", "protein", "carbohydrate", "fat", "fiber"];
 
 export type GoalsFormValues = Record<GoalKind, string>;
 
@@ -14,6 +14,7 @@ export function toGoalsFormValues(goals: Goals): GoalsFormValues {
     protein: textOf(goals.protein),
     carbohydrate: textOf(goals.carbohydrate),
     fat: textOf(goals.fat),
+    fiber: textOf(goals.fiber),
   };
 }
 
@@ -23,6 +24,7 @@ export function toGoals(values: GoalsFormValues): Goals {
     protein: parseDecimal(values.protein),
     carbohydrate: parseDecimal(values.carbohydrate),
     fat: parseDecimal(values.fat),
+    fiber: parseDecimal(values.fiber),
   };
 }
 

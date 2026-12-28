@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import GoalsDialog from "../../../src/components/goals/GoalsDialog";
 import type { Goals } from "../../../src/types/Goals";
 
-const goals: Goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65 };
+const goals: Goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65, fiber: 30 };
 
 function renderDialog(props: Partial<Parameters<typeof GoalsDialog>[0]> = {}) {
   const onSave = vi.fn();
@@ -35,6 +35,7 @@ describe("GoalsDialog", () => {
     expect(field("Proteínas")).toHaveValue("130");
     expect(field("Carboidratos")).toHaveValue("");
     expect(field("Gorduras")).toHaveValue("65");
+    expect(field("Fibras")).toHaveValue("30");
   });
 
   test("saves the goals typed, an empty field meaning no goal", () => {
@@ -43,6 +44,7 @@ describe("GoalsDialog", () => {
     fireEvent.change(field("Calorias"), { target: { value: "" } });
     fireEvent.change(field("Proteínas"), { target: { value: "97,5" } });
     fireEvent.change(field("Carboidratos"), { target: { value: "250" } });
+    fireEvent.change(field("Fibras"), { target: { value: "25,5" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(onSave).toHaveBeenCalledWith({
@@ -50,6 +52,7 @@ describe("GoalsDialog", () => {
       protein: 97.5,
       carbohydrate: 250,
       fat: 65,
+      fiber: 25.5,
     });
   });
 

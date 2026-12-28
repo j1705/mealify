@@ -40,7 +40,7 @@ function summaryWith(overrides: Partial<ReturnType<typeof useHomeSummary>> = {})
   };
 }
 
-const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null };
+const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null, fiber: null };
 
 function goalsWith(overrides: Partial<ReturnType<typeof useGoals>> = {}) {
   return {
@@ -189,7 +189,7 @@ describe("HomePage", () => {
   });
 
   describe("daily goals", () => {
-    const goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65 };
+    const goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65, fiber: 30 };
 
     beforeEach(() => {
       vi.mocked(useHomeSummary).mockReturnValue(
@@ -230,7 +230,7 @@ describe("HomePage", () => {
       renderHome();
 
       expect(screen.getByRole("button", { name: "Definir metas" })).toBeInTheDocument();
-      expect(screen.getAllByText("Sem meta")).toHaveLength(4);
+      expect(screen.getAllByText("Sem meta")).toHaveLength(5);
     });
 
     test("shows no progress while the goals load", () => {

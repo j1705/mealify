@@ -8,6 +8,30 @@ function todayISODate() {
 }
 
 test.describe("Home", () => {
+  test("takes the fiber goal as a minimum to reach", async ({ page, data }) => {
+    const itemId = await data.createItem({
+      name: `Beans ${data.suffix}`,
+      unit: "g",
+      calories: 76,
+      protein: 4.8,
+      carbohydrate: 13.6,
+      fat: 0.5,
+      fiber: 10,
+    });
+    await data.createMeal({ mealType: "Almoço", date: "2026-01-15", items: [{ itemId, quantity: 200 }] });
+
+    await page.goto("/?date=2026-01-15");
+    await page.getByRole("button", { name: "Definir metas" }).click();
+    await page.getByRole("textbox", { name: "Fibras" }).fill("40");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("50% de 40 g")).toBeVisible();
+
+    await page.getByRole("button", { name: "Editar metas" }).click();
+    await page.getByRole("textbox", { name: "Fibras" }).fill("15");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Meta atingida")).toBeVisible();
+  });
+
   test("totals the fiber of the day, telling how many items have no data", async ({ page, data }) => {
     const beans = await data.createItem({
       name: `Beans ${data.suffix}`,
@@ -81,7 +105,7 @@ test.describe("Home", () => {
     await data.createMeal({ mealType: "Almoço", date: todayISODate(), items: [{ itemId: riceId, quantity: 200 }] });
 
     await page.goto("/");
-    await expect(page.getByText("Sem meta")).toHaveCount(4);
+    await expect(page.getByText("Sem meta")).toHaveCount(5);
     await page.getByRole("button", { name: "Definir metas" }).click();
     const dialog = page.getByRole("dialog", { name: "Metas diárias" });
     await dialog.getByRole("textbox", { name: "Calorias" }).fill("2000");
