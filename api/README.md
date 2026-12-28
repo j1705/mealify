@@ -44,6 +44,17 @@ O `.env.test` (copie de `.env.test.example`) aponta para o banco `mealify_test` 
 | `npm run db:new <nome>`                            | Cria uma migration nova em `db/migrations/`                          |
 | `npm run db:seed`                                  | Popula o banco de desenvolvimento                                    |
 | `npm run db:test:prepare`                          | Migra e popula o `mealify_test`                                      |
+| `npm run taco:convert -- <planilha.xlsx>`          | Gera `db/data/taco.csv` a partir da planilha oficial da TACO         |
+
+## Dados da TACO
+
+`db/data/taco.csv` traz 592 alimentos por 100 g, com os valores arredondados como na tabela publicada. Ele ainda não é importado para o banco.
+
+- **Fonte:** Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada, NEPA/UNICAMP, 2011. A reprodução é permitida desde que citada a fonte. [Planilha oficial](https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/Taco-4a-Edicao.xlsx).
+- **`Tr` (traço) e `NA` (não aplicável)** viram 0.
+- **Fibra sem análise** fica vazia: é desconhecida, não zero.
+- **Alimento sem calorias, proteína, carboidrato ou gordura** fica de fora. São 5: iogurte de abacaxi (#450), leite desnatado (#457), leite integral (#458), aguardente de cana (#472) e coco verde (#591).
+- **Nomes com erro na planilha** são corrigidos em `db/taco/parseTacoRow.ts`. O #540, por exemplo, está como "L" e é a Feijoada.
 
 ## Endpoints
 
@@ -174,8 +185,10 @@ src/
   server.ts      sobe o servidor
   main.ts        ponto de entrada
 db/
+  data/          alimentos da TACO em CSV
   migrations/    SQL do dbmate
   seeds/         alimentos reais, com a fonte de cada valor no campo `source`
+  taco/          conversão da planilha da TACO para CSV
 ```
 
 ## Testes
