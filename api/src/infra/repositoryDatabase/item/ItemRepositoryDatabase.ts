@@ -9,7 +9,7 @@ import {
 import DatabaseConnection from "../../database/DatabaseConnection";
 import toNumberOrNull from "../../database/toNumberOrNull";
 import { isForeignKeyViolation, isUniqueViolation } from "../../database/postgresErrors";
-import { containsPattern, nameMatchesFilter } from "../nameSearch";
+import { nameMatchesEveryPattern, wordPatterns } from "../nameSearch";
 
 type ItemRow = {
   id: number;
@@ -52,16 +52,16 @@ export default class ItemRepositoryDatabase implements ItemRepository {
     search,
     sort,
   }: ItemListQuery): Promise<{ items: Item[]; total: number }> {
-    const pattern = containsPattern(search);
+    const patterns = wordPatterns(search);
     const [rows, [count]] = await Promise.all([
       this.connection.query<ItemRow>(
-        `select * from items where ${nameMatchesFilter("$1")} order by ${orderBy(sort)}
+        `select * from items where ${nameMatchesEveryPattern("$1")} order by ${orderBy(sort)}
          limit $2 offset $3`,
-        [pattern, limit, (page - 1) * limit],
+        [patterns, limit, (page - 1) * limit],
       ),
       this.connection.query<{ total: number }>(
-        `select count(*)::int as total from items where ${nameMatchesFilter("$1")}`,
-        [pattern],
+        `select count(*)::int as total from items where ${nameMatchesEveryPattern("$1")}`,
+        [patterns],
       ),
     ]);
     return { items: rows.map(toItem), total: count!.total };

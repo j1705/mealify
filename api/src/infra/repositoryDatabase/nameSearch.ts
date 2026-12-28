@@ -1,9 +1,13 @@
-export function containsPattern(search: string | undefined): string | null {
-  return search ? `%${escapeLikeWildcards(search)}%` : null;
+export function wordPatterns(search: string | undefined): string[] {
+  return wordsOf(search ?? "").map((word) => `%${escapeLikeWildcards(word)}%`);
 }
 
-export function nameMatchesFilter(patternParam: string): string {
-  return `(${patternParam}::text is null or unaccent(name) ilike unaccent(${patternParam}::text))`;
+export function nameMatchesEveryPattern(patternsParam: string): string {
+  return `unaccent(name) ilike all (select unaccent(pattern) from unnest(${patternsParam}::text[]) as pattern)`;
+}
+
+function wordsOf(text: string): string[] {
+  return text.split(/\s+/).filter((word) => word !== "");
 }
 
 function escapeLikeWildcards(term: string): string {

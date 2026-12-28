@@ -237,6 +237,20 @@ test.describe("Meals", () => {
     await expect(page.getByText("Total da refeição").locator("..")).toContainText("240 kcal");
   });
 
+  test("finds an item by words that are apart in its name", async ({ page, data }) => {
+    const cookedRice = `Arroz, tipo 1, cozido ${data.suffix}`;
+    const rawRice = `Arroz, tipo 1, cru ${data.suffix}`;
+    await data.createItem({ name: cookedRice, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
+    await data.createItem({ name: rawRice, unit: "g", calories: 358, protein: 7.2, carbohydrate: 78.8, fat: 0.3 });
+
+    await page.goto("/meals/new");
+    await page.getByPlaceholder("Buscar item...").fill(`arroz cozido ${data.suffix}`);
+    await expect(page.getByRole("button", { name: rawRice })).toHaveCount(0);
+    await page.getByRole("button", { name: cookedRice }).click();
+
+    await expect(page.getByLabel(`Quantidade de ${cookedRice}`)).toHaveValue("100");
+  });
+
   test("does not show a meal to another user", async ({ browser, data }) => {
     const itemId = await data.createItem({ name: `Private rice ${data.suffix}`, unit: "g", calories: 130, protein: 2.5, carbohydrate: 28, fat: 0.5 });
     const description = `Private lunch ${data.suffix}`;
