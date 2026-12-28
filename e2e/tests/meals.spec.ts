@@ -251,6 +251,48 @@ test.describe("Meals", () => {
     await expect(page.getByLabel(`Quantidade de ${cookedRice}`)).toHaveValue("100");
   });
 
+  test("registers a missing item inside the meal, keeping what was filled in", async ({ page, data }) => {
+    const name = `Tapioca ${data.suffix}`;
+    await page.goto("/meals/new?date=2026-03-10");
+    await page.getByRole("radio", { name: "Ceia" }).click();
+    await page.getByLabel("Descrição").fill(`Snack ${data.suffix}`);
+
+    const search = page.getByPlaceholder("Buscar item...");
+    await search.fill(name);
+    await page.getByRole("button", { name: `Cadastrar "${name}"` }).click();
+    const dialog = page.getByRole("dialog", { name: "Novo item" });
+    await expect(dialog.getByLabel("Nome")).toHaveValue(name);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue(name);
+
+    const register = page.getByRole("button", { name: `Cadastrar "${name}"` });
+    await expect(page.getByText("Nenhum item encontrado.")).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(register).toBeFocused();
+    await page.keyboard.press("Enter");
+    await dialog.getByLabel("Calorias").fill("240");
+    await dialog.getByLabel("Proteínas").fill("0");
+    await dialog.getByLabel("Carboidratos").fill("60");
+    await dialog.getByLabel("Gorduras").fill("0");
+    await dialog.getByLabel("Gorduras").press("Enter");
+
+    await expect(dialog).toBeHidden();
+    const quantity = page.getByLabel(`Quantidade de ${name}`);
+    await expect(quantity).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(register).toBeHidden();
+    await quantity.fill("50");
+    await expect(page.getByText("Total da refeição").locator("..")).toContainText("120 kcal");
+    await page.getByRole("button", { name: "Salvar" }).click();
+
+    await expect(page.getByText("Refeição criada com sucesso!")).toBeVisible();
+    const [meal] = await data.listOwnMeals();
+    expect(meal.mealType.name).toBe("Ceia");
+    expect(await data.findItemByName(name)).toMatchObject({ calories: 240 });
+  });
+
   test("does not show a meal to another user", async ({ browser, data }) => {
     const itemId = await data.createItem({ name: `Private rice ${data.suffix}`, unit: "g", calories: 130, protein: 2.5, carbohydrate: 28, fat: 0.5 });
     const description = `Private lunch ${data.suffix}`;

@@ -1,11 +1,17 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type FocusEvent } from "react";
 import styles from "./MealItemsEditor.module.css";
 import table from "../ui/Table.module.css";
 import type { Item } from "../../types/Item";
-import { isValidQuantityText, toMealItemInput, type MealItemDraft } from "./mealFormValues";
+import {
+  isValidQuantityText,
+  toMealItemDraft,
+  toMealItemInput,
+  type MealItemDraft,
+} from "./mealFormValues";
 import { decimalInputProps } from "../ui/decimalInputProps";
+import NewItemDialog from "../items/NewItemDialog";
 import SearchInput from "../ui/SearchInput";
-import { TrashIcon } from "../ui/icons";
+import { PlusIcon, TrashIcon } from "../ui/icons";
 import EmptyState from "../ui/EmptyState";
 import {
   calculateMealBreakdown,
@@ -13,13 +19,11 @@ import {
   formatKcal,
   formatOptionalGrams,
   nutritionBasis,
-  unitBase,
   unitLabel,
 } from "../../utils/nutrition";
 import { compareByName } from "../../utils/text";
 import { useItemList } from "../../hooks/useItemList";
 import { MAX_SEARCH_LENGTH } from "../../utils/validation";
-import { formatDecimal } from "../../utils/decimal";
 
 const SUGGESTIONS_LIMIT = 20;
 
@@ -50,6 +54,9 @@ export default function MealItemsEditor({
 }: MealItemsEditorProps) {
   const [search, setSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [creatingItem, setCreatingItem] = useState(false);
+  const [createdItemId, setCreatedItemId] = useState<number | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const {
     items: results,
     searchedTerm,
@@ -64,6 +71,10 @@ export default function MealItemsEditor({
     [results, addedIds],
   );
 
+  const newItemName = search.trim();
+  const canCreateItem =
+    newItemName !== "" && !error && !results.some((item) => hasSameName(item, newItemName));
+
   const breakdown = useMemo(
     () => calculateMealBreakdown(value.map(toMealItemInput), itemsById),
     [value, itemsById],
@@ -76,9 +87,30 @@ export default function MealItemsEditor({
 
   function addItem(item: Item) {
     onItemPicked(item);
-    onChange([...value, { itemId: item.id, quantity: formatDecimal(unitBase(item.unit)) }]);
+    onChange([...value, toMealItemDraft(item)]);
     setSearch("");
     setDropdownOpen(false);
+  }
+
+  function openNewItem() {
+    searchRef.current?.focus();
+    setDropdownOpen(false);
+    setCreatingItem(true);
+  }
+
+  function addCreatedItem(item: Item) {
+    addItem(item);
+    setCreatedItemId(item.id);
+    setCreatingItem(false);
+  }
+
+  function cancelNewItem() {
+    setCreatingItem(false);
+    setDropdownOpen(true);
+  }
+
+  function closeDropdownOnLeave(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) setDropdownOpen(false);
   }
 
   function updateQuantity(itemId: number, quantity: string) {
@@ -91,47 +123,68 @@ export default function MealItemsEditor({
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.searchWrap}>
+      <div className={styles.searchWrap} onBlur={closeDropdownOnLeave}>
         <SearchInput
+          ref={searchRef}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setDropdownOpen(true);
           }}
           onFocus={() => setDropdownOpen(true)}
-          onBlur={() => setDropdownOpen(false)}
           placeholder="Buscar item..."
           maxLength={MAX_SEARCH_LENGTH}
         />
         {dropdownOpen && (
           <div className={styles.dropdown}>
-            {error && <div className={styles.dropdownEmpty}>{error}</div>}
-            {!error && suggestions.length === 0 && (
-              <div className={styles.dropdownEmpty}>
-                {loading
-                  ? "Buscando..."
-                  : searchedTerm === "" && results.length === 0
-                    ? "Nenhum item cadastrado ainda."
-                    : "Nenhum item encontrado."}
-              </div>
-            )}
-            {suggestions.map((item) => (
+            <div className={styles.results}>
+              {error && <div className={styles.dropdownEmpty}>{error}</div>}
+              {!error && suggestions.length === 0 && (
+                <div className={styles.dropdownEmpty}>
+                  {loading
+                    ? "Buscando..."
+                    : searchedTerm === "" && results.length === 0
+                      ? "Nenhum item cadastrado ainda."
+                      : "Nenhum item encontrado."}
+                </div>
+              )}
+              {suggestions.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className={styles.dropdownItem}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => addItem(item)}
+                >
+                  <span className={styles.dropdownItemName}>{item.name}</span>
+                  <span className={styles.dropdownItemMeta}>
+                    {item.calories} kcal / {nutritionBasis(item.unit)}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {canCreateItem && (
               <button
                 type="button"
-                key={item.id}
-                className={styles.dropdownItem}
+                className={styles.createItem}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => addItem(item)}
+                onClick={openNewItem}
               >
-                <span className={styles.dropdownItemName}>{item.name}</span>
-                <span className={styles.dropdownItemMeta}>
-                  {item.calories} kcal / {nutritionBasis(item.unit)}
-                </span>
+                <PlusIcon size={14} />
+                <span className={styles.dropdownItemName}>{`Cadastrar "${newItemName}"`}</span>
               </button>
-            ))}
+            )}
           </div>
         )}
       </div>
+
+      {creatingItem && (
+        <NewItemDialog
+          initialName={newItemName}
+          onCreated={addCreatedItem}
+          onCancel={cancelNewItem}
+        />
+      )}
 
       {breakdown.length === 0 ? (
         <EmptyState
@@ -162,6 +215,7 @@ export default function MealItemsEditor({
                       <QuantityInput
                         text={value[index].quantity}
                         itemName={row.item?.name ?? "item"}
+                        autoFocus={row.itemId === createdItemId}
                         highlightInvalid={highlightInvalidQuantities}
                         onChange={(text) => updateQuantity(row.itemId, text)}
                       />
@@ -200,20 +254,32 @@ export default function MealItemsEditor({
   );
 }
 
+function hasSameName(item: Item, name: string): boolean {
+  return item.name.toLowerCase() === name.toLowerCase();
+}
+
 type QuantityInputProps = {
   text: string;
   itemName: string;
   highlightInvalid: boolean;
+  autoFocus: boolean;
   onChange: (text: string) => void;
 };
 
-function QuantityInput({ text, itemName, highlightInvalid, onChange }: QuantityInputProps) {
+function QuantityInput({
+  text,
+  itemName,
+  highlightInvalid,
+  autoFocus,
+  onChange,
+}: QuantityInputProps) {
   const invalid = highlightInvalid && !isValidQuantityText(text);
   return (
     <input
       className={[styles.quantityInput, invalid ? styles.quantityInputInvalid : ""].join(" ")}
       aria-invalid={invalid}
       aria-label={`Quantidade de ${itemName}`}
+      autoFocus={autoFocus}
       {...decimalInputProps(text, onChange)}
     />
   );

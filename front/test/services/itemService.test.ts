@@ -83,6 +83,19 @@ describe("itemService", () => {
     expect(body).toEqual({ ...rice, name: "Rice" });
   });
 
+  test("answers the item it created, with the id given by the API", async () => {
+    stubFetch(201, { message: "Item created!", itemId: 40 });
+
+    expect(await createItem({ ...rice, name: "  Rice  " })).toEqual({
+      id: 40,
+      name: "Rice",
+      unit: "g",
+      calories: 130,
+      macronutrients: { protein: 2.7, carbohydrate: 28, fat: 0.3 },
+      fiber: 1.6,
+    });
+  });
+
   test("asks for the most used items", async () => {
     const fetchMock = stubFetch(200, { data: [{ id: 1, name: "Rice", unit: "g", mealCount: 3 }] });
 

@@ -51,11 +51,20 @@ export async function getItem(itemId: number, signal?: AbortSignal): Promise<Ite
   return request<Item>(`/items/${itemId}`, "Não foi possível carregar o item", { signal });
 }
 
-export async function createItem(input: ItemInput): Promise<void> {
-  await request("/items", "Não foi possível criar o item", {
+export async function createItem(input: ItemInput): Promise<Item> {
+  const { name, unit, calories, protein, carbohydrate, fat, fiber } = withTrimmedName(input);
+  const { itemId } = await request<{ itemId: number }>("/items", "Não foi possível criar o item", {
     method: "POST",
-    body: withTrimmedName(input),
+    body: { name, unit, calories, protein, carbohydrate, fat, fiber },
   });
+  return {
+    id: itemId,
+    name,
+    unit,
+    calories,
+    macronutrients: { protein, carbohydrate, fat },
+    fiber,
+  };
 }
 
 export async function updateItem(itemId: number, input: ItemInput): Promise<void> {

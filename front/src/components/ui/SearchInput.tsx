@@ -1,9 +1,9 @@
-import type { InputHTMLAttributes } from "react";
+import type { ComponentPropsWithRef } from "react";
 import Input from "./Input";
 import { SearchIcon } from "./icons";
 import styles from "./SearchInput.module.css";
 
-type SearchInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "className"> & {
+type SearchInputProps = Omit<ComponentPropsWithRef<"input">, "className"> & {
   className?: string;
 };
 
