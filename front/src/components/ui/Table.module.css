@@ -54,6 +54,11 @@
   font-weight: var(--fw-semibold);
 }
 
+.name,
+.breakable {
+  overflow-wrap: anywhere;
+}
+
 .subtitle {
   display: block;
   margin-top: 2px;
@@ -178,6 +183,7 @@
 
   .stacked td::before {
     content: attr(data-label);
+    flex-shrink: 0;
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
     color: var(--color-text-muted);

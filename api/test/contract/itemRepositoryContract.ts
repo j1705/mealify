@@ -108,6 +108,13 @@ export function describeItemRepositoryContract(
       expect((await repository.getItemById(itemId))?.getFiber()).toBe(fiber);
     });
 
+    test("Should keep a name of 100 characters", async () => {
+      const longestName = uniqueName("longest").padEnd(100, "x");
+      const { itemId } = await save({ name: longestName });
+
+      expect((await repository.getItemById(itemId))?.getName()).toBe(longestName);
+    });
+
     test("Should return null for an unknown id", async () => {
       expect(await repository.getItemById(UNKNOWN_ITEM_ID)).toBeNull();
     });

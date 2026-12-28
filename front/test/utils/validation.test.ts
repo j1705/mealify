@@ -20,18 +20,18 @@ import {
 
 describe("validateName", () => {
   test("mirrors the API name limits", () => {
-    expect([NAME_MIN_LENGTH, NAME_MAX_LENGTH]).toEqual([3, 50]);
+    expect([NAME_MIN_LENGTH, NAME_MAX_LENGTH]).toEqual([3, 100]);
   });
 
   test.each(["", "Ab", "   Ab   "])("asks for at least 3 characters in %p", (name) => {
     expect(validateName(name)).toBe("Informe pelo menos 3 caracteres.");
   });
 
-  test("refuses more than 50 characters", () => {
-    expect(validateName("a".repeat(51))).toBe("O nome deve ter no máximo 50 caracteres.");
+  test("refuses more than 100 characters", () => {
+    expect(validateName("a".repeat(101))).toBe("O nome deve ter no máximo 100 caracteres.");
   });
 
-  test.each(["Rice", "a".repeat(50), `  ${"a".repeat(50)}  `])("accepts %p", (name) => {
+  test.each(["Rice", "a".repeat(100), `  ${"a".repeat(100)}  `])("accepts %p", (name) => {
     expect(validateName(name)).toBeUndefined();
   });
 });

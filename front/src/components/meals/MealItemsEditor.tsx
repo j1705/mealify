@@ -123,7 +123,7 @@ export default function MealItemsEditor({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => addItem(item)}
               >
-                <span>{item.name}</span>
+                <span className={styles.dropdownItemName}>{item.name}</span>
                 <span className={styles.dropdownItemMeta}>
                   {item.calories} kcal / {nutritionBasis(item.unit)}
                 </span>

@@ -250,7 +250,7 @@ describe("Items API", () => {
     ["DELETE", "/items/2147483647", 404],
     ["GET", "/items?limit=101", 400],
     ["GET", "/items?page=0", 400],
-    ["GET", `/items?search=${"a".repeat(51)}`, 400],
+    ["GET", `/items?search=${"a".repeat(101)}`, 400],
     ["GET", "/items?sort=price", 400],
     ["GET", "/items?sort=name&order=up", 400],
     ["GET", "/items?order=up", 400],

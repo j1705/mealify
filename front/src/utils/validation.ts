@@ -1,5 +1,5 @@
 export const NAME_MIN_LENGTH = 3;
-export const NAME_MAX_LENGTH = 50;
+export const NAME_MAX_LENGTH = 100;
 export const MAX_SEARCH_LENGTH = NAME_MAX_LENGTH;
 export const DESCRIPTION_MIN_LENGTH = 3;
 export const DESCRIPTION_MAX_LENGTH = 500;

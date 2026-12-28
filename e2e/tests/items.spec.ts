@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 test.describe("Items", () => {
@@ -174,6 +175,35 @@ test.describe("Items", () => {
     await expect(page.getByText("Item excluído com sucesso.")).toBeVisible();
     await expect(summary).toHaveText("Mostrando 1–8 de 8");
     await expect(page.locator("tbody tr")).toHaveCount(8);
+  });
+
+  test("keeps a name of 100 characters without spaces inside the phone screen", async ({ page, data }) => {
+    const longestName = data.suffix.padEnd(100, "w");
+    const itemId = await data.createItem({ name: longestName, unit: "g", calories: 128, protein: 2.5, carbohydrate: 28.1, fat: 0.2 });
+    const mealId = await data.createMeal({ mealType: "Almoço", date: "2026-03-10", items: [{ itemId, quantity: 100 }] });
+    await page.setViewportSize({ width: 375, height: 800 });
+
+    const expectInsideScreen = async (name: Locator) => {
+      await expect(name).toBeVisible();
+      const right = await name.evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return text.getBoundingClientRect().right;
+      });
+      expect(right, page.url()).toBeLessThanOrEqual(375);
+    };
+
+    for (const path of ["/", `/meals/${mealId}`, `/meals/${mealId}/edit`]) {
+      await page.goto(path);
+      await expectInsideScreen(page.getByText(longestName).first());
+    }
+
+    await page.goto("/items");
+    await page.getByPlaceholder("Buscar item...").fill(longestName);
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expectInsideScreen(page.locator("tbody").getByText(longestName));
+    await page.getByRole("button", { name: `Excluir ${longestName}` }).click();
+    await expectInsideScreen(page.getByRole("alertdialog").getByText(longestName));
   });
 
   test("shows items as cards on a phone and as a table on a desktop", async ({ page, data }) => {

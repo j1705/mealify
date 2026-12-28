@@ -44,6 +44,7 @@
 }
 
 .title {
+  overflow-wrap: anywhere;
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
 }
