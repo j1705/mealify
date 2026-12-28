@@ -25,9 +25,9 @@ export default class ItemRepositoryMemory implements ItemRepository {
     search,
     sort,
   }: ItemListQuery): Promise<{ items: Item[]; total: number }> {
-    const term = foldCaseAndAccents(search ?? "");
+    const words = foldCaseAndAccents(search ?? "").split(/\s+/);
     const sorted = this.items
-      .filter((item) => foldCaseAndAccents(item.getName()).includes(term))
+      .filter((item) => hasEveryWord(item.getName(), words))
       .sort(compareBy(sort));
     return { items: sorted.slice((page - 1) * limit, page * limit), total: sorted.length };
   }
@@ -104,6 +104,11 @@ function compareBy({ field, order }: ItemSort): Comparator {
 function compareText(a: string, b: string): number {
   if (a === b) return 0;
   return a < b ? -1 : 1;
+}
+
+function hasEveryWord(name: string, words: string[]): boolean {
+  const foldedName = foldCaseAndAccents(name);
+  return words.every((word) => foldedName.includes(word));
 }
 
 function foldCaseAndAccents(text: string): string {

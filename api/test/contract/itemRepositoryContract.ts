@@ -122,13 +122,16 @@ export function describeItemRepositoryContract(
       await expect(repository.saveItem(sameNameUpperCase)).rejects.toThrow(
         ItemAlreadyRegisteredError,
       );
-      const { total } = await repository.getItems({
+      const { items } = await repository.getItems({
         page: 1,
-        limit: 10,
+        limit: 100,
         search: props.name,
         sort: NEWEST_FIRST,
       });
-      expect(total).toBe(1);
+      const sameName = items.filter(
+        (item) => item.getName().toLowerCase() === props.name.toLowerCase(),
+      );
+      expect(sameName).toHaveLength(1);
     });
 
     test("Should refuse to rename an item to a name already registered, ignoring case", async () => {
@@ -262,6 +265,37 @@ export function describeItemRepositoryContract(
         salsa.itemId,
         pepper.itemId,
       ]);
+    });
+
+    describe("searching by several words", () => {
+      const cookedRice = `${runTag} Arroz, tipo 1, cozido`;
+      const rawRice = `${runTag} Arroz, tipo 1, cru`;
+      const cookedBeans = `${runTag} Feijão, preto, cozido`;
+
+      beforeAll(async () => {
+        for (const name of [cookedRice, rawRice, cookedBeans]) await save({ name });
+      });
+
+      test.each([
+        ["words apart from each other", "arroz cozido", [cookedRice]],
+        ["words in another order", "cozido arroz", [cookedRice]],
+        ["words separated by many spaces", "arroz   cozido", [cookedRice]],
+        ["parts of words", "arr coz", [cookedRice]],
+        ["words without their accents", "COZIDO feijao", [cookedBeans]],
+        ["a word shared by many names", "cozido", [cookedBeans, cookedRice]],
+        ["a word that no name has", "arroz integral", []],
+        ["a wildcard taken literally", "arroz %", []],
+      ])("Should find names by %s", async (_case, words, expected) => {
+        const { items, total } = await repository.getItems({
+          page: 1,
+          limit: 10,
+          search: `${words} ${runTag}`,
+          sort: NEWEST_FIRST,
+        });
+
+        expect(items.map((item) => item.getName())).toEqual(expected);
+        expect(total).toBe(expected.length);
+      });
     });
 
     test("Should count only the matching items and paginate them", async () => {

@@ -62,14 +62,14 @@ Todas as rotas de `/items`, `/meals` e `/meal-types` exigem sessão e respondem 
 
 ### Itens
 
-| Método e rota           | Descrição                                                                                                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /items`           | Cria um item (`201`)                                                                                                                                        |
-| `GET /items`            | Lista paginada. Query: `page`, `limit` (padrão 20, máx. 100), `search` (ignora acentos), `sort` (`name`, `calories`, `createdAt`) e `order` (`asc`, `desc`) |
-| `GET /items/most-used`  | Itens mais usados nas refeições do usuário. Query: `limit` (padrão 5, máx. 20)                                                                              |
-| `GET /items/:itemId`    | Busca um item                                                                                                                                               |
-| `PUT /items/:itemId`    | Atualiza um item                                                                                                                                            |
-| `DELETE /items/:itemId` | Exclui um item; responde `409` se ele estiver em alguma refeição                                                                                            |
+| Método e rota           | Descrição                                                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /items`           | Cria um item (`201`)                                                                                                                                                                              |
+| `GET /items`            | Lista paginada. Query: `page`, `limit` (padrão 20, máx. 100), `search` (todas as palavras, em qualquer ordem, ignora acentos), `sort` (`name`, `calories`, `createdAt`) e `order` (`asc`, `desc`) |
+| `GET /items/most-used`  | Itens mais usados nas refeições do usuário. Query: `limit` (padrão 5, máx. 20)                                                                                                                    |
+| `GET /items/:itemId`    | Busca um item                                                                                                                                                                                     |
+| `PUT /items/:itemId`    | Atualiza um item                                                                                                                                                                                  |
+| `DELETE /items/:itemId` | Exclui um item; responde `409` se ele estiver em alguma refeição                                                                                                                                  |
 
 Corpo de criação e edição:
 
