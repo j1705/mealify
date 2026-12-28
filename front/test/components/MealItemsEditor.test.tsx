@@ -28,9 +28,13 @@ function renderEditor() {
 }
 
 function foundItems(...data: Item[]) {
+  foundPageOf(data.length, ...data);
+}
+
+function foundPageOf(total: number, ...data: Item[]) {
   vi.mocked(listItems).mockResolvedValue({
     data,
-    pagination: { page: 1, limit: 20, total: data.length, totalPages: 1 },
+    pagination: { page: 1, limit: 20, total, totalPages: Math.ceil(total / 20) },
   });
 }
 
@@ -83,6 +87,27 @@ describe("MealItemsEditor", () => {
 
     expect(await screen.findByRole("button", { name: /Brown rice/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Cadastrar/ })).not.toBeInTheDocument();
+  });
+
+  test("tells when there are more results than the ones shown", async () => {
+    foundPageOf(65, { ...rice, id: 4, name: "Beef" }, { ...rice, id: 5, name: "Beef stew" });
+    renderEditor();
+
+    searchFor("beef");
+
+    expect(
+      await screen.findByText("Mostrando 2 de 65 itens. Digite mais para refinar a busca."),
+    ).toBeInTheDocument();
+  });
+
+  test("tells nothing about more results when all of them are shown", async () => {
+    foundItems({ ...rice, id: 4, name: "Beef" }, rice);
+    renderEditor();
+
+    searchFor("e");
+
+    expect(await screen.findByRole("button", { name: /Beef/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Mostrando/)).not.toBeInTheDocument();
   });
 
   test("does not offer to register an item before anything is typed", async () => {

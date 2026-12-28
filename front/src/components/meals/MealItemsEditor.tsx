@@ -59,6 +59,7 @@ export default function MealItemsEditor({
   const searchRef = useRef<HTMLInputElement>(null);
   const {
     items: results,
+    total,
     searchedTerm,
     loading,
     error,
@@ -70,6 +71,8 @@ export default function MealItemsEditor({
     () => results.filter((item) => !addedIds.has(item.id)).sort(compareByName),
     [results, addedIds],
   );
+
+  const hasMoreResults = !error && total > results.length;
 
   const newItemName = search.trim();
   const canCreateItem =
@@ -163,6 +166,11 @@ export default function MealItemsEditor({
                 </button>
               ))}
             </div>
+            {hasMoreResults && (
+              <p role="status" className={styles.moreResults}>
+                {`Mostrando ${suggestions.length} de ${total} itens. Digite mais para refinar a busca.`}
+              </p>
+            )}
             {canCreateItem && (
               <button
                 type="button"
