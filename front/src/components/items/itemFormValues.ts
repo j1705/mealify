@@ -4,8 +4,9 @@ import { formatDecimal, parseDecimal } from "../../utils/decimal";
 export const NUTRIENT_FIELDS = ["calories", "protein", "carbohydrate", "fat"] as const;
 
 type NutrientField = (typeof NUTRIENT_FIELDS)[number];
+type DecimalField = NutrientField | "fiber";
 
-export type ItemFormValues = Omit<ItemInput, NutrientField> & Record<NutrientField, string>;
+export type ItemFormValues = Omit<ItemInput, DecimalField> & Record<DecimalField, string>;
 
 export const EMPTY_ITEM_FORM_VALUES: ItemFormValues = {
   name: "",
@@ -14,9 +15,16 @@ export const EMPTY_ITEM_FORM_VALUES: ItemFormValues = {
   protein: "",
   carbohydrate: "",
   fat: "",
+  fiber: "",
 };
 
-export function toItemFormValues({ name, unit, calories, macronutrients }: Item): ItemFormValues {
+export function toItemFormValues({
+  name,
+  unit,
+  calories,
+  macronutrients,
+  fiber,
+}: Item): ItemFormValues {
   return {
     name,
     unit,
@@ -24,6 +32,7 @@ export function toItemFormValues({ name, unit, calories, macronutrients }: Item)
     protein: formatDecimal(macronutrients.protein),
     carbohydrate: formatDecimal(macronutrients.carbohydrate),
     fat: formatDecimal(macronutrients.fat),
+    fiber: fiber === null ? "" : formatDecimal(fiber),
   };
 }
 
@@ -36,5 +45,6 @@ export function toItemInput(values: ItemFormValues): ItemInput {
     protein: nutrientOf("protein"),
     carbohydrate: nutrientOf("carbohydrate"),
     fat: nutrientOf("fat"),
+    fiber: parseDecimal(values.fiber),
   };
 }

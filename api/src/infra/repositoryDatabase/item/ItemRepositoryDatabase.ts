@@ -7,6 +7,7 @@ import {
   ItemNotFoundError,
 } from "../../../domain/error/DomainError";
 import DatabaseConnection from "../../database/DatabaseConnection";
+import toNumberOrNull from "../../database/toNumberOrNull";
 import { isForeignKeyViolation, isUniqueViolation } from "../../database/postgresErrors";
 import { containsPattern, nameMatchesFilter } from "../nameSearch";
 
@@ -18,6 +19,7 @@ type ItemRow = {
   protein: string;
   carbohydrate: string;
   fat: string;
+  fiber: string | null;
   created_at: Date;
 };
 
@@ -27,8 +29,8 @@ export default class ItemRepositoryDatabase implements ItemRepository {
   async saveItem(item: Item): Promise<{ itemId: number }> {
     const { carbohydrate, protein, fat } = item.getMacronutrients();
     const [row] = await this.queryTranslatingDuplicateName<{ id: number }>(
-      `insert into items (name, unit, calories, protein, carbohydrate, fat, created_at)
-       values ($1, $2, $3, $4, $5, $6, $7)
+      `insert into items (name, unit, calories, protein, carbohydrate, fat, fiber, created_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8)
        returning id`,
       [
         item.getName(),
@@ -37,6 +39,7 @@ export default class ItemRepositoryDatabase implements ItemRepository {
         protein,
         carbohydrate,
         fat,
+        item.getFiber(),
         item.getCreatedAt(),
       ],
     );
@@ -97,8 +100,9 @@ export default class ItemRepositoryDatabase implements ItemRepository {
     const { carbohydrate, protein, fat } = item.getMacronutrients();
     const [row] = await this.queryTranslatingDuplicateName<{ id: number }>(
       `update items
-       set name = $1, unit = $2, calories = $3, protein = $4, carbohydrate = $5, fat = $6
-       where id = $7
+       set name = $1, unit = $2, calories = $3, protein = $4, carbohydrate = $5, fat = $6,
+           fiber = $7
+       where id = $8
        returning id`,
       [
         item.getName(),
@@ -107,6 +111,7 @@ export default class ItemRepositoryDatabase implements ItemRepository {
         protein,
         carbohydrate,
         fat,
+        item.getFiber(),
         item.getId(),
       ],
     );
@@ -154,6 +159,7 @@ function toItem(row: ItemRow): Item {
     carbohydrate: Number(row.carbohydrate),
     protein: Number(row.protein),
     fat: Number(row.fat),
+    fiber: toNumberOrNull(row.fiber),
     createdAt: row.created_at,
   });
 }

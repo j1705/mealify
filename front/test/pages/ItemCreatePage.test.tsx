@@ -53,6 +53,31 @@ describe("ItemCreatePage", () => {
     expect(createItem).not.toHaveBeenCalled();
   });
 
+  test("refuses unfinished fiber", () => {
+    renderWithProviders(<ItemCreatePage />);
+    fireEvent.change(screen.getByLabelText(/Nome/), { target: { value: "Rice" } });
+    fillNutrients("130", "2,5", "28", "0");
+    fireEvent.change(screen.getByLabelText(/Fibras/), { target: { value: "1," } });
+
+    submit();
+
+    expect(screen.getByText("Informe um número com até 2 casas decimais.")).toBeInTheDocument();
+    expect(createItem).not.toHaveBeenCalled();
+  });
+
+  test("saves the fiber when it is informed", async () => {
+    renderWithProviders(<ItemCreatePage />);
+    fireEvent.change(screen.getByLabelText(/Nome/), { target: { value: "Rice" } });
+    fillNutrients("130", "2,5", "28", "0");
+    fireEvent.change(screen.getByLabelText(/Fibras/), { target: { value: "1,6" } });
+
+    submit();
+
+    await waitFor(() =>
+      expect(createItem).toHaveBeenCalledWith(expect.objectContaining({ fiber: 1.6 })),
+    );
+  });
+
   test("refuses a number left unfinished after the separator", () => {
     renderWithProviders(<ItemCreatePage />);
     fireEvent.change(screen.getByLabelText(/Nome/), { target: { value: "Rice" } });
@@ -79,6 +104,7 @@ describe("ItemCreatePage", () => {
         protein: 2.5,
         carbohydrate: 28.15,
         fat: 0,
+        fiber: null,
       }),
     );
   });

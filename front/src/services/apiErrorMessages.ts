@@ -25,6 +25,7 @@ const TRANSLATED_API_MESSAGES = new Map(
     "Invalid Protein": "Proteínas inválidas.",
     "Invalid Carbohydrate": "Carboidratos inválidos.",
     "Invalid Fat": "Gorduras inválidas.",
+    "Invalid Fiber": "Fibras inválidas.",
     "Name is required.": "O nome é obrigatório.",
     "Name must be at least 3 characters long.": "O nome deve ter pelo menos 3 caracteres.",
     "Name must not exceed 50 characters.": "O nome deve ter no máximo 50 caracteres.",

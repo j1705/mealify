@@ -80,11 +80,12 @@ Corpo de criação e edição:
   "calories": 128,
   "protein": 2.5,
   "carbohydrate": 28.1,
-  "fat": 0.2
+  "fat": 0.2,
+  "fiber": 1.6
 }
 ```
 
-`unit` aceita `g`, `ml` ou `unit`. Os valores nutricionais são por 100 g, por 100 ml ou por unidade.
+`unit` aceita `g`, `ml` ou `unit`. Os valores nutricionais são por 100 g, por 100 ml ou por unidade. `fiber` é opcional: ausente ou `null` significa que a quantidade de fibras não é conhecida, o que é diferente de `0`.
 
 ### Tipos de refeição
 

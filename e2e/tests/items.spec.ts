@@ -52,6 +52,30 @@ test.describe("Items", () => {
     await expect(row).toContainText("25.8g");
   });
 
+  test("creates an item without fiber and fills it in later", async ({ page, data }) => {
+    const name = `Oat bran ${data.suffix}`;
+
+    await page.goto("/items/new");
+    await page.fill("#item-name", name);
+    await page.fill("#item-calories", "246");
+    await page.fill("#item-protein", "17.3");
+    await page.fill("#item-carbohydrate", "66.2");
+    await page.fill("#item-fat", "7");
+    await page.getByRole("button", { name: "Criar" }).click();
+
+    await page.getByPlaceholder("Buscar item...").fill(name);
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.getByRole("cell", { name: "Fibras sem informação" })).toBeVisible();
+    await page.getByRole("link", { name: `Editar ${name}` }).click();
+
+    await expect(page.locator("#item-fiber")).toHaveValue("");
+    await page.fill("#item-fiber", "15,4");
+    await page.getByRole("button", { name: "Salvar" }).click();
+
+    await page.getByPlaceholder("Buscar item...").fill(name);
+    await expect(page.getByRole("cell", { name: "Fibras 15.4g" })).toBeVisible();
+  });
+
   test("cancels a deletion with Escape, returning the focus to the delete button", async ({ page, data }) => {
     const name = `Oat ${data.suffix}`;
     await data.createItem({ name, unit: "g", calories: 389, protein: 16.9, carbohydrate: 66.3, fat: 6.9 });

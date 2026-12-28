@@ -8,6 +8,7 @@ type ItemInput = {
   protein: number;
   carbohydrate: number;
   fat: number;
+  fiber?: number | null;
 };
 
 export type SystemMealTypeName = "Café da manhã" | "Lanche da manhã" | "Almoço" | "Lanche da tarde" | "Jantar" | "Ceia";

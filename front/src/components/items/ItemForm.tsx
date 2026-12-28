@@ -22,10 +22,12 @@ type ItemFormProps = {
 const EMPTY_NUTRIENT_MESSAGE = "Informe um valor.";
 const INVALID_NUTRIENT_MESSAGE = `Informe um número com até ${DECIMAL_MAX_FRACTION_DIGITS} casas decimais.`;
 
+function validateOptionalNutrient(text: string): string | undefined {
+  return text === "" || isDecimal(text) ? undefined : INVALID_NUTRIENT_MESSAGE;
+}
+
 function validateNutrient(text: string): string | undefined {
-  if (text === "") return EMPTY_NUTRIENT_MESSAGE;
-  if (!isDecimal(text)) return INVALID_NUTRIENT_MESSAGE;
-  return undefined;
+  return text === "" ? EMPTY_NUTRIENT_MESSAGE : validateOptionalNutrient(text);
 }
 
 function validate(values: ItemFormValues): FieldErrors<ItemFormValues> {
@@ -42,6 +44,9 @@ function validate(values: ItemFormValues): FieldErrors<ItemFormValues> {
     const nutrientError = validateNutrient(values[field]);
     if (nutrientError) errors[field] = nutrientError;
   });
+
+  const fiberError = validateOptionalNutrient(values.fiber);
+  if (fiberError) errors.fiber = fiberError;
 
   return errors;
 }
@@ -148,6 +153,21 @@ export default function ItemForm({
               placeholder="Ex: 3,6"
               adornment="g"
               invalid={!!errors.fat}
+            />
+          </Field>
+
+          <Field
+            label="Fibras"
+            htmlFor="item-fiber"
+            hint="Deixe vazio se não souber"
+            error={errors.fiber}
+          >
+            <Input
+              id="item-fiber"
+              {...decimalInputProps(values.fiber, (text) => update("fiber", text))}
+              placeholder="Ex: 2,7"
+              adornment="g"
+              invalid={!!errors.fiber}
             />
           </Field>
         </div>

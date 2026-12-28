@@ -73,6 +73,7 @@ export function describeItemRepositoryContract(
         unit: item.getUnit(),
         calories: item.getCalories(),
         ...item.getMacronutrients(),
+        fiber: item.getFiber(),
         createdAt: item.getCreatedAt(),
         ...changes,
       });
@@ -90,6 +91,21 @@ export function describeItemRepositoryContract(
       expect(item?.getCalories()).toBe(130);
       expect(item?.getMacronutrients()).toEqual({ carbohydrate: 28, protein: 2.7, fat: 0.3 });
       expect(item?.getCreatedAt()).toEqual(createdAt);
+    });
+
+    test.each([2.7, 0, null])("Should save and read back fiber %p", async (fiber) => {
+      const { itemId } = await save({ fiber });
+
+      expect((await repository.getItemById(itemId))?.getFiber()).toBe(fiber);
+    });
+
+    test.each([3.1, null])("Should update the fiber to %p", async (fiber) => {
+      const { itemId } = await save({ fiber: 2.7 });
+      const saved = (await repository.getItemById(itemId))!;
+
+      await repository.updateItem(changedCopy(saved, { fiber }));
+
+      expect((await repository.getItemById(itemId))?.getFiber()).toBe(fiber);
     });
 
     test("Should return null for an unknown id", async () => {

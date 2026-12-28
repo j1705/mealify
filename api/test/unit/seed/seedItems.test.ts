@@ -15,6 +15,14 @@ describe("seedItems", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  test("Should seed the fiber of each item", () => {
+    const fiberOf = (name: string) =>
+      toCreateItemProps(ITEMS.find(([itemName]) => itemName === name)!).fiber;
+
+    expect(fiberOf("Feijão carioca cozido")).toBe(8.5);
+    expect(fiberOf("Leite integral")).toBe(0);
+  });
+
   test("Should create all items on an empty repository", async () => {
     const repository = new ItemRepositoryMemory();
     const { created, skipped } = await seedItems(repository, new SystemClock());

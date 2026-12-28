@@ -50,6 +50,28 @@ describe("Item", () => {
     expect(updated.getMacronutrients()).toEqual({ carbohydrate: 0, protein: 29, fat: 7.7 });
   });
 
+  test("Should keep the fiber apart from the macronutrients", () => {
+    const item = new Item({ ...chicken, fiber: 2.7 });
+
+    expect(item.getFiber()).toBe(2.7);
+    expect(item.getMacronutrients()).not.toHaveProperty("fiber");
+  });
+
+  test("Should have unknown fiber when it is not informed", () => {
+    expect(new Item(chicken).getFiber()).toBeNull();
+  });
+
+  test("Should replace the fiber on update, forgetting it when it is not informed", () => {
+    const item = new Item({ ...chicken, fiber: 2.7 });
+
+    expect(item.update({ ...chickenProps, fiber: 3 }).getFiber()).toBe(3);
+    expect(item.update(chickenProps).getFiber()).toBeNull();
+  });
+
+  test("Should throw if fiber is invalid", () => {
+    expect(() => new Item({ ...chicken, fiber: -1 })).toThrow("Invalid Fiber");
+  });
+
   test("Should validate the new values on update", () => {
     expect(() => new Item(chicken).update({ ...chickenProps, calories: -1 })).toThrow(
       "Invalid Calories",

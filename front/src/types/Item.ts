@@ -6,6 +6,7 @@ export type Item = {
   unit: Unit;
   calories: number;
   macronutrients: Macronutrients;
+  fiber: number | null;
 };
 
 export type ItemInput = Omit<Item, "id" | "macronutrients"> & Macronutrients;

@@ -50,6 +50,7 @@ describe("MealEditPage", () => {
       unit: "g",
       calories: 128,
       macronutrients: macros,
+      fiber: 1.6,
     });
     vi.mocked(listItems).mockResolvedValue({
       data: [],

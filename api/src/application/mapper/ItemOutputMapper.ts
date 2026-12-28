@@ -5,6 +5,7 @@ export type ItemOutput = NutrientsOutput & {
   id: number;
   name: string;
   unit: string;
+  fiber: number | null;
 };
 
 export function toItemOutput(item: Item): ItemOutput {
@@ -14,5 +15,6 @@ export function toItemOutput(item: Item): ItemOutput {
     unit: item.getUnit(),
     calories: item.getCalories(),
     macronutrients: item.getMacronutrients(),
+    fiber: item.getFiber(),
   };
 }
