@@ -22,6 +22,7 @@ describe("translateApiMessage", () => {
     ["Invalid protein goal", "Meta de proteínas inválida."],
     ["Invalid carbohydrate goal", "Meta de carboidratos inválida."],
     ["Invalid fat goal", "Meta de gorduras inválida."],
+    ["Invalid fiber goal", "Meta de fibras inválida."],
     ["Goals must be an object", "Não foi possível salvar as metas."],
     ["Invalid quantity", "A quantidade de cada item deve ser maior que 0."],
     ["Invalid date", "Data inválida."],

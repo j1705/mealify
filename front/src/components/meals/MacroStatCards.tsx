@@ -42,6 +42,7 @@ const MACRO_CARDS: MacroCard[] = [
 ];
 
 const CALORIES_COLOR = "var(--color-calories)";
+const FIBER_COLOR = "var(--color-fiber)";
 
 type MacroStatCardsProps = {
   totals: MacroTotals;
@@ -97,12 +98,22 @@ export default function MacroStatCards({
       ))}
       <StatCard
         icon={<FiberIcon size={20} />}
-        iconColor="var(--color-fiber)"
+        iconColor={FIBER_COLOR}
         iconBg="var(--color-fiber-bg)"
         label="Fibras"
         value={fiber.amount === null ? UNKNOWN_AMOUNT : formatNumber(fiber.amount)}
         unit={fiber.amount === null ? undefined : "g"}
         hint={missingFiberHint(fiber)}
+        footer={
+          goals && (
+            <GoalProgress
+              value={fiber.amount}
+              goal={goals.fiber}
+              kind="fiber"
+              color={FIBER_COLOR}
+            />
+          )
+        }
       />
     </>
   );

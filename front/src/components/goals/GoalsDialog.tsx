@@ -21,6 +21,7 @@ const GOAL_LABELS: Record<GoalKind, string> = {
   protein: "Proteínas",
   carbohydrate: "Carboidratos",
   fat: "Gorduras",
+  fiber: "Fibras",
 };
 
 type GoalsDialogProps = {

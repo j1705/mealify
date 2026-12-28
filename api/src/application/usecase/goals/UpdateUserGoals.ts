@@ -9,9 +9,15 @@ export default class UpdateUserGoalsUseCase {
 
   async execute(
     userId: number,
-    { calories = null, protein = null, carbohydrate = null, fat = null }: UserGoalsInput,
+    {
+      calories = null,
+      protein = null,
+      carbohydrate = null,
+      fat = null,
+      fiber = null,
+    }: UserGoalsInput,
   ): Promise<UserGoalsOutput> {
-    const goals = new UserGoals(userId, { calories, protein, carbohydrate, fat });
+    const goals = new UserGoals(userId, { calories, protein, carbohydrate, fat, fiber });
     await this.userGoalsRepository.save(goals);
     return toUserGoalsOutput(goals);
   }

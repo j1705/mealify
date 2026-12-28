@@ -50,7 +50,7 @@ describe("GoalsController", () => {
   });
 
   test("PUT /goals should save the goals of the user", async () => {
-    const goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65 };
+    const goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65, fiber: 30 };
 
     await call("put /goals", goals);
 

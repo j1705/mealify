@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { API_BASE_PATH } from "../../src/config";
 import { getGoals, updateGoals } from "../../src/services/goalsService";
 
-const goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65 };
+const goals = { calories: 2000, protein: 130, carbohydrate: null, fat: 65, fiber: 30 };
 
 describe("goalsService", () => {
   afterEach(() => {

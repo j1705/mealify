@@ -5,7 +5,7 @@ import UserGoalsRepositoryMemory from "../../../doubles/UserGoalsRepositoryMemor
 
 const USER_ID = 1;
 const OTHER_USER_ID = 2;
-const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null };
+const NO_GOALS = { calories: null, protein: null, carbohydrate: null, fat: null, fiber: null };
 
 describe("User goals use cases", () => {
   let repository: UserGoalsRepositoryMemory;
@@ -23,7 +23,7 @@ describe("User goals use cases", () => {
   });
 
   test("Should save the goals of the user and answer them", async () => {
-    const goals = { calories: 2000, protein: 130, carbohydrate: 250, fat: 65 };
+    const goals = { calories: 2000, protein: 130, carbohydrate: 250, fat: 65, fiber: 30 };
 
     expect(await updateGoals.execute(USER_ID, goals)).toEqual(goals);
     expect(await getGoals.execute(USER_ID)).toEqual(goals);

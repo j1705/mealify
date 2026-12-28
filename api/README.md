@@ -127,10 +127,10 @@ A refeição e os totais do dia respondem as fibras como `fiber: { amount, items
 
 ### Metas diárias
 
-| Método e rota | Descrição                                                                                                                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /goals`  | Metas diárias do usuário (`{ calories, protein, carbohydrate, fat }`). Cada uma é um número ou `null` (sem meta); quem nunca definiu metas recebe tudo `null`                                      |
-| `PUT /goals`  | Substitui as metas com `{ calories, protein, carbohydrate, fat }` e responde as metas gravadas. Uma meta ausente ou `null` deixa de existir. Cada meta é maior que zero, até 20.000 kcal e 2.000 g |
+| Método e rota | Descrição                                                                                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /goals`  | Metas diárias do usuário (`{ calories, protein, carbohydrate, fat, fiber }`). Cada uma é um número ou `null` (sem meta); quem nunca definiu metas recebe tudo `null`                                      |
+| `PUT /goals`  | Substitui as metas com `{ calories, protein, carbohydrate, fat, fiber }` e responde as metas gravadas. Uma meta ausente ou `null` deixa de existir. Cada meta é maior que zero, até 20.000 kcal e 2.000 g |
 
 ### Erros
 

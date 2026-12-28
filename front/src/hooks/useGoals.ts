@@ -4,7 +4,13 @@ import { getGoals, updateGoals } from "../services/goalsService";
 import type { Goals } from "../types/Goals";
 import { useAsync } from "./useAsync";
 
-export const NO_GOALS: Goals = { calories: null, protein: null, carbohydrate: null, fat: null };
+export const NO_GOALS: Goals = {
+  calories: null,
+  protein: null,
+  carbohydrate: null,
+  fat: null,
+  fiber: null,
+};
 
 const UNEXPECTED_ERROR = "Erro inesperado";
 
