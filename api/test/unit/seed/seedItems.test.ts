@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import SystemClock from "../../../src/infra/clock/SystemClock";
 import { ITEMS, seedItems, toCreateItemProps } from "../../../db/seeds/items";
+import { TACO_CSV_PATH, parseTacoCsv } from "../../../db/taco/tacoCsv";
 import Item from "../../../src/domain/entity/Item";
 import ItemRepositoryMemory from "../../doubles/ItemRepositoryMemory";
 
@@ -21,6 +23,42 @@ describe("seedItems", () => {
 
     expect(fiberOf("Feijão carioca cozido")).toBe(8.5);
     expect(fiberOf("Leite integral")).toBe(0);
+  });
+
+  test("Should give the items that come from TACO their code", async () => {
+    const repository = new ItemRepositoryMemory();
+    await seedItems(repository, new SystemClock());
+    const tacoCodeOf = async (search: string) => {
+      const { items } = await repository.getItems({
+        page: 1,
+        limit: 1,
+        search,
+        sort: { field: "name", order: "asc" },
+      });
+      return items[0]?.getTacoCode();
+    };
+
+    expect(await tacoCodeOf("Arroz branco cozido")).toBe(3);
+    expect(await tacoCodeOf("Leite integral")).toBeNull();
+  });
+
+  test("Should have the same nutrients as the TACO food of the same code", () => {
+    const foods = new Map(
+      parseTacoCsv(readFileSync(TACO_CSV_PATH, "utf8")).map((food) => [food.code, food]),
+    );
+    const fromTaco = ITEMS.filter((seedItem) => seedItem.at(-1) !== null);
+
+    expect(fromTaco).toHaveLength(32);
+    for (const seedItem of fromTaco) {
+      const { calories, protein, carbohydrate, fat, fiber } = toCreateItemProps(seedItem);
+      expect(foods.get(seedItem.at(-1) as number)).toMatchObject({
+        calories,
+        protein,
+        carbohydrate,
+        fat,
+        fiber,
+      });
+    }
   });
 
   test("Should create all items on an empty repository", async () => {

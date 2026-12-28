@@ -108,6 +108,41 @@ export function describeItemRepositoryContract(
       expect((await repository.getItemById(itemId))?.getFiber()).toBe(fiber);
     });
 
+    describe("TACO code", () => {
+      const props = { unit: "g", calories: 128, carbohydrate: 28.1, protein: 2.5, fat: 0.2 };
+      const unusedTacoCode = () => 1_000_000 + Math.floor(Math.random() * 1_000_000_000);
+
+      async function saveFromTaco(tacoCode: number) {
+        const item = Item.createFromTaco({ ...props, name: uniqueName() }, tacoCode, new Date());
+        const { itemId } = await repository.saveItem(item);
+        createdItemIds.push(itemId);
+        return itemId;
+      }
+
+      test("Should save and read back the code, keeping it after an update", async () => {
+        const tacoCode = unusedTacoCode();
+        const itemId = await saveFromTaco(tacoCode);
+        const saved = (await repository.getItemById(itemId))!;
+        expect(saved.getTacoCode()).toBe(tacoCode);
+
+        await repository.updateItem(saved.update({ ...props, name: uniqueName("renamed") }));
+
+        expect((await repository.getItemById(itemId))?.getTacoCode()).toBe(tacoCode);
+      });
+
+      test("Should have no code when the item does not come from TACO", async () => {
+        const { itemId } = await save();
+        expect((await repository.getItemById(itemId))?.getTacoCode()).toBeNull();
+      });
+
+      test("Should refuse a second item with the same code, even with another name", async () => {
+        const tacoCode = unusedTacoCode();
+        await saveFromTaco(tacoCode);
+
+        await expect(saveFromTaco(tacoCode)).rejects.toThrow(ItemAlreadyRegisteredError);
+      });
+    });
+
     test("Should keep a name of 100 characters", async () => {
       const longestName = uniqueName("longest").padEnd(100, "x");
       const { itemId } = await save({ name: longestName });

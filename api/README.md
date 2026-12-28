@@ -11,7 +11,7 @@ cp .env.example .env
 npm install
 npm run docker:start --prefix ..   # Postgres na porta 5432
 npm run db:migrate                 # aplica as migrations (dbmate)
-npm run db:seed                    # cadastra 35 alimentos reais; ignora nomes que já existem
+npm run db:seed                    # cadastra 595 alimentos reais; ignora os que já existem
 npm run dev                        # http://localhost:3000, com reload automático
 ```
 
@@ -30,30 +30,34 @@ O `.env.test` (copie de `.env.test.example`) aponta para o banco `mealify_test` 
 
 ## Scripts
 
-| Comando                                            | O que faz                                                            |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| `npm run dev`                                      | Servidor com reload automático (`tsx watch`)                         |
-| `npm run build` / `npm start`                      | Compila para `dist/` e roda a versão compilada                       |
-| `npm test`                                         | Testes unitários e de integração                                     |
-| `npm run test:unit`                                | Só os unitários (não precisam de banco)                              |
-| `npm run test:integration`                         | Prepara o `mealify_test` e roda os testes que usam o Postgres        |
-| `npm run test:coverage`                            | Cobertura em `coverage/`                                             |
-| `npm run lint` / `npm run format`                  | ESLint e Prettier                                                    |
-| `npm run check`                                    | Tipos, lint, formatação e testes; rode antes de concluir uma mudança |
-| `npm run db:migrate` / `db:rollback` / `db:status` | Migrations com o dbmate                                              |
-| `npm run db:new <nome>`                            | Cria uma migration nova em `db/migrations/`                          |
-| `npm run db:seed`                                  | Popula o banco de desenvolvimento                                    |
-| `npm run db:test:prepare`                          | Migra e popula o `mealify_test`                                      |
-| `npm run taco:convert -- <planilha.xlsx>`          | Gera `db/data/taco.csv` a partir da planilha oficial da TACO         |
+| Comando                                            | O que faz                                                                          |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`                                      | Servidor com reload automático (`tsx watch`)                                       |
+| `npm run build` / `npm start`                      | Compila para `dist/` e roda a versão compilada                                     |
+| `npm test`                                         | Testes unitários e de integração                                                   |
+| `npm run test:unit`                                | Só os unitários (não precisam de banco)                                            |
+| `npm run test:integration`                         | Prepara o `mealify_test` e roda os testes que usam o Postgres                      |
+| `npm run test:coverage`                            | Cobertura em `coverage/`                                                           |
+| `npm run lint` / `npm run format`                  | ESLint e Prettier                                                                  |
+| `npm run check`                                    | Tipos, lint, formatação e testes; rode antes de concluir uma mudança               |
+| `npm run db:migrate` / `db:rollback` / `db:status` | Migrations com o dbmate                                                            |
+| `npm run db:new <nome>`                            | Cria uma migration nova em `db/migrations/`                                        |
+| `npm run db:seed`                                  | Popula o banco de desenvolvimento: 35 itens de nome simples e os alimentos da TACO |
+| `npm run db:taco`                                  | Importa só os alimentos da TACO                                                    |
+| `npm run db:test:prepare`                          | Migra e popula o `mealify_test`                                                    |
+| `npm run taco:convert -- <planilha.xlsx>`          | Gera `db/data/taco.csv` a partir da planilha oficial da TACO                       |
 
 ## Dados da TACO
 
-`db/data/taco.csv` traz 592 alimentos por 100 g, com os valores arredondados como na tabela publicada. Ele ainda não é importado para o banco.
+`db/data/taco.csv` traz 592 alimentos por 100 g, com os valores arredondados como na tabela publicada. `npm run db:taco` importa os alimentos como itens comuns, medidos em gramas.
+
+A importação pode rodar mais de uma vez: ela pula o alimento cujo código (`items.taco_code`) ou nome já existe e nunca altera um item. Um alimento importado e depois excluído volta na próxima importação. Dos 35 itens do seed, 32 são alimentos da TACO com nome mais simples e já têm o código, então não se repetem.
 
 - **Fonte:** Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada, NEPA/UNICAMP, 2011. A reprodução é permitida desde que citada a fonte. [Planilha oficial](https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/Taco-4a-Edicao.xlsx).
 - **`Tr` (traço) e `NA` (não aplicável)** viram 0.
 - **Fibra sem análise** fica vazia: é desconhecida, não zero.
 - **Alimento sem calorias, proteína, carboidrato ou gordura** fica de fora. São 5: iogurte de abacaxi (#450), leite desnatado (#457), leite integral (#458), aguardente de cana (#472) e coco verde (#591).
+- **Itens do seed que não vêm da TACO:** os leites são da TBCA, da USP (BRC0044G e BRC0036G), e o ovo foi preenchido à mão.
 - **Nomes com erro na planilha** são corrigidos em `db/taco/parseTacoRow.ts`. O #540, por exemplo, está como "L" e é a Feijoada.
 
 ## Endpoints
@@ -187,7 +191,7 @@ src/
 db/
   data/          alimentos da TACO em CSV
   migrations/    SQL do dbmate
-  seeds/         alimentos reais, com a fonte de cada valor no campo `source`
+  seeds/         itens de nome simples, com o código da TACO, e a importação da TACO
   taco/          conversão da planilha da TACO para CSV
 ```
 

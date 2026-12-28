@@ -14,6 +14,7 @@ export default class ItemRepositoryMemory implements ItemRepository {
 
   async saveItem(item: Item): Promise<{ itemId: number }> {
     this.ensureNameIsFree(item);
+    this.ensureTacoCodeIsFree(item);
     const itemId = this.nextId++;
     this.items.push(withId(item, itemId));
     return { itemId };
@@ -80,6 +81,13 @@ export default class ItemRepositoryMemory implements ItemRepository {
     if (taken) throw new ItemAlreadyRegisteredError();
   }
 
+  private ensureTacoCodeIsFree(item: Item) {
+    const tacoCode = item.getTacoCode();
+    if (tacoCode === null) return;
+    if (this.items.some((existing) => existing.getTacoCode() === tacoCode))
+      throw new ItemAlreadyRegisteredError();
+  }
+
   async deleteItem(itemId: number): Promise<void> {
     if (await this.isUsedInMeals(itemId)) throw new ConflictError("Item is used in a meal");
     this.items = this.items.filter((item) => item.getId() !== itemId);
@@ -126,6 +134,7 @@ function withId(item: Item, id: number): Item {
     calories: item.getCalories(),
     ...item.getMacronutrients(),
     fiber: item.getFiber(),
+    tacoCode: item.getTacoCode(),
     createdAt: item.getCreatedAt(),
   });
 }
