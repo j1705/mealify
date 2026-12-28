@@ -123,6 +123,8 @@ Corpo de criação e edição (`mealTypeId` é um tipo do sistema ou do próprio
 }
 ```
 
+A refeição e os totais do dia respondem as fibras como `fiber: { amount, itemsWithoutData }`: `amount` soma os itens que têm o dado (`null` se nenhum tiver) e `itemsWithoutData` conta os que não têm. Em cada item da refeição, `fiber` é um número ou `null`.
+
 ### Metas diárias
 
 | Método e rota | Descrição                                                                                                                                                                                          |

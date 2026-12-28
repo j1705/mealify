@@ -60,6 +60,10 @@
   background: var(--color-fat);
 }
 
+.fiber {
+  background: var(--color-fiber);
+}
+
 .macroValue {
   font-size: var(--fs-base);
   font-weight: var(--fw-semibold);

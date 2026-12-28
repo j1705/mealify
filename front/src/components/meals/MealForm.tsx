@@ -10,6 +10,7 @@ import MealItemsEditor from "./MealItemsEditor";
 import MealSummary from "./MealSummary";
 import MealTypePicker from "./MealTypePicker";
 import type { MealType } from "../../types/MealType";
+import { sumFiber } from "../../utils/fiber";
 import { calculateMealBreakdown, sumTotals } from "../../utils/nutrition";
 import { useFormValidation, type FieldErrors } from "../../hooks/useFormValidation";
 import { useItemsById } from "../../hooks/useItemsById";
@@ -73,10 +74,10 @@ export default function MealForm({
   const itemIds = useMemo(() => values.items.map(({ itemId }) => itemId), [values.items]);
   const { itemsById, missingIds, remember } = useItemsById(itemIds);
 
-  const totals = useMemo(
-    () => sumTotals(calculateMealBreakdown(values.items.map(toMealItemInput), itemsById)),
-    [values.items, itemsById],
-  );
+  const { totals, fiber } = useMemo(() => {
+    const breakdown = calculateMealBreakdown(values.items.map(toMealItemInput), itemsById);
+    return { totals: sumTotals(breakdown), fiber: sumFiber(breakdown.map((row) => row.fiber)) };
+  }, [values.items, itemsById]);
 
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
@@ -140,7 +141,7 @@ export default function MealForm({
           highlightInvalidQuantities={submitted}
         />
         {errors.items && <Alert variant="warning">{errors.items}</Alert>}
-        <MealSummary totals={totals} />
+        <MealSummary totals={totals} fiber={fiber} />
       </div>
 
       <div className={styles.actions}>

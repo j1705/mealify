@@ -1,5 +1,6 @@
 import table from "./Table.module.css";
-import { formatOptionalGrams } from "../../utils/nutrition";
+import type { FiberTotal } from "../../types/Nutrition";
+import { describeFiber, formatFiber } from "../../utils/fiber";
 
 const LABEL = "Fibras";
 const SHORT_LABEL = "F";
@@ -13,17 +14,16 @@ export function FiberHeader() {
   );
 }
 
-export function FiberCell({ fiber }: { fiber: number | null }) {
-  const grams = formatOptionalGrams(fiber);
+export function FiberCell({ fiber }: { fiber: FiberTotal }) {
   return (
     <td
       className={[table.numeric, table.macro, table.fiber].join(" ")}
-      aria-label={`${LABEL} ${fiber === null ? "sem informação" : grams}`}
+      aria-label={`${LABEL} ${describeFiber(fiber)}`}
     >
       <span className={table.cardOnly} aria-hidden="true">
         {SHORT_LABEL}
       </span>
-      {grams}
+      {formatFiber(fiber)}
     </td>
   );
 }

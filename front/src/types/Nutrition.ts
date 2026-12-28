@@ -5,3 +5,8 @@ export type Macronutrients = {
   protein: number;
   fat: number;
 };
+
+export type FiberTotal = {
+  amount: number | null;
+  itemsWithoutData: number;
+};

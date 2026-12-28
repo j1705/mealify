@@ -18,6 +18,7 @@ describe("Meals API", () => {
       protein: 2.5,
       carbohydrate: 28.1,
       fat: 0.2,
+      fiber: 2,
     });
     const egg = await api.request("POST", "/items", {
       name: `Egg ${suffix}`,
@@ -72,6 +73,8 @@ describe("Meals API", () => {
     const ricePortions = 150 / 100;
     const eggUnits = 2;
     expect(body.calories).toBeCloseTo(128 * ricePortions + 72 * eggUnits);
+    expect(body.fiber).toEqual({ amount: 2 * ricePortions, itemsWithoutData: 1 });
+    expect(body.items.map((item: { fiber: number | null }) => item.fiber)).toEqual([3, null]);
     expect(body.macronutrients.protein).toBeCloseTo(2.5 * ricePortions + 6.3 * eggUnits);
     expect(body.items).toEqual([
       expect.objectContaining({

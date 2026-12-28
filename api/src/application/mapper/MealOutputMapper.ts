@@ -1,4 +1,5 @@
 import Meal, { MealTypeSummary } from "../../domain/entity/Meal";
+import { FiberTotal } from "../../domain/service/totalFiber";
 import { NutrientsOutput } from "./NutrientsOutput";
 
 export type MealItemOutput = NutrientsOutput & {
@@ -6,15 +7,18 @@ export type MealItemOutput = NutrientsOutput & {
   name: string;
   unit: string;
   quantity: number;
+  fiber: number | null;
 };
 
-export type MealMutationOutput = NutrientsOutput & {
+export type MealNutrientsOutput = NutrientsOutput & { fiber: FiberTotal };
+
+export type MealMutationOutput = MealNutrientsOutput & {
   message: string;
   mealId: number;
   items: MealItemOutput[];
 };
 
-export type MealOutput = NutrientsOutput & {
+export type MealOutput = MealNutrientsOutput & {
   id: number;
   mealType: MealTypeSummary;
   description: string | null;
@@ -23,8 +27,12 @@ export type MealOutput = NutrientsOutput & {
   items: MealItemOutput[];
 };
 
-export function toNutrientsOutput(meal: Meal): NutrientsOutput {
-  return { calories: meal.getCalories(), macronutrients: meal.getMacronutrients() };
+export function toNutrientsOutput(meal: Meal): MealNutrientsOutput {
+  return {
+    calories: meal.getCalories(),
+    macronutrients: meal.getMacronutrients(),
+    fiber: meal.getFiber(),
+  };
 }
 
 export function toMealItemsOutput(meal: Meal): MealItemOutput[] {
@@ -35,6 +43,7 @@ export function toMealItemsOutput(meal: Meal): MealItemOutput[] {
     quantity: item.getQuantity(),
     calories: item.getCalories(),
     macronutrients: item.getMacronutrients(),
+    fiber: item.getFiber(),
   }));
 }
 

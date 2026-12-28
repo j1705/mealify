@@ -1,9 +1,11 @@
 import type { ComponentType } from "react";
 import StatCard from "../ui/StatCard";
 import GoalProgress from "../goals/GoalProgress";
-import { CarbIcon, FatIcon, FlameIcon, ProteinIcon } from "../ui/icons";
+import { CarbIcon, FatIcon, FiberIcon, FlameIcon, ProteinIcon } from "../ui/icons";
 import type { Goals } from "../../types/Goals";
-import { formatNumber, type MacroTotals } from "../../utils/nutrition";
+import type { FiberTotal } from "../../types/Nutrition";
+import { missingFiberHint } from "../../utils/fiber";
+import { formatNumber, UNKNOWN_AMOUNT, type MacroTotals } from "../../utils/nutrition";
 
 type MacroKind = "protein" | "carbohydrate" | "fat";
 
@@ -43,6 +45,7 @@ const CALORIES_COLOR = "var(--color-calories)";
 
 type MacroStatCardsProps = {
   totals: MacroTotals;
+  fiber: FiberTotal;
   caloriesLabel: string;
   caloriesHint?: string;
   goals?: Goals;
@@ -50,6 +53,7 @@ type MacroStatCardsProps = {
 
 export default function MacroStatCards({
   totals,
+  fiber,
   caloriesLabel,
   caloriesHint,
   goals,
@@ -91,6 +95,15 @@ export default function MacroStatCards({
           }
         />
       ))}
+      <StatCard
+        icon={<FiberIcon size={20} />}
+        iconColor="var(--color-fiber)"
+        iconBg="var(--color-fiber-bg)"
+        label="Fibras"
+        value={fiber.amount === null ? UNKNOWN_AMOUNT : formatNumber(fiber.amount)}
+        unit={fiber.amount === null ? undefined : "g"}
+        hint={missingFiberHint(fiber)}
+      />
     </>
   );
 }

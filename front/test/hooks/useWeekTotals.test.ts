@@ -8,6 +8,7 @@ const monday = {
   mealCount: 2,
   calories: 1100,
   macronutrients: { protein: 60, carbohydrate: 120, fat: 30 },
+  fiber: { amount: 9, itemsWithoutData: 0 },
 };
 
 describe("useWeekTotals", () => {

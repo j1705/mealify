@@ -1,4 +1,4 @@
-import type { Macronutrients, Unit } from "./Nutrition";
+import type { FiberTotal, Macronutrients, Unit } from "./Nutrition";
 import type { MealTypeSummary } from "./MealType";
 
 export type MealItemInput = {
@@ -18,6 +18,7 @@ export type MealItem = MealItemInput & {
   unit: Unit;
   calories: number;
   macronutrients: Macronutrients;
+  fiber: number | null;
 };
 
 export type Meal = {
@@ -28,6 +29,7 @@ export type Meal = {
   createdAt: string;
   calories: number;
   macronutrients: Macronutrients;
+  fiber: FiberTotal;
   items: MealItem[];
 };
 
@@ -36,4 +38,5 @@ export type DailyTotals = {
   mealCount: number;
   calories: number;
   macronutrients: Macronutrients;
+  fiber: FiberTotal;
 };

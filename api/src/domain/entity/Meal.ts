@@ -1,5 +1,6 @@
 import { ValidationError } from "../error/DomainError";
 import { Nutrients } from "../service/calculateNutrients";
+import totalFiber from "../service/totalFiber";
 import Calories from "../vo/Calories";
 import Description from "../vo/Description";
 import Macronutrients from "../vo/Macronutrients";
@@ -129,6 +130,10 @@ export default class Meal {
 
   getMacronutrients() {
     return this.macronutrients.toValues();
+  }
+
+  getFiber() {
+    return totalFiber(this.items.map((item) => item.getFiber()));
   }
 
   getCreatedAt() {

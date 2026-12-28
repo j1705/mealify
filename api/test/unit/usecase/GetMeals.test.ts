@@ -95,6 +95,7 @@ describe("GetMealsUseCase", () => {
       createdAt: expect.any(Date),
       calories: 140,
       macronutrients: { carbohydrate: 1.2, protein: 12, fat: 10 },
+      fiber: { amount: null, itemsWithoutData: 1 },
       items: [
         {
           itemId: 2,
@@ -103,6 +104,7 @@ describe("GetMealsUseCase", () => {
           quantity: 2,
           calories: 140,
           macronutrients: { carbohydrate: 1.2, protein: 12, fat: 10 },
+          fiber: null,
         },
       ],
     });

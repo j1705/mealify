@@ -66,6 +66,7 @@ describe("mealService", () => {
       mealCount: 3,
       calories: 1800,
       macronutrients: { protein: 120, carbohydrate: 200, fat: 60 },
+      fiber: { amount: 0, itemsWithoutData: 0 },
     };
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(totals)));
     vi.stubGlobal("fetch", fetchMock);
@@ -86,12 +87,14 @@ describe("mealService", () => {
         mealCount: 1,
         calories: 450,
         macronutrients: { protein: 30, carbohydrate: 40, fat: 10 },
+        fiber: { amount: 0, itemsWithoutData: 0 },
       },
       {
         date: "2026-12-15",
         mealCount: 0,
         calories: 0,
         macronutrients: { protein: 0, carbohydrate: 0, fat: 0 },
+        fiber: { amount: 0, itemsWithoutData: 0 },
       },
     ];
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(days)));

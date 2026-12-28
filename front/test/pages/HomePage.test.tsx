@@ -22,6 +22,7 @@ const lunch: Meal = {
   createdAt: "2026-12-15T12:00:00Z",
   calories: 450,
   macronutrients: { protein: 30, carbohydrate: 40, fat: 10 },
+  fiber: { amount: 0, itemsWithoutData: 0 },
   items: [],
 };
 
@@ -29,6 +30,7 @@ function summaryWith(overrides: Partial<ReturnType<typeof useHomeSummary>> = {})
   return {
     dayMealCount: 0,
     dayTotals: { calories: 0, protein: 0, carbohydrate: 0, fat: 0 },
+    dayFiber: { amount: 0, itemsWithoutData: 0 },
     dayMeals: [],
     mostUsedItems: [],
     itemCount: 1,
@@ -203,6 +205,7 @@ describe("HomePage", () => {
             mealCount: 1,
             calories: 742,
             macronutrients: { protein: 64, carbohydrate: 84, fat: 17 },
+            fiber: { amount: 0, itemsWithoutData: 0 },
           },
         ],
         loading: false,

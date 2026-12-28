@@ -8,6 +8,42 @@ function todayISODate() {
 }
 
 test.describe("Home", () => {
+  test("totals the fiber of the day, telling how many items have no data", async ({ page, data }) => {
+    const beans = await data.createItem({
+      name: `Beans ${data.suffix}`,
+      unit: "g",
+      calories: 76,
+      protein: 4.8,
+      carbohydrate: 13.6,
+      fat: 0.5,
+      fiber: 2,
+    });
+    const sauce = await data.createItem({
+      name: `Sauce ${data.suffix}`,
+      unit: "g",
+      calories: 50,
+      protein: 1,
+      carbohydrate: 8,
+      fat: 1,
+    });
+    const mealId = await data.createMeal({
+      mealType: "Almoço",
+      date: "2026-01-15",
+      items: [
+        { itemId: beans, quantity: 150 },
+        { itemId: sauce, quantity: 100 },
+      ],
+    });
+
+    await page.goto("/?date=2026-01-15");
+    await expect(page.getByText("Fibras", { exact: true }).locator("..")).toHaveText("Fibras3g1 item sem informação");
+
+    await page.goto(`/meals/${mealId}`);
+    await expect(page.getByText("1 item sem informação")).toBeVisible();
+    await expect(page.getByRole("row", { name: /Beans/ })).toContainText("3g");
+    await expect(page.getByRole("row", { name: /Sauce/ })).toContainText("—");
+  });
+
   test("summarizes today's meals, the recent ones and the most used items", async ({ page, data }) => {
     const rice = `Rice ${data.suffix}`;
     const riceId = await data.createItem({ name: rice, unit: "g", calories: 130, protein: 2.5, carbohydrate: 28, fat: 0.5 });

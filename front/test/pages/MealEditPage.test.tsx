@@ -23,8 +23,17 @@ const dinner: Meal = {
   createdAt: "2026-11-21T20:00:00.000Z",
   calories: 128,
   macronutrients: macros,
+  fiber: { amount: 1.6, itemsWithoutData: 0 },
   items: [
-    { itemId: 3, quantity: 100, name: "Rice", unit: "g", calories: 128, macronutrients: macros },
+    {
+      itemId: 3,
+      quantity: 100,
+      name: "Rice",
+      unit: "g",
+      calories: 128,
+      macronutrients: macros,
+      fiber: 1.6,
+    },
   ],
 };
 

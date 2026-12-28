@@ -1,13 +1,14 @@
 import { ValidationError } from "../error/DomainError";
-import calculateNutrients, { Nutrients } from "../service/calculateNutrients";
+import calculateNutrients, { ItemNutrients } from "../service/calculateNutrients";
 import Calories from "../vo/Calories";
+import Fiber from "../vo/Fiber";
 import Macronutrients from "../vo/Macronutrients";
 import Name from "../vo/Name";
 import Quantity from "../vo/Quantity";
 import Unit from "../vo/Unit";
 import Item from "./Item";
 
-export type MealItemProps = Nutrients & {
+export type MealItemProps = ItemNutrients & {
   itemId: number;
   name: string;
   unit: string;
@@ -21,6 +22,7 @@ export default class MealItem {
   private quantity: Quantity;
   private calories: Calories;
   private macronutrients: Macronutrients;
+  private fiber: Fiber;
 
   constructor({
     itemId,
@@ -31,6 +33,7 @@ export default class MealItem {
     carbohydrate,
     protein,
     fat,
+    fiber,
   }: MealItemProps) {
     this.itemId = itemId;
     this.name = new Name(name);
@@ -38,6 +41,7 @@ export default class MealItem {
     this.quantity = new Quantity(quantity);
     this.calories = new Calories(calories);
     this.macronutrients = new Macronutrients({ carbohydrate, protein, fat });
+    this.fiber = new Fiber(fiber);
   }
 
   static create(item: Item, quantity: number) {
@@ -75,5 +79,9 @@ export default class MealItem {
 
   getMacronutrients() {
     return this.macronutrients.toValues();
+  }
+
+  getFiber() {
+    return this.fiber.getValue();
   }
 }

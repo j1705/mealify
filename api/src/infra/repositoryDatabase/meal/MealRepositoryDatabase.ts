@@ -8,6 +8,7 @@ import MealItem from "../../../domain/entity/MealItem";
 import { MealNotFoundError } from "../../../domain/error/DomainError";
 import DatabaseConnection from "../../database/DatabaseConnection";
 import QueryParams from "../../database/QueryParams";
+import toNumberOrNull from "../../database/toNumberOrNull";
 
 type MealRow = {
   id: number;
@@ -33,6 +34,12 @@ type MealItemRow = {
   protein: string;
   carbohydrate: string;
   fat: string;
+  fiber: string | null;
+};
+
+type DailyTotalsRow = Omit<DatedDailyTotals, "fiber"> & {
+  fiberAmount: number | null;
+  itemsWithoutFiber: number;
 };
 
 const MEAL_COLUMNS = [
@@ -52,6 +59,7 @@ const MEAL_ITEM_COLUMNS = [
   { name: "protein", type: "numeric" },
   { name: "carbohydrate", type: "numeric" },
   { name: "fat", type: "numeric" },
+  { name: "fiber", type: "numeric" },
 ] as const;
 
 type MealColumn = (typeof MEAL_COLUMNS)[number];
@@ -135,12 +143,9 @@ export default class MealRepositoryDatabase implements MealRepository {
   }
 
   async getDailyTotals(userId: number, date: string): Promise<DailyTotals> {
-    const [{ mealCount, calories, carbohydrate, protein, fat }] = (await this.getDailyTotalsInRange(
-      userId,
-      date,
-      date,
-    )) as [DatedDailyTotals];
-    return { mealCount, calories, carbohydrate, protein, fat };
+    const [{ mealCount, calories, carbohydrate, protein, fat, fiber }] =
+      (await this.getDailyTotalsInRange(userId, date, date)) as [DatedDailyTotals];
+    return { mealCount, calories, carbohydrate, protein, fat, fiber };
   }
 
   async getDailyTotalsInRange(
@@ -148,19 +153,28 @@ export default class MealRepositoryDatabase implements MealRepository {
     from: string,
     to: string,
   ): Promise<DatedDailyTotals[]> {
-    return this.connection.query<DatedDailyTotals>(
+    const rows = await this.connection.query<DailyTotalsRow>(
       `select day::date::text as date,
               count(m.id)::int as "mealCount",
               coalesce(sum(m.calories), 0)::float8 as calories,
               coalesce(sum(m.carbohydrate), 0)::float8 as carbohydrate,
               coalesce(sum(m.protein), 0)::float8 as protein,
-              coalesce(sum(m.fat), 0)::float8 as fat
+              coalesce(sum(m.fat), 0)::float8 as fat,
+              case when count(m.id) = 0 then 0 else sum(f.amount)::float8 end as "fiberAmount",
+              coalesce(sum(f.items_without_data), 0)::int as "itemsWithoutFiber"
        from generate_series($2::date, $3::date, interval '1 day') as day
        left join meals m on m.user_id = $1 and m.date = day::date
+       left join lateral (
+         select sum(mi.fiber) as amount,
+                count(*) filter (where mi.fiber is null) as items_without_data
+         from meal_items mi
+         where mi.meal_id = m.id
+       ) f on true
        group by day
        order by day`,
       [userId, from, to],
     );
+    return rows.map(toDatedDailyTotals);
   }
 
   async deleteMeal(userId: number, mealId: number): Promise<void> {
@@ -182,7 +196,7 @@ export default class MealRepositoryDatabase implements MealRepository {
     if (rows.length === 0) return [];
     const itemRows = await this.connection.query<MealItemRow>(
       `select mi.meal_id, mi.item_id, i.name, i.unit, mi.quantity, mi.calories, mi.protein,
-              mi.carbohydrate, mi.fat
+              mi.carbohydrate, mi.fat, mi.fiber
        from meal_items mi
        join items i on i.id = mi.item_id
        where mi.meal_id = any($1)
@@ -226,6 +240,7 @@ function mealItemValues(meal: Meal): Record<MealItemColumn, unknown[]> {
     protein: items.map((item) => item.getMacronutrients().protein),
     carbohydrate: items.map((item) => item.getMacronutrients().carbohydrate),
     fat: items.map((item) => item.getMacronutrients().fat),
+    fiber: items.map((item) => item.getFiber()),
   };
 }
 
@@ -265,6 +280,14 @@ function toMeal(row: MealRow, itemRows: MealItemRow[]): Meal {
   });
 }
 
+function toDatedDailyTotals({
+  fiberAmount,
+  itemsWithoutFiber,
+  ...totals
+}: DailyTotalsRow): DatedDailyTotals {
+  return { ...totals, fiber: { amount: fiberAmount, itemsWithoutData: itemsWithoutFiber } };
+}
+
 function toMealItem(row: MealItemRow): MealItem {
   return new MealItem({
     itemId: row.item_id,
@@ -275,5 +298,6 @@ function toMealItem(row: MealItemRow): MealItem {
     carbohydrate: Number(row.carbohydrate),
     protein: Number(row.protein),
     fat: Number(row.fat),
+    fiber: toNumberOrNull(row.fiber),
   });
 }

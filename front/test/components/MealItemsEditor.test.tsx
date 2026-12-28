@@ -35,6 +35,12 @@ describe("MealItemsEditor", () => {
     });
   });
 
+  test("shows the fiber of the quantity", () => {
+    renderEditor();
+
+    expect(within(screen.getByRole("row", { name: /Rice/ })).getByText("1.6g")).toBeInTheDocument();
+  });
+
   test("labels every data cell with its column, so a row can be read on its own as a card", () => {
     renderEditor();
 

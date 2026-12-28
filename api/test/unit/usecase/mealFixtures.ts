@@ -2,7 +2,15 @@ import { ItemReader } from "../../../src/application/repository/ItemRepository";
 import Item from "../../../src/domain/entity/Item";
 import ItemRepositoryMemory from "../../doubles/ItemRepositoryMemory";
 
-const rice = { name: "Rice", unit: "g", calories: 130, carbohydrate: 28, protein: 2.7, fat: 0.3 };
+const rice = {
+  name: "Rice",
+  unit: "g",
+  calories: 130,
+  carbohydrate: 28,
+  protein: 2.7,
+  fat: 0.3,
+  fiber: 1.6,
+};
 const egg = { name: "Egg", unit: "unit", calories: 70, carbohydrate: 0.6, protein: 6, fat: 5 };
 
 export async function createItemRepositoryWithFood() {

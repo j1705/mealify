@@ -13,6 +13,7 @@ describe("calculateNutrients", () => {
       carbohydrate: 28,
       protein: 2.7,
       fat: 0.3,
+      fiber: 1.6,
       createdAt: date,
     });
 
@@ -22,6 +23,7 @@ describe("calculateNutrients", () => {
     expect(result.carbohydrate).toBeCloseTo(42);
     expect(result.protein).toBeCloseTo(4.05);
     expect(result.fat).toBeCloseTo(0.45);
+    expect(result.fiber).toBeCloseTo(2.4);
   });
 
   test("Should calculate nutrients for items measured in units (base 1)", () => {
@@ -42,5 +44,6 @@ describe("calculateNutrients", () => {
     expect(result.carbohydrate).toBeCloseTo(1.8);
     expect(result.protein).toBeCloseTo(18);
     expect(result.fat).toBeCloseTo(15);
+    expect(result.fiber).toBeNull();
   });
 });

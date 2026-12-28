@@ -7,7 +7,13 @@ const TODAY = "2026-12-19";
 const THIS_WEEK = "2026-12-14";
 
 function day(date: string, mealCount: number, calories: number): DailyTotals {
-  return { date, mealCount, calories, macronutrients: { protein: 0, carbohydrate: 0, fat: 0 } };
+  return {
+    date,
+    mealCount,
+    calories,
+    macronutrients: { protein: 0, carbohydrate: 0, fat: 0 },
+    fiber: { amount: 0, itemsWithoutData: 0 },
+  };
 }
 
 const thisWeekDays = [

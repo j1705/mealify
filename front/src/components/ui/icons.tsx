@@ -195,6 +195,19 @@ export function FatIcon(props: IconProps) {
   );
 }
 
+export function FiberIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 21V8" />
+      <path d="M12 8c-2-1.5-2-3.5 0-5 2 1.5 2 3.5 0 5Z" />
+      <path d="M12 13c-3 0-4.5-1.5-5-4 3 0 4.5 1.5 5 4Z" />
+      <path d="M12 13c3 0 4.5-1.5 5-4-3 0-4.5 1.5-5 4Z" />
+      <path d="M12 18.5c-3 0-4.5-1.5-5-4 3 0 4.5 1.5 5 4Z" />
+      <path d="M12 18.5c3 0 4.5-1.5 5-4-3 0-4.5 1.5-5 4Z" />
+    </svg>
+  );
+}
+
 export function UtensilsSmallIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
