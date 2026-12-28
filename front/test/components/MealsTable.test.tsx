@@ -12,6 +12,7 @@ const lunch: Meal = {
   createdAt: "2026-11-21T12:00:00Z",
   calories: 450,
   macronutrients: { protein: 30, carbohydrate: 40, fat: 10 },
+  fiber: { amount: 12.6, itemsWithoutData: 1 },
   items: [
     {
       itemId: 1,
@@ -20,6 +21,7 @@ const lunch: Meal = {
       unit: "g",
       calories: 117,
       macronutrients: { protein: 7.4, carbohydrate: 21.3, fat: 0.8 },
+      fiber: 12.6,
     },
     {
       itemId: 2,
@@ -28,6 +30,7 @@ const lunch: Meal = {
       unit: "g",
       calories: 128,
       macronutrients: { protein: 2.5, carbohydrate: 28.1, fat: 0.2 },
+      fiber: null,
     },
   ],
 };
@@ -80,6 +83,14 @@ describe("MealsTable", () => {
     expect(within(row).getByRole("cell", { name: "Proteínas 30g" })).toBeInTheDocument();
     expect(within(row).getByRole("cell", { name: "Carboidratos 40g" })).toBeInTheDocument();
     expect(within(row).getByRole("cell", { name: "Gorduras 10g" })).toBeInTheDocument();
+  });
+
+  test("shows the fiber, telling when it is only part of it", () => {
+    renderTable();
+
+    expect(screen.getByRole("columnheader", { name: "Fibras" })).toBeInTheDocument();
+    const cell = within(lunchRow()).getByRole("cell", { name: "Fibras pelo menos 12.6g" });
+    expect(cell).toHaveTextContent("≥ 12.6g");
   });
 
   test("links the meal type to its details", () => {

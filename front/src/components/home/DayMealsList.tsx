@@ -5,6 +5,7 @@ import Button from "../ui/Button";
 import EmptyState from "../ui/EmptyState";
 import { ChevronRightIcon, MealsIcon, PlusIcon } from "../ui/icons";
 import type { Meal } from "../../types/Meal";
+import { formatFiber } from "../../utils/fiber";
 import { formatGrams, formatKcal, unitLabel } from "../../utils/nutrition";
 
 type DayMealsListProps = {
@@ -78,6 +79,7 @@ export default function DayMealsList({ meals, date, isToday }: DayMealsListProps
                   <span>{`Proteínas ${formatGrams(meal.macronutrients.protein)}`}</span>
                   <span>{`Carboidratos ${formatGrams(meal.macronutrients.carbohydrate)}`}</span>
                   <span>{`Gorduras ${formatGrams(meal.macronutrients.fat)}`}</span>
+                  <span>{`Fibras ${formatFiber(meal.fiber)}`}</span>
                 </div>
                 <div className={styles.links}>
                   <Link to={`/meals/${meal.id}`} className={styles.link}>

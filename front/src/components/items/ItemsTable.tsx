@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import table from "../ui/Table.module.css";
 import type { Item } from "../../types/Item";
+import { sumFiber } from "../../utils/fiber";
 import { formatNumber, nutritionBasisLabel } from "../../utils/nutrition";
 import { EditIcon, TrashIcon } from "../ui/icons";
 import { FiberCell, FiberHeader } from "../ui/FiberCell";
@@ -43,7 +44,7 @@ export default function ItemsTable({ items, onDelete }: ItemsTableProps) {
                 </span>
               </td>
               <MacroCells macronutrients={item.macronutrients} />
-              <FiberCell fiber={item.fiber} />
+              <FiberCell fiber={sumFiber([item.fiber])} />
               <td className={table.actionsCell}>
                 <Link
                   to={`/items/${item.id}/edit`}

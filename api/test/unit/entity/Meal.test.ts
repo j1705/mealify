@@ -73,6 +73,23 @@ describe("Meal", () => {
     expect(meal.getMacronutrients()).toEqual({ carbohydrate: 40, protein: 30, fat: 10 });
   });
 
+  test("Should total the fiber of its items, counting the ones without data", () => {
+    const beans = new Item({
+      id: 4,
+      name: "Beans",
+      unit: "g",
+      calories: 76,
+      carbohydrate: 13.6,
+      protein: 4.8,
+      fat: 0.5,
+      fiber: 8.5,
+      createdAt: date,
+    });
+    const items = [MealItem.create(beans, 200), MealItem.create(egg, 1)];
+
+    expect(new Meal({ ...lunch, items }).getFiber()).toEqual({ amount: 17, itemsWithoutData: 1 });
+  });
+
   test("Should create a meal without description", () => {
     expect(new Meal({ ...lunch, description: null }).getDescription()).toBeNull();
   });

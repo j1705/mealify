@@ -12,6 +12,7 @@ const breakfast: Meal = {
   createdAt: "2026-12-15T10:00:00Z",
   calories: 299.4,
   macronutrients: { protein: 20, carbohydrate: 27.25, fat: 13 },
+  fiber: { amount: 3.6, itemsWithoutData: 1 },
   items: [
     {
       itemId: 1,
@@ -20,6 +21,7 @@ const breakfast: Meal = {
       unit: "unit",
       calories: 143,
       macronutrients: { protein: 13, carbohydrate: 1, fat: 10 },
+      fiber: null,
     },
     {
       itemId: 2,
@@ -28,6 +30,7 @@ const breakfast: Meal = {
       unit: "g",
       calories: 156.4,
       macronutrients: { protein: 7, carbohydrate: 26.25, fat: 3 },
+      fiber: 3.6,
     },
   ],
 };
@@ -69,6 +72,7 @@ describe("DayMealsList", () => {
     expect(screen.getByText("Proteínas 20g")).toBeInTheDocument();
     expect(screen.getByText("Carboidratos 27.3g")).toBeInTheDocument();
     expect(screen.getByText("Gorduras 13g")).toBeInTheDocument();
+    expect(screen.getByText("Fibras ≥ 3.6g")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver detalhes" })).toHaveAttribute("href", "/meals/7");
     expect(screen.getByRole("link", { name: "Editar" })).toHaveAttribute("href", "/meals/7/edit");
     expect(screen.queryAllByRole("link", { name: "Ver detalhes" })).toHaveLength(1);

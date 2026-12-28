@@ -93,7 +93,7 @@ export default function MealDetailsPage() {
       {meal.description && <p className={styles.description}>{meal.description}</p>}
 
       <div className={styles.statsGrid}>
-        <MacroStatCards totals={totals} caloriesLabel="Calorias totais" />
+        <MacroStatCards totals={totals} fiber={meal.fiber} caloriesLabel="Calorias totais" />
       </div>
 
       <div className={styles.sections}>

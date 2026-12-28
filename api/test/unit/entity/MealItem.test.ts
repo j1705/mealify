@@ -16,6 +16,15 @@ describe("MealItem", () => {
     expect(mealItem.getMacronutrients().carbohydrate).toBeCloseTo(42);
   });
 
+  test("Should take the fiber of the item for the quantity, keeping it unknown when it is", () => {
+    const riceWith = (fiber: number | null) =>
+      new Item({ ...rice, id: 1, fiber, createdAt: new Date() });
+
+    expect(MealItem.create(riceWith(2), 150).getFiber()).toBeCloseTo(3);
+    expect(MealItem.create(riceWith(0), 150).getFiber()).toBe(0);
+    expect(MealItem.create(riceWith(null), 150).getFiber()).toBeNull();
+  });
+
   test("Should throw if item was not persisted", () => {
     expect(() => MealItem.create(Item.create(rice, new Date()), 150)).toThrow(
       "Item must be persisted before use",

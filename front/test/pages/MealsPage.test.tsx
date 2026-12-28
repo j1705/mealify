@@ -20,6 +20,7 @@ const lunch: Meal = {
   createdAt: "2026-11-21T12:00:00Z",
   calories: 450,
   macronutrients: { protein: 30, carbohydrate: 40, fat: 10 },
+  fiber: { amount: 0, itemsWithoutData: 0 },
   items: [],
 };
 

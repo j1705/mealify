@@ -47,6 +47,7 @@ describe("GetDailyTotalsInRangeUseCase", () => {
       mealCount: 0,
       calories: 0,
       macronutrients: { carbohydrate: 0, protein: 0, fat: 0 },
+      fiber: { amount: 0, itemsWithoutData: 0 },
     });
     expect(output[2]?.calories).toBeCloseTo(140);
     expect(output[2]?.macronutrients.protein).toBeCloseTo(12);

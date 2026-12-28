@@ -5,6 +5,7 @@ import type { Meal } from "../../types/Meal";
 import { itemCountLabel } from "../../utils/nutrition";
 import { formatShortDayBR } from "../../utils/date";
 import { EditIcon, TrashIcon } from "../ui/icons";
+import { FiberCell, FiberHeader } from "../ui/FiberCell";
 import { MacroCells, MacroHeaders } from "../ui/MacroCells";
 
 type MealsTableProps = {
@@ -24,6 +25,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
               Kcal
             </th>
             <MacroHeaders />
+            <FiberHeader />
             <th scope="col" />
           </tr>
         </thead>
@@ -49,6 +51,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
                 </span>
               </td>
               <MacroCells macronutrients={meal.macronutrients} />
+              <FiberCell fiber={meal.fiber} />
               <td className={table.actionsCell}>
                 <Link
                   to={`/meals/${meal.id}/edit`}

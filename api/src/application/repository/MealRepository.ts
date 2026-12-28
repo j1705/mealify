@@ -1,8 +1,9 @@
 import Meal from "../../domain/entity/Meal";
 import { Nutrients } from "../../domain/service/calculateNutrients";
+import { FiberTotal } from "../../domain/service/totalFiber";
 import { MealListQuery } from "../query/MealListQuery";
 
-export type DailyTotals = Nutrients & { mealCount: number };
+export type DailyTotals = Nutrients & { mealCount: number; fiber: FiberTotal };
 export type DatedDailyTotals = DailyTotals & { date: string };
 
 export default interface MealRepository {

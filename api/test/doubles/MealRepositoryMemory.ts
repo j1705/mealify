@@ -4,6 +4,7 @@ import MealRepository, {
 } from "../../src/application/repository/MealRepository";
 import { MealListQuery } from "../../src/application/query/MealListQuery";
 import Meal from "../../src/domain/entity/Meal";
+import totalFiber from "../../src/domain/service/totalFiber";
 import { MealNotFoundError } from "../../src/domain/error/DomainError";
 
 export default class MealRepositoryMemory implements MealRepository {
@@ -41,6 +42,7 @@ export default class MealRepositoryMemory implements MealRepository {
       carbohydrate: total((meal) => meal.getMacronutrients().carbohydrate),
       protein: total((meal) => meal.getMacronutrients().protein),
       fat: total((meal) => meal.getMacronutrients().fat),
+      fiber: totalFiber(meals.flatMap((meal) => meal.getItems()).map((item) => item.getFiber())),
     };
   }
 

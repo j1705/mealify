@@ -10,6 +10,7 @@ const bread: MealItem = {
   unit: "g",
   calories: 300,
   macronutrients: { protein: 8, carbohydrate: 58.6, fat: 3.1 },
+  fiber: 2.3,
 };
 
 describe("MealCompositionTable", () => {
@@ -20,6 +21,7 @@ describe("MealCompositionTable", () => {
     expect(within(row).getByText("100 g")).toBeInTheDocument();
     expect(within(row).getByText("300 kcal")).toBeInTheDocument();
     expect(within(row).getByText("8g / 58.6g / 3.1g")).toBeInTheDocument();
+    expect(within(row).getByText("2.3g")).toBeInTheDocument();
   });
 
   test("labels every cell with its column, so a row can be read on its own as a card", () => {

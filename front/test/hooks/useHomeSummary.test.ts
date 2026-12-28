@@ -12,6 +12,7 @@ const dayTotals = {
   mealCount: 3,
   calories: 1800,
   macronutrients: { protein: 120, carbohydrate: 200, fat: 60 },
+  fiber: { amount: 18, itemsWithoutData: 1 },
 };
 const lunch = { id: 2, mealType: { id: 3, name: "Almoço" } } as Meal;
 const breakfast = { id: 1, mealType: { id: 1, name: "Café da manhã" } } as Meal;
@@ -52,6 +53,7 @@ describe("useHomeSummary", () => {
     expect(result.current).toMatchObject({
       dayMealCount: 3,
       dayTotals: { calories: 1800, protein: 120, carbohydrate: 200, fat: 60 },
+      dayFiber: { amount: 18, itemsWithoutData: 1 },
       mostUsedItems: [{ id: 9, name: "Rice", unit: "g", mealCount: 3 }],
       itemCount: 36,
       error: null,
@@ -113,5 +115,6 @@ describe("useHomeSummary", () => {
     expect(result.current.dayMealCount).toBe(0);
     expect(result.current.dayMeals).toEqual([]);
     expect(result.current.dayTotals).toEqual({ calories: 0, protein: 0, carbohydrate: 0, fat: 0 });
+    expect(result.current.dayFiber).toEqual({ amount: 0, itemsWithoutData: 0 });
   });
 });

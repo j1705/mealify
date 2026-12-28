@@ -47,5 +47,6 @@ describe("GetDailyTotalsUseCase", () => {
     expect(output.macronutrients.carbohydrate).toBeCloseTo(28 + 1.2);
     expect(output.macronutrients.protein).toBeCloseTo(2.7 + 12);
     expect(output.macronutrients.fat).toBeCloseTo(0.3 + 10);
+    expect(output.fiber).toEqual({ amount: 1.6, itemsWithoutData: 1 });
   });
 });

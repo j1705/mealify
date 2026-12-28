@@ -27,6 +27,8 @@ const RANGE_EMPTY_DAY = "2997-10-07";
 const RANGE_LAST_DAY = "2997-10-08";
 const DAY_BEFORE_RANGE = "2997-10-05";
 const DAY_AFTER_RANGE = "2997-10-09";
+const DAY_WITH_PARTIAL_FIBER = "2997-11-03";
+const DAY_WITH_UNKNOWN_FIBER = "2997-11-04";
 
 export function describeMealRepositoryContract(
   createHarness: () => Promise<MealRepositoryHarness>,
@@ -62,6 +64,19 @@ export function describeMealRepositoryContract(
       };
     }
 
+    function itemWithFiber(fiber: number | null): Item {
+      const item = harness.persistedItem;
+      return new Item({
+        id: item.getId()!,
+        name: item.getName(),
+        unit: item.getUnit(),
+        calories: item.getCalories(),
+        ...item.getMacronutrients(),
+        fiber,
+        createdAt: item.getCreatedAt(),
+      });
+    }
+
     let lastCreatedAt: Date | undefined;
 
     async function save(overrides: Partial<CreateMealProps> = {}) {
@@ -91,6 +106,51 @@ export function describeMealRepositoryContract(
       expect(meal?.getItems()[0]?.getUnit()).toBe("g");
       expect(meal?.getItems()[0]?.getQuantity()).toBe(150);
       expect(meal?.getItems()[0]?.getMacronutrients().protein).toBeCloseTo(4.05);
+    });
+
+    test.each([2, 0, null])("Should save and read back items with fiber %p", async (fiber) => {
+      const mealId = await save({ items: [MealItem.create(itemWithFiber(fiber), 100)] });
+
+      const meal = await repository.getMealById(ownerId, mealId);
+
+      expect(meal?.getItems()[0]?.getFiber()).toBe(fiber);
+    });
+
+    test("Should replace the fiber of the items on update", async () => {
+      const mealId = await save({ items: [MealItem.create(itemWithFiber(null), 100)] });
+      const saved = (await repository.getMealById(ownerId, mealId))!;
+
+      await repository.updateMeal(
+        saved.update(mealProps({ items: [MealItem.create(itemWithFiber(2), 150)] })),
+      );
+
+      const updated = await repository.getMealById(ownerId, mealId);
+      expect(updated?.getFiber()).toEqual({ amount: 3, itemsWithoutData: 0 });
+    });
+
+    test("Should total the fiber of a day without counting any meal twice", async () => {
+      const date = DAY_WITH_PARTIAL_FIBER;
+      const [known, zero, unknown] = [2, 0, null].map((fiber) =>
+        MealItem.create(itemWithFiber(fiber), 100),
+      ) as [MealItem, MealItem, MealItem];
+      await save({ date, items: [known, zero, unknown] });
+      await save({ date, items: [unknown] });
+      await save({ date, items: [known] });
+
+      const totals = await repository.getDailyTotals(ownerId, date);
+
+      expect(totals.fiber).toEqual({ amount: 4, itemsWithoutData: 2 });
+      expect(totals.mealCount).toBe(3);
+      expect(totals.calories).toBeCloseTo(known.getCalories() * 5);
+    });
+
+    test("Should have unknown fiber on a day when no item has it", async () => {
+      const date = DAY_WITH_UNKNOWN_FIBER;
+      await save({ date, items: [MealItem.create(itemWithFiber(null), 100)] });
+
+      const totals = await repository.getDailyTotals(ownerId, date);
+
+      expect(totals.fiber).toEqual({ amount: null, itemsWithoutData: 1 });
     });
 
     test("Should return null for an unknown id", async () => {
@@ -256,6 +316,7 @@ export function describeMealRepositoryContract(
         carbohydrate: 0,
         protein: 0,
         fat: 0,
+        fiber: { amount: 0, itemsWithoutData: 0 },
       });
     });
 
@@ -287,6 +348,7 @@ export function describeMealRepositoryContract(
         carbohydrate: 0,
         protein: 0,
         fat: 0,
+        fiber: { amount: 0, itemsWithoutData: 0 },
       });
       expect(days[2]?.calories).toBeCloseTo(perGram(200));
     });

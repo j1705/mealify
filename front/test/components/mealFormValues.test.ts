@@ -17,6 +17,7 @@ describe("meal form values", () => {
       createdAt: "2026-11-21T20:00:00.000Z",
       calories: 0,
       macronutrients: macros,
+      fiber: { amount: null, itemsWithoutData: 1 },
       items: [
         {
           itemId: 3,
@@ -25,6 +26,7 @@ describe("meal form values", () => {
           unit: "g",
           calories: 0,
           macronutrients: macros,
+          fiber: null,
         },
       ],
     });

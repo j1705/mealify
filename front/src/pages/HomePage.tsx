@@ -51,6 +51,7 @@ export default function HomePage() {
   const {
     dayMealCount,
     dayTotals,
+    dayFiber,
     dayMeals,
     mostUsedItems,
     itemCount,
@@ -125,7 +126,7 @@ export default function HomePage() {
 
       {isLoading ? (
         <div className={styles.statsGrid}>
-          {Array.from({ length: 4 }).map((_, index) => (
+          {Array.from({ length: 5 }).map((_, index) => (
             <Card key={index}>
               <Skeleton height={48} />
             </Card>
@@ -135,6 +136,7 @@ export default function HomePage() {
         <div className={styles.statsGrid}>
           <MacroStatCards
             totals={dayTotals}
+            fiber={dayFiber}
             caloriesLabel={isToday ? "Total de calorias" : "Calorias no dia"}
             caloriesHint={
               hasDayMeals ? undefined : `Nenhuma refeição ${isToday ? "hoje" : "neste dia"}`

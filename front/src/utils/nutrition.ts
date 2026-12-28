@@ -44,7 +44,7 @@ export function formatGrams(value: number): string {
   return `${formatNumber(value)}g`;
 }
 
-const UNKNOWN_AMOUNT = "—";
+export const UNKNOWN_AMOUNT = "—";
 
 export function formatOptionalGrams(value: number | null): string {
   return value === null ? UNKNOWN_AMOUNT : formatGrams(value);
@@ -113,6 +113,7 @@ export type MealItemBreakdown = {
   protein: number;
   carbohydrate: number;
   fat: number;
+  fiber: number | null;
 };
 
 export function calculateMealBreakdown(
@@ -130,6 +131,7 @@ export function calculateMealBreakdown(
         protein: 0,
         carbohydrate: 0,
         fat: 0,
+        fiber: null,
       };
     }
     const { protein, carbohydrate, fat } = item.macronutrients;
@@ -141,6 +143,7 @@ export function calculateMealBreakdown(
       protein: scaleByQuantity(protein, quantity, item.unit),
       carbohydrate: scaleByQuantity(carbohydrate, quantity, item.unit),
       fat: scaleByQuantity(fat, quantity, item.unit),
+      fiber: item.fiber === null ? null : scaleByQuantity(item.fiber, quantity, item.unit),
     };
   });
 }

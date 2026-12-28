@@ -3,6 +3,7 @@ import { countItems, getMostUsedItems } from "../services/itemService";
 import { getDailyTotals, listMeals } from "../services/mealService";
 import type { MostUsedItem } from "../types/Item";
 import type { Meal } from "../types/Meal";
+import { NO_FIBER } from "../utils/fiber";
 import { toMacroTotals, type MacroTotals } from "../utils/nutrition";
 import { useAsync } from "./useAsync";
 
@@ -38,6 +39,7 @@ export function useHomeSummary(date: string) {
   return {
     dayMealCount: dayTotals.data?.mealCount ?? 0,
     dayTotals: dayTotals.data ? toMacroTotals(dayTotals.data) : NO_TOTALS,
+    dayFiber: dayTotals.data?.fiber ?? NO_FIBER,
     dayMeals: dayMeals.data ?? NO_MEALS,
     mostUsedItems: mostUsed.data ?? NO_ITEMS,
     itemCount: itemCount.data,

@@ -11,6 +11,7 @@ import {
   calculateMealBreakdown,
   formatGrams,
   formatKcal,
+  formatOptionalGrams,
   nutritionBasis,
   unitBase,
   unitLabel,
@@ -27,6 +28,7 @@ const COLUMN = {
   quantity: "Quantidade",
   calories: "Kcal",
   macros: "P / C / G",
+  fiber: "Fibras",
 } as const;
 
 type MealItemsEditorProps = {
@@ -145,6 +147,7 @@ export default function MealItemsEditor({
                 <th>{COLUMN.quantity}</th>
                 <th className={table.numeric}>{COLUMN.calories}</th>
                 <th className={table.numeric}>{COLUMN.macros}</th>
+                <th className={table.numeric}>{COLUMN.fiber}</th>
                 <th />
               </tr>
             </thead>
@@ -173,6 +176,9 @@ export default function MealItemsEditor({
                   <td className={table.numeric} data-label={COLUMN.macros}>
                     {formatGrams(row.protein)} / {formatGrams(row.carbohydrate)} /{" "}
                     {formatGrams(row.fat)}
+                  </td>
+                  <td className={table.numeric} data-label={COLUMN.fiber}>
+                    {formatOptionalGrams(row.fiber)}
                   </td>
                   <td className={table.actionsCell}>
                     <button
