@@ -30,7 +30,9 @@ export default function MealCompositionTable({ items }: MealCompositionTableProp
         <tbody>
           {items.map((row) => (
             <tr key={row.itemId}>
-              <td data-label={COLUMN.item}>{row.name}</td>
+              <td className={table.breakable} data-label={COLUMN.item}>
+                {row.name}
+              </td>
               <td data-label={COLUMN.quantity}>
                 {row.quantity} {unitLabel(row.unit)}
               </td>

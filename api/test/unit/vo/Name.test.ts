@@ -12,10 +12,15 @@ describe("Name", () => {
     expect(() => new Name("Ab")).toThrow("Name must be at least 3 characters long.");
   });
 
-  test("Should throw if name exceeds 50 characters", () => {
-    const longName = "a".repeat(51);
+  test("Should accept a name of 100 characters", () => {
+    const longestName = "a".repeat(100);
+    expect(new Name(longestName).getValue()).toBe(longestName);
+  });
+
+  test("Should throw if name exceeds 100 characters", () => {
+    const longName = "a".repeat(101);
     expect(() => new Name(longName)).toThrow(ValidationError);
-    expect(() => new Name(longName)).toThrow("Name must not exceed 50 characters.");
+    expect(() => new Name(longName)).toThrow("Name must not exceed 100 characters.");
   });
 
   test.each([undefined, null, 123, {}])("Should throw if name is not a string (%p)", (value) => {

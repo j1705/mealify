@@ -4,7 +4,7 @@ export default class Name {
   private value: string;
 
   static readonly MIN_LENGTH = 3;
-  static readonly MAX_LENGTH = 50;
+  static readonly MAX_LENGTH = 100;
 
   constructor(name: unknown) {
     if (typeof name !== "string") throw new ValidationError("Name is required.");

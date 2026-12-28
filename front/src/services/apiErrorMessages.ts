@@ -29,7 +29,6 @@ const TRANSLATED_API_MESSAGES = new Map(
     "Invalid Fiber": "Fibras inválidas.",
     "Name is required.": "O nome é obrigatório.",
     "Name must be at least 3 characters long.": "O nome deve ter pelo menos 3 caracteres.",
-    "Name must not exceed 50 characters.": "O nome deve ter no máximo 50 caracteres.",
     "Name must not exceed 100 characters.": "O nome deve ter no máximo 100 caracteres.",
     "Description must be at least 3 characters long.":
       "A descrição deve ter pelo menos 3 caracteres.",
