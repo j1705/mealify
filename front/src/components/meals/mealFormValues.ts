@@ -1,6 +1,7 @@
+import type { Item } from "../../types/Item";
 import type { Meal, MealInput, MealItemInput } from "../../types/Meal";
 import { formatDecimal, parseDecimal } from "../../utils/decimal";
-import { isValidQuantity } from "../../utils/nutrition";
+import { isValidQuantity, unitBase } from "../../utils/nutrition";
 
 export type MealItemDraft = Omit<MealItemInput, "quantity"> & { quantity: string };
 
@@ -22,6 +23,10 @@ export function toMealFormValues(meal: Meal): MealFormValues {
       quantity: formatDecimal(quantity),
     })),
   };
+}
+
+export function toMealItemDraft({ id, unit }: Item): MealItemDraft {
+  return { itemId: id, quantity: formatDecimal(unitBase(unit)) };
 }
 
 export function toMealItemInput({ itemId, quantity }: MealItemDraft): MealItemInput {

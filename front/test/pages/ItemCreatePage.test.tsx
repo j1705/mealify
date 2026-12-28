@@ -20,7 +20,14 @@ function submit() {
 
 describe("ItemCreatePage", () => {
   beforeEach(() => {
-    vi.mocked(createItem).mockResolvedValue();
+    vi.mocked(createItem).mockResolvedValue({
+      id: 1,
+      name: "Rice",
+      unit: "g",
+      calories: 130,
+      macronutrients: { protein: 2.5, carbohydrate: 28, fat: 0 },
+      fiber: null,
+    });
   });
 
   test("starts with an empty name, grams and every nutrient empty", () => {

@@ -1,9 +1,10 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import MealCreatePage from "../../src/pages/meals/MealCreatePage";
-import { listItems } from "../../src/services/itemService";
+import { createItem, listItems } from "../../src/services/itemService";
 import { createMeal } from "../../src/services/mealService";
 import { createMealType, listMealTypes } from "../../src/services/mealTypeService";
+import type { Item } from "../../src/types/Item";
 import type { MealType } from "../../src/types/MealType";
 import { renderWithProviders } from "../renderWithProviders";
 import { preWorkoutMealType, visibleMealTypes } from "../mealTypeFixtures";
@@ -18,7 +19,8 @@ describe("MealCreatePage", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(LUNCH_TIME);
-    vi.mocked(createMeal).mockResolvedValue();
+    vi.mocked(createMeal).mockReset().mockResolvedValue();
+    vi.mocked(createItem).mockReset();
     vi.mocked(listItems).mockResolvedValue({
       data: [],
       pagination: { page: 1, limit: 8, total: 0, totalPages: 0 },
@@ -110,6 +112,79 @@ describe("MealCreatePage", () => {
       "true",
     );
     expect(screen.getByLabelText(/Descrição/)).toHaveValue("Shake");
+  });
+
+  describe("registering a missing item", () => {
+    const tapioca: Item = {
+      id: 40,
+      name: "Tapioca",
+      unit: "g",
+      calories: 240,
+      macronutrients: { protein: 0, carbohydrate: 60, fat: 0 },
+      fiber: null,
+    };
+
+    async function openNewItem(name: string) {
+      const search = await screen.findByPlaceholderText("Buscar item...");
+      fireEvent.focus(search);
+      fireEvent.change(search, { target: { value: name } });
+      fireEvent.click(await screen.findByRole("button", { name: `Cadastrar "${name}"` }));
+      return screen.getByRole("dialog", { name: "Novo item" });
+    }
+
+    function fillAndCreate(dialog: HTMLElement) {
+      const values = { Calorias: "240", Proteínas: "0", Carboidratos: "60", Gorduras: "0" };
+      Object.entries(values).forEach(([label, value]) =>
+        fireEvent.change(within(dialog).getByLabelText(new RegExp(label)), { target: { value } }),
+      );
+      fireEvent.click(within(dialog).getByRole("button", { name: "Criar e adicionar" }));
+    }
+
+    test("adds the new item to the meal, without saving the meal", async () => {
+      vi.mocked(createItem).mockResolvedValue(tapioca);
+      renderWithProviders(<MealCreatePage />);
+      const description = await screen.findByLabelText(/Descrição/);
+      fireEvent.change(description, { target: { value: "Breakfast" } });
+
+      const dialog = await openNewItem("Tapioca");
+      expect(within(dialog).getByLabelText(/Nome/)).toHaveValue("Tapioca");
+      fillAndCreate(dialog);
+
+      const quantity = await screen.findByLabelText("Quantidade de Tapioca");
+      expect(quantity).toHaveValue("100");
+      expect(quantity).toHaveFocus();
+      expect(createItem).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "Tapioca", calories: 240, carbohydrate: 60 }),
+      );
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Buscar item...")).toHaveValue("");
+      expect(description).toHaveValue("Breakfast");
+      expect(createMeal).not.toHaveBeenCalled();
+      expect(screen.queryByText("Adicione pelo menos um item.")).not.toBeInTheDocument();
+    });
+
+    test("shows why the item was refused, keeping what was typed", async () => {
+      vi.mocked(createItem).mockRejectedValue(new Error("Já existe um item com esse nome."));
+      renderWithProviders(<MealCreatePage />);
+
+      const dialog = await openNewItem("Tapioca");
+      fillAndCreate(dialog);
+
+      expect(
+        await within(dialog).findByText("Já existe um item com esse nome."),
+      ).toBeInTheDocument();
+      expect(within(dialog).getByLabelText(/Calorias/)).toHaveValue("240");
+    });
+
+    test("goes back to the search when it is cancelled", async () => {
+      renderWithProviders(<MealCreatePage />);
+
+      const dialog = await openNewItem("Tapioca");
+      fireEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Buscar item...")).toHaveValue("Tapioca");
+    });
   });
 
   test("asks for a meal type when none is chosen", async () => {

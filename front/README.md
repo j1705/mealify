@@ -12,7 +12,7 @@ Todas as telas, menos `/login` e `/register`, exigem login. Quem não está loga
 | `/items`                            | Lista de itens, com busca, ordenação e paginação                                                                                                                    |
 | `/items/new`, `/items/:itemId/edit` | Cadastro e edição de item                                                                                                                                           |
 | `/meals`                            | Lista de refeições, com filtro por tipo e paginação. `?date=AAAA-MM-DD` mostra só um dia                                                                            |
-| `/meals/new`, `/meals/:mealId/edit` | Cadastro e edição de refeição. No cadastro, `?date=AAAA-MM-DD` já preenche a data                                                                                   |
+| `/meals/new`, `/meals/:mealId/edit` | Cadastro e edição de refeição. No cadastro, `?date=AAAA-MM-DD` já preenche a data. Um item que falta pode ser cadastrado ali mesmo, pela busca                      |
 | `/meals/:mealId`                    | Detalhes da refeição                                                                                                                                                |
 | `/meal-types`                       | Tipos de refeição: renomear e excluir os do usuário                                                                                                                 |
 | `/login`, `/register`               | Login e criação de conta (aceitam `?next=` com a rota de volta)                                                                                                     |

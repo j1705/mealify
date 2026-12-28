@@ -1,34 +1,24 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/ui/toastContext";
+import { useSaving } from "./useSaving";
 
 type SaveActionOptions = {
-  save: () => Promise<void>;
+  save: () => Promise<unknown>;
   successMessage: string;
   redirectTo: string;
 };
 
-const UNEXPECTED_ERROR = "Erro inesperado";
-
 export function useSaveAction({ save, successMessage, redirectTo }: SaveActionOptions) {
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { saving, error, run } = useSaving();
 
-  async function submit() {
-    setSaving(true);
-    setError(null);
-    try {
+  const submit = () =>
+    run(async () => {
       await save();
       showToast(successMessage);
       navigate(redirectTo);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : UNEXPECTED_ERROR);
-    } finally {
-      setSaving(false);
-    }
-  }
+    });
 
   return { saving, error, submit };
 }

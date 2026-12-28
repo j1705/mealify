@@ -18,9 +18,33 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
+  overflow: hidden;
+  z-index: 20;
+}
+
+.results {
   max-height: 260px;
   overflow-y: auto;
-  z-index: 20;
+}
+
+.createItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: none;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-600);
+}
+
+.createItem:hover {
+  background: var(--color-bg);
 }
 
 .dropdownItem {
