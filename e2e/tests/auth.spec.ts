@@ -90,11 +90,11 @@ test.describe("Auth", () => {
     await registerThrough(api);
     await context.addCookies((await api.storageState()).cookies);
     await page.goto("/items");
-    await expect(page.getByRole("heading", { name: "Itens" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Excluir / }).first()).toBeVisible();
 
     await api.post("/auth/logout");
     await page.getByRole("link", { name: "Refeições" }).first().click();
 
-    await expect(page).toHaveURL(/\/login\?next=/);
+    await expect(page).toHaveURL("/login?next=%2Fmeals");
   });
 });
