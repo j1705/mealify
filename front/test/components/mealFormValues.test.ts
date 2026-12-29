@@ -1,9 +1,6 @@
 import { describe, expect, test } from "vitest";
-import {
-  isValidQuantityText,
-  toMealFormValues,
-  toMealInput,
-} from "../../src/components/meals/mealFormValues";
+import { isValidQuantityText } from "../../src/components/items/itemQuantityDraft";
+import { toMealFormValues, toMealInput } from "../../src/components/meals/mealFormValues";
 
 const macros = { protein: 1, carbohydrate: 1, fat: 1 };
 

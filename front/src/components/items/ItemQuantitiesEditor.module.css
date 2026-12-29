@@ -1,5 +1,5 @@
 .wrap {
-  container: meal-items / inline-size;
+  container: item-quantities / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -136,7 +136,7 @@
   min-width: 40px;
 }
 
-@container meal-items (max-width: 720px) {
+@container item-quantities (max-width: 720px) {
   .tableFrame {
     border: none;
   }

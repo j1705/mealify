@@ -5,6 +5,7 @@ import {
   MealTypeInUseError,
 } from "../../src/domain/error/DomainError";
 import { SYSTEM_MEAL_TYPE_NAMES } from "./systemMealTypes";
+import { foldCaseAndAccents } from "./textFolding";
 
 export default class MealTypeRepositoryMemory implements MealTypeRepository {
   private mealTypes: MealType[] = SYSTEM_MEAL_TYPE_NAMES.map(
@@ -83,11 +84,4 @@ function byDayThenName(a: MealType, b: MealType): number {
     a.getName().localeCompare(b.getName(), "pt-BR", { sensitivity: "base" }) ||
     a.getId()! - b.getId()!
   );
-}
-
-function foldCaseAndAccents(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 }

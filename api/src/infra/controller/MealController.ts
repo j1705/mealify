@@ -15,6 +15,7 @@ import HandleMealTypeFilter from "../http/HandleMealTypeFilter";
 import HttpServer from "../http/HttpServer";
 import RequestAuthenticator from "../http/RequestAuthenticator";
 import { isResourceId } from "../http/resourceId";
+import validateItemQuantities from "../http/validateItemQuantities";
 
 export default class MealController {
   constructor(
@@ -98,14 +99,6 @@ export default class MealController {
 
 function validateMealBody(body: unknown): asserts body is MealInput {
   const { mealTypeId, items } = (body ?? {}) as Partial<Record<keyof MealInput, unknown>>;
-  validateItems(items);
+  validateItemQuantities(items);
   if (!isResourceId(mealTypeId)) throw new BadRequestError("Invalid meal type id");
-}
-
-function validateItems(items: unknown) {
-  if (!Array.isArray(items)) throw new BadRequestError("Items must be an array");
-  for (const item of items) {
-    if (!isResourceId(item?.itemId)) throw new BadRequestError("Invalid item id");
-    if (typeof item.quantity !== "number") throw new BadRequestError("Invalid item quantity");
-  }
 }

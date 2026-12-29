@@ -1,6 +1,6 @@
 import type { Item } from "../types/Item";
 import type { Unit } from "../types/Nutrition";
-import type { MealItemInput } from "../types/Meal";
+import type { ItemQuantity } from "../types/ItemQuantity";
 import { MACRO_SVG_COLORS } from "./colors";
 
 export const UNIT_LABELS: Record<Unit, string> = {
@@ -58,6 +58,10 @@ export function itemCountLabel(count: number): string {
   return count === 1 ? "1 item" : `${count} itens`;
 }
 
+export function servingsLabel(servings: number): string {
+  return servings === 1 ? "1 porção" : `${formatNumber(servings)} porções`;
+}
+
 export const KCAL_PER_GRAM = { protein: 4, carbohydrate: 4, fat: 9 };
 
 export type MacroTotals = {
@@ -105,7 +109,7 @@ export function macroSegments(percentages: MacroPercentages) {
   ];
 }
 
-export type MealItemBreakdown = {
+export type ItemBreakdown = {
   itemId: number;
   quantity: number;
   item: Item | undefined;
@@ -116,11 +120,11 @@ export type MealItemBreakdown = {
   fiber: number | null;
 };
 
-export function calculateMealBreakdown(
-  mealItems: MealItemInput[],
+export function calculateBreakdown(
+  quantities: ItemQuantity[],
   itemsById: Map<number, Item>,
-): MealItemBreakdown[] {
-  return mealItems.map(({ itemId, quantity }) => {
+): ItemBreakdown[] {
+  return quantities.map(({ itemId, quantity }) => {
     const item = itemsById.get(itemId);
     if (!item) {
       return {

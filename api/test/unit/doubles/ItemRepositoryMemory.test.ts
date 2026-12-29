@@ -9,6 +9,7 @@ describe("ItemRepositoryMemory", () => {
       repository,
       createUser: async () => ++lastUserId,
       markAsUsedInMeal: async (itemId, userId) => repository.markAsUsedInMeal(itemId, userId),
+      markAsUsedInRecipe: async (itemId) => repository.markAsUsedInRecipe(itemId),
       dispose: async () => {},
     };
   });

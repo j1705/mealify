@@ -5,6 +5,12 @@ describe("translateApiMessage", () => {
   test.each([
     ["Item already registered", "Já existe um item com esse nome."],
     ["Item is used in a meal", "Este item está em uso em uma refeição e não pode ser excluído."],
+    ["Item is used in a recipe", "Este item está em uso em uma receita e não pode ser excluído."],
+    ["Recipe already registered", "Você já tem uma receita com esse nome."],
+    ["Recipe not found", "Receita não encontrada."],
+    ["Recipe must have at least one item", "A receita precisa ter pelo menos um item."],
+    ["Recipe must not repeat an item", "Cada item só pode aparecer uma vez na receita."],
+    ["Invalid servings", "O rendimento deve ser maior que 0."],
     ["Item not found", "Item não encontrado."],
     ["Meal not found", "Refeição não encontrada."],
     ["Meal type not found", "Tipo de refeição não encontrado."],

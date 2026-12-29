@@ -1,7 +1,15 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import styles from "./Sidebar.module.css";
-import { HomeIcon, MealsIcon, ItemsIcon, TagIcon, SettingsIcon, CloseIcon } from "../ui/icons";
+import {
+  HomeIcon,
+  MealsIcon,
+  ItemsIcon,
+  RecipesIcon,
+  TagIcon,
+  SettingsIcon,
+  CloseIcon,
+} from "../ui/icons";
 
 type SidebarProps = {
   open: boolean;
@@ -12,6 +20,7 @@ const navItems = [
   { to: "/", label: "Início", icon: HomeIcon, end: true },
   { to: "/meals", label: "Refeições", icon: MealsIcon, end: false },
   { to: "/items", label: "Itens", icon: ItemsIcon, end: false },
+  { to: "/recipes", label: "Receitas", icon: RecipesIcon, end: false },
   { to: "/meal-types", label: "Tipos de refeição", icon: TagIcon, end: false },
 ];
 

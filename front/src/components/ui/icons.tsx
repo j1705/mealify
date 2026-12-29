@@ -47,6 +47,16 @@ export function ItemsIcon(props: IconProps) {
   );
 }
 
+export function RecipesIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v18H6.5A1.5 1.5 0 0 1 5 19.5Z" />
+      <path d="M5 18h14" />
+      <path d="M9 8h6M9 12h4" />
+    </svg>
+  );
+}
+
 export function TagIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

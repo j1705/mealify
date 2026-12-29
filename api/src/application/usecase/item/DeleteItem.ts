@@ -1,4 +1,8 @@
-import { ConflictError, ItemNotFoundError } from "../../../domain/error/DomainError";
+import {
+  ItemNotFoundError,
+  ItemUsedInMealError,
+  ItemUsedInRecipeError,
+} from "../../../domain/error/DomainError";
 import ItemRepository from "../../repository/ItemRepository";
 
 export default class DeleteItemUseCase {
@@ -7,8 +11,8 @@ export default class DeleteItemUseCase {
   async execute(itemId: number): Promise<OutputDeleteItem> {
     const item = await this.itemRepository.getItemById(itemId);
     if (!item) throw new ItemNotFoundError();
-    const isUsedInMeals = await this.itemRepository.isUsedInMeals(itemId);
-    if (isUsedInMeals) throw new ConflictError("Item is used in a meal");
+    if (await this.itemRepository.isUsedInMeals(itemId)) throw new ItemUsedInMealError();
+    if (await this.itemRepository.isUsedInRecipes(itemId)) throw new ItemUsedInRecipeError();
     await this.itemRepository.deleteItem(itemId);
     return {
       message: "Item deleted!",

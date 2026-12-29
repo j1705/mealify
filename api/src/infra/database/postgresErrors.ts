@@ -12,3 +12,7 @@ export function isForeignKeyViolation(error: unknown): boolean {
 export function isUniqueViolation(error: unknown): boolean {
   return hasPostgresCode(error, UNIQUE_VIOLATION);
 }
+
+export function violatesConstraint(error: unknown, constraint: string): boolean {
+  return (error as { constraint?: unknown } | null)?.constraint === constraint;
+}

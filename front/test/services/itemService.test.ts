@@ -63,12 +63,13 @@ describe("itemService", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE_PATH}/items?page=1&limit=100`);
   });
 
-  test("explains why an item cannot be deleted", async () => {
-    stubFetch(409, { message: "Item is used in a meal" });
+  test.each([
+    ["Item is used in a meal", "Este item está em uso em uma refeição e não pode ser excluído."],
+    ["Item is used in a recipe", "Este item está em uso em uma receita e não pode ser excluído."],
+  ])("explains why an item cannot be deleted (%s)", async (message, explanation) => {
+    stubFetch(409, { message });
 
-    await expect(deleteItem(1)).rejects.toThrow(
-      "Este item está em uso em uma refeição e não pode ser excluído.",
-    );
+    await expect(deleteItem(1)).rejects.toThrow(explanation);
   });
 
   test.each([

@@ -1,25 +1,23 @@
-import styles from "./MealSummary.module.css";
+import styles from "./NutritionSummary.module.css";
 import type { FiberTotal } from "../../types/Nutrition";
 import { formatFiber } from "../../utils/fiber";
 import type { MacroTotals } from "../../utils/nutrition";
 import { formatGrams, formatKcal } from "../../utils/nutrition";
 
-type MealSummaryProps = {
+type NutritionSummaryProps = {
   totals: MacroTotals;
   fiber: FiberTotal;
-  title?: string;
+  title: string;
+  note?: string;
 };
 
-export default function MealSummary({
-  totals,
-  fiber,
-  title = "Total da refeição",
-}: MealSummaryProps) {
+export default function NutritionSummary({ totals, fiber, title, note }: NutritionSummaryProps) {
   return (
-    <div className={styles.bar}>
+    <div className={styles.bar} role="group" aria-label={title}>
       <div>
         <span className={styles.label}>{title}</span>
         <div className={styles.kcal}>{formatKcal(totals.calories)}</div>
+        {note && <span className={styles.note}>{note}</span>}
       </div>
       <div className={styles.macros}>
         <div className={styles.macro}>

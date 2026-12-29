@@ -6,16 +6,18 @@ Interface web do Mealify, feita com React 19, TypeScript, Vite e React Router. O
 
 Todas as telas, menos `/login` e `/register`, exigem login. Quem não está logado vai para `/login?next=<rota>` e volta para a rota depois de entrar. Se a sessão acabar no meio do uso (a API responde `401`), o app leva de novo ao login.
 
-| Rota                                | Tela                                                                                                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                 | Início: resumo de um dia (hoje ou `?date=AAAA-MM-DD`), com a semana para trocar de dia, as refeições do dia e os itens mais usados, e o progresso das metas diárias |
-| `/items`                            | Lista de itens, com busca, ordenação e paginação                                                                                                                    |
-| `/items/new`, `/items/:itemId/edit` | Cadastro e edição de item                                                                                                                                           |
-| `/meals`                            | Lista de refeições, com filtro por tipo e paginação. `?date=AAAA-MM-DD` mostra só um dia                                                                            |
-| `/meals/new`, `/meals/:mealId/edit` | Cadastro e edição de refeição. No cadastro, `?date=AAAA-MM-DD` já preenche a data. Um item que falta pode ser cadastrado ali mesmo, pela busca                      |
-| `/meals/:mealId`                    | Detalhes da refeição                                                                                                                                                |
-| `/meal-types`                       | Tipos de refeição: renomear e excluir os do usuário                                                                                                                 |
-| `/login`, `/register`               | Login e criação de conta (aceitam `?next=` com a rota de volta)                                                                                                     |
+| Rota                                      | Tela                                                                                                                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                       | Início: resumo de um dia (hoje ou `?date=AAAA-MM-DD`), com a semana para trocar de dia, as refeições do dia e os itens mais usados, e o progresso das metas diárias |
+| `/items`                                  | Lista de itens, com busca, ordenação e paginação                                                                                                                    |
+| `/items/new`, `/items/:itemId/edit`       | Cadastro e edição de item                                                                                                                                           |
+| `/meals`                                  | Lista de refeições, com filtro por tipo e paginação. `?date=AAAA-MM-DD` mostra só um dia                                                                            |
+| `/meals/new`, `/meals/:mealId/edit`       | Cadastro e edição de refeição. No cadastro, `?date=AAAA-MM-DD` já preenche a data. Um item que falta pode ser cadastrado ali mesmo, pela busca                      |
+| `/meals/:mealId`                          | Detalhes da refeição                                                                                                                                                |
+| `/recipes`                                | Receitas do usuário, com busca e paginação. Os valores são por porção                                                                                               |
+| `/recipes/new`, `/recipes/:recipeId/edit` | Cadastro e edição de receita: rendimento e itens, com o total por porção                                                                                            |
+| `/meal-types`                             | Tipos de refeição: renomear e excluir os do usuário                                                                                                                 |
+| `/login`, `/register`                     | Login e criação de conta (aceitam `?next=` com a rota de volta)                                                                                                     |
 
 ## Como rodar
 
@@ -59,12 +61,12 @@ Como o celular só fala com o Vite, não é preciso mudar o endereço da API nem
 
 ```
 src/
-  pages/        telas, uma por rota (auth/, items/, meals/, mealTypes/, HomePage)
-  components/   componentes por domínio (auth/, goals/, home/, items/, meals/, mealTypes/), layout/ e ui/ (base reutilizável)
+  pages/        telas, uma por rota (auth/, items/, meals/, mealTypes/, recipes/, HomePage)
+  components/   componentes por domínio (auth/, goals/, home/, items/, meals/, mealTypes/, recipes/), layout/ e ui/ (base reutilizável)
   hooks/        estado e carregamento de dados (useAsync, usePagedList, usePagedSearch, useDateParam, useSelectedDate, useWeekTotals, useGoals, useSaveAction, useAuthRedirect…)
-  services/     acesso à API (http.ts, authService, itemService, mealService, mealTypeService) e tradução das mensagens de erro
+  services/     acesso à API (http.ts, authService, itemService, mealService, mealTypeService, recipeService) e tradução das mensagens de erro
   utils/        funções puras: datas, números decimais, nutrição, validação
-  types/        tipos do domínio (Item, Meal, Nutrition, Pagination, MealType, User)
+  types/        tipos do domínio (Item, Meal, Nutrition, Pagination, MealType, Recipe, User)
   styles/       estilos globais; os componentes usam CSS Modules
 test/           espelha src/ (components, hooks, pages, services, utils)
 ```

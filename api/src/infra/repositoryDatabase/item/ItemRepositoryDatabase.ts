@@ -2,27 +2,21 @@ import ItemRepository, { ItemUsage } from "../../../application/repository/ItemR
 import { ItemListQuery, ItemSort, ItemSortField } from "../../../application/query/ItemListQuery";
 import Item from "../../../domain/entity/Item";
 import {
-  ConflictError,
   ItemAlreadyRegisteredError,
   ItemNotFoundError,
+  ItemUsedInMealError,
+  ItemUsedInRecipeError,
 } from "../../../domain/error/DomainError";
 import DatabaseConnection from "../../database/DatabaseConnection";
-import toNumberOrNull from "../../database/toNumberOrNull";
-import { isForeignKeyViolation, isUniqueViolation } from "../../database/postgresErrors";
+import {
+  isForeignKeyViolation,
+  isUniqueViolation,
+  violatesConstraint,
+} from "../../database/postgresErrors";
 import { nameMatchesEveryPattern, wordPatterns } from "../nameSearch";
+import { ItemRow, toItem } from "./itemRow";
 
-type ItemRow = {
-  id: number;
-  name: string;
-  unit: string;
-  calories: string;
-  protein: string;
-  carbohydrate: string;
-  fat: string;
-  fiber: string | null;
-  taco_code: number | null;
-  created_at: Date;
-};
+const RECIPE_ITEMS_FOREIGN_KEY = "recipe_items_item_id_fkey";
 
 export default class ItemRepositoryDatabase implements ItemRepository {
   constructor(readonly connection: DatabaseConnection) {}
@@ -71,11 +65,11 @@ export default class ItemRepositoryDatabase implements ItemRepository {
   }
 
   async isUsedInMeals(itemId: number): Promise<boolean> {
-    const [row] = await this.connection.query<{ exists: boolean }>(
-      `select exists (select 1 from meal_items where item_id = $1) as "exists"`,
-      [itemId],
-    );
-    return row!.exists;
+    return this.isUsedIn("meal_items", itemId);
+  }
+
+  async isUsedInRecipes(itemId: number): Promise<boolean> {
+    return this.isUsedIn("recipe_items", itemId);
   }
 
   async getItemById(itemId: number): Promise<Item | null> {
@@ -126,9 +120,18 @@ export default class ItemRepositoryDatabase implements ItemRepository {
     try {
       await this.connection.query(`delete from items where id = $1`, [itemId]);
     } catch (error) {
-      if (isForeignKeyViolation(error)) throw new ConflictError("Item is used in a meal");
+      if (violatesConstraint(error, RECIPE_ITEMS_FOREIGN_KEY)) throw new ItemUsedInRecipeError();
+      if (isForeignKeyViolation(error)) throw new ItemUsedInMealError();
       throw error;
     }
+  }
+
+  private async isUsedIn(table: "meal_items" | "recipe_items", itemId: number): Promise<boolean> {
+    const [row] = await this.connection.query<{ exists: boolean }>(
+      `select exists (select 1 from ${table} where item_id = $1) as "exists"`,
+      [itemId],
+    );
+    return row!.exists;
   }
 
   private async queryTranslatingDuplicate<T>(statement: string, params: unknown[]) {
@@ -151,19 +154,4 @@ const NEWEST_FIRST = "id desc";
 
 function orderBy({ field, order }: ItemSort): string {
   return `${SORT_COLUMNS[field]} ${order === "asc" ? "asc" : "desc"}, ${NEWEST_FIRST}`;
-}
-
-function toItem(row: ItemRow): Item {
-  return new Item({
-    id: row.id,
-    name: row.name,
-    unit: row.unit,
-    calories: Number(row.calories),
-    carbohydrate: Number(row.carbohydrate),
-    protein: Number(row.protein),
-    fat: Number(row.fat),
-    fiber: toNumberOrNull(row.fiber),
-    tacoCode: row.taco_code,
-    createdAt: row.created_at,
-  });
 }

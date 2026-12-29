@@ -25,11 +25,35 @@ export class MealTypeNotFoundError extends NotFoundError {
   }
 }
 
+export class RecipeNotFoundError extends NotFoundError {
+  constructor() {
+    super("Recipe not found");
+  }
+}
+
 export class ConflictError extends DomainError {}
 
 export class ItemAlreadyRegisteredError extends ConflictError {
   constructor() {
     super("Item already registered");
+  }
+}
+
+export class ItemUsedInMealError extends ConflictError {
+  constructor() {
+    super("Item is used in a meal");
+  }
+}
+
+export class ItemUsedInRecipeError extends ConflictError {
+  constructor() {
+    super("Item is used in a recipe");
+  }
+}
+
+export class RecipeAlreadyRegisteredError extends ConflictError {
+  constructor() {
+    super("Recipe already registered");
   }
 }
 

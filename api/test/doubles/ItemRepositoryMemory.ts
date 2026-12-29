@@ -2,14 +2,17 @@ import ItemRepository, { ItemUsage } from "../../src/application/repository/Item
 import { ItemListQuery, ItemSort, ItemSortField } from "../../src/application/query/ItemListQuery";
 import Item from "../../src/domain/entity/Item";
 import {
-  ConflictError,
   ItemAlreadyRegisteredError,
   ItemNotFoundError,
+  ItemUsedInMealError,
+  ItemUsedInRecipeError,
 } from "../../src/domain/error/DomainError";
+import { compareText, foldCaseAndAccents, matchesEveryWord } from "./textFolding";
 
 export default class ItemRepositoryMemory implements ItemRepository {
   private items: Item[] = [];
   private nextId = 1;
+  private itemIdsUsedInRecipes = new Set<number>();
   private mealCountsByUserId = new Map<number, Map<number, number>>();
 
   async saveItem(item: Item): Promise<{ itemId: number }> {
@@ -26,9 +29,8 @@ export default class ItemRepositoryMemory implements ItemRepository {
     search,
     sort,
   }: ItemListQuery): Promise<{ items: Item[]; total: number }> {
-    const words = foldCaseAndAccents(search ?? "").split(/\s+/);
     const sorted = this.items
-      .filter((item) => hasEveryWord(item.getName(), words))
+      .filter((item) => matchesEveryWord(item.getName(), search))
       .sort(compareBy(sort));
     return { items: sorted.slice((page - 1) * limit, page * limit), total: sorted.length };
   }
@@ -45,6 +47,14 @@ export default class ItemRepositoryMemory implements ItemRepository {
 
   async isUsedInMeals(itemId: number): Promise<boolean> {
     return [...this.mealCountsByUserId.values()].some((mealCounts) => mealCounts.has(itemId));
+  }
+
+  markAsUsedInRecipe(itemId: number) {
+    this.itemIdsUsedInRecipes.add(itemId);
+  }
+
+  async isUsedInRecipes(itemId: number): Promise<boolean> {
+    return this.itemIdsUsedInRecipes.has(itemId);
   }
 
   async getMostUsedItems(userId: number, limit: number): Promise<ItemUsage[]> {
@@ -89,7 +99,8 @@ export default class ItemRepositoryMemory implements ItemRepository {
   }
 
   async deleteItem(itemId: number): Promise<void> {
-    if (await this.isUsedInMeals(itemId)) throw new ConflictError("Item is used in a meal");
+    if (await this.isUsedInMeals(itemId)) throw new ItemUsedInMealError();
+    if (await this.isUsedInRecipes(itemId)) throw new ItemUsedInRecipeError();
     this.items = this.items.filter((item) => item.getId() !== itemId);
   }
 }
@@ -107,23 +118,6 @@ const newestFirst: Comparator = (a, b) => b.getId()! - a.getId()!;
 function compareBy({ field, order }: ItemSort): Comparator {
   const direction = order === "asc" ? 1 : -1;
   return (a, b) => direction * FIELD_COMPARATORS[field](a, b) || newestFirst(a, b);
-}
-
-function compareText(a: string, b: string): number {
-  if (a === b) return 0;
-  return a < b ? -1 : 1;
-}
-
-function hasEveryWord(name: string, words: string[]): boolean {
-  const foldedName = foldCaseAndAccents(name);
-  return words.every((word) => foldedName.includes(word));
-}
-
-function foldCaseAndAccents(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 }
 
 function withId(item: Item, id: number): Item {
