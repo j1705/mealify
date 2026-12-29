@@ -3,13 +3,10 @@ import Meal from "../../../domain/entity/Meal";
 import { ItemReader } from "../../repository/ItemRepository";
 import MealRepository from "../../repository/MealRepository";
 import { MealTypeReader } from "../../repository/MealTypeRepository";
-import buildMealItems from "../../service/buildMealItems";
+import { RecipeReader } from "../../repository/RecipeRepository";
+import buildMealContents from "../../service/buildMealContents";
 import findVisibleMealType from "../../service/findVisibleMealType";
-import {
-  MealMutationOutput,
-  toMealItemsOutput,
-  toNutrientsOutput,
-} from "../../mapper/MealOutputMapper";
+import { MealMutationOutput, toMealContentsOutput } from "../../mapper/MealOutputMapper";
 import { MealInput } from "./MealInput";
 
 export default class CreateMealUseCase {
@@ -17,17 +14,23 @@ export default class CreateMealUseCase {
     readonly mealRepository: MealRepository,
     readonly itemReader: ItemReader,
     readonly mealTypeReader: MealTypeReader,
+    readonly recipeReader: RecipeReader,
     readonly clock: Clock,
   ) {}
 
   async execute(
     userId: number,
-    { mealTypeId, description, date, items }: MealInput,
+    { mealTypeId, description, date, ...contentsInput }: MealInput,
   ): Promise<MealMutationOutput> {
-    const mealItems = await buildMealItems(this.itemReader, items);
+    const contents = await buildMealContents(
+      this.itemReader,
+      this.recipeReader,
+      userId,
+      contentsInput,
+    );
     const mealType = await findVisibleMealType(this.mealTypeReader, userId, mealTypeId);
     const meal = Meal.create(
-      { userId, mealType, description, date, items: mealItems },
+      { userId, mealType, description, date, ...contents },
       this.clock.now(),
     );
     const { mealId } = await this.mealRepository.saveMeal(meal);
@@ -35,8 +38,7 @@ export default class CreateMealUseCase {
     return {
       message: "Meal created!",
       mealId,
-      ...toNutrientsOutput(meal),
-      items: toMealItemsOutput(meal),
+      ...toMealContentsOutput(meal),
     };
   }
 }

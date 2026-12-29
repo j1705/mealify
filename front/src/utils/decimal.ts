@@ -26,6 +26,12 @@ export function parseDecimal(text: string): number | null {
   return Number(text.replace(",", "."));
 }
 
+export const SMALLEST_DECIMAL = 1 / FRACTION_SCALE;
+
+export function roundDecimal(value: number): number {
+  return Math.round(value * FRACTION_SCALE) / FRACTION_SCALE;
+}
+
 export function formatDecimal(value: number): string {
-  return String(Math.round(value * FRACTION_SCALE) / FRACTION_SCALE);
+  return String(roundDecimal(value));
 }

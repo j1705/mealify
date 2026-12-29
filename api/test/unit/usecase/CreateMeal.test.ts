@@ -7,7 +7,7 @@ import {
   MealTypeNotFoundError,
   ValidationError,
 } from "../../../src/domain/error/DomainError";
-import { createItemReaderWithFood } from "./mealFixtures";
+import { createItemReaderWithFood, noRecipes } from "./mealFixtures";
 import FixedClock from "../../doubles/FixedClock";
 
 const now = new Date("2026-11-22T12:00:00.000Z");
@@ -31,6 +31,7 @@ describe("CreateMealUseCase", () => {
       mealRepository,
       fixtures.itemReader,
       mealTypeRepository,
+      noRecipes,
       new FixedClock(now),
     );
   });

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import table from "../ui/Table.module.css";
 import styles from "./MealsTable.module.css";
 import type { Meal } from "../../types/Meal";
-import { itemCountLabel } from "../../utils/nutrition";
+import { itemCountLabel, recipeCountLabel } from "../../utils/nutrition";
 import { formatShortDayBR } from "../../utils/date";
 import { EditIcon, TrashIcon } from "../ui/icons";
 import { FiberCell, FiberHeader } from "../ui/FiberCell";
@@ -47,7 +47,7 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
                 {Math.round(meal.calories)}
                 <span className={table.cardOnly}>kcal</span>
                 <span className={[table.cardOnly, table.kcalNote].join(" ")}>
-                  {itemCountLabel(meal.items.length)}
+                  {contentsLabel(meal)}
                 </span>
               </td>
               <MacroCells macronutrients={meal.macronutrients} />
@@ -77,4 +77,11 @@ export default function MealsTable({ meals, onDelete }: MealsTableProps) {
       </table>
     </div>
   );
+}
+
+function contentsLabel({ items, recipes }: Meal): string {
+  const counts = [];
+  if (items.length > 0) counts.push(itemCountLabel(items.length));
+  if (recipes.length > 0) counts.push(recipeCountLabel(recipes.length));
+  return counts.join(" e ");
 }

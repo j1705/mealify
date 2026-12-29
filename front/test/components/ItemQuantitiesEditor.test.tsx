@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import ItemQuantitiesEditor from "../../src/components/items/ItemQuantitiesEditor";
 import { listItems } from "../../src/services/itemService";
@@ -15,9 +16,12 @@ const rice: Item = {
   fiber: 1.6,
 };
 
-function renderEditor() {
-  render(
+function EditorWithSearch() {
+  const [search, setSearch] = useState("");
+  return (
     <ItemQuantitiesEditor
+      search={search}
+      onSearchChange={setSearch}
       itemsById={new Map([[rice.id, rice]])}
       missingIds={new Set()}
       onItemPicked={vi.fn()}
@@ -25,8 +29,12 @@ function renderEditor() {
       onChange={vi.fn()}
       emptyDescription="Add the items."
       newItemDescription="It joins the list."
-    />,
+    />
   );
+}
+
+function renderEditor() {
+  render(<EditorWithSearch />);
 }
 
 function foundItems(...data: Item[]) {

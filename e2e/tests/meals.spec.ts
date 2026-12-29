@@ -13,7 +13,7 @@ test.describe("Meals", () => {
     await dinner.click();
     await expect(dinner).toHaveAttribute("aria-checked", "true");
 
-    const search = page.getByPlaceholder("Buscar item...");
+    const search = page.getByPlaceholder("Buscar item ou receita...");
     await search.fill(`jalapeno ${data.suffix}`);
     await page.getByRole("button", { name: new RegExp(pepper) }).click();
     await search.fill(`egg ${data.suffix}`);
@@ -59,7 +59,7 @@ test.describe("Meals", () => {
 
     await page.goto("/meals/new");
     await expect(page.getByRole("radio", { name: "Almoço" })).toHaveAttribute("aria-checked", "true");
-    await page.getByPlaceholder("Buscar item...").fill(rice);
+    await page.getByPlaceholder("Buscar item ou receita...").fill(rice);
     await page.getByRole("button", { name: new RegExp(rice) }).click();
     await page.getByRole("button", { name: "Salvar" }).click();
 
@@ -85,7 +85,7 @@ test.describe("Meals", () => {
     await expect(postWorkout).toHaveAttribute("aria-checked", "true");
     await expect(newMealType).toBeHidden();
 
-    await page.getByPlaceholder("Buscar item...").fill(rice);
+    await page.getByPlaceholder("Buscar item ou receita...").fill(rice);
     await page.getByRole("button", { name: new RegExp(rice) }).click();
     await page.getByRole("button", { name: "Salvar" }).click();
 
@@ -230,10 +230,10 @@ test.describe("Meals", () => {
     );
 
     await page.goto("/meals/new");
-    await page.getByPlaceholder("Buscar item...").fill(data.suffix);
+    await page.getByPlaceholder("Buscar item ou receita...").fill(data.suffix);
     const moreResults = page.getByText("Mostrando 20 de 101 itens. Digite mais para refinar a busca.");
     await expect(moreResults).toBeVisible();
-    await page.getByPlaceholder("Buscar item...").fill(`tapioca ${data.suffix}`);
+    await page.getByPlaceholder("Buscar item ou receita...").fill(`tapioca ${data.suffix}`);
     await expect(moreResults).toBeHidden();
     await page.getByRole("button", { name: new RegExp(target) }).click();
 
@@ -248,7 +248,7 @@ test.describe("Meals", () => {
     await data.createItem({ name: rawRice, unit: "g", calories: 358, protein: 7.2, carbohydrate: 78.8, fat: 0.3 });
 
     await page.goto("/meals/new");
-    await page.getByPlaceholder("Buscar item...").fill(`arroz cozido ${data.suffix}`);
+    await page.getByPlaceholder("Buscar item ou receita...").fill(`arroz cozido ${data.suffix}`);
     await expect(page.getByRole("button", { name: rawRice })).toHaveCount(0);
     await page.getByRole("button", { name: cookedRice }).click();
 
@@ -261,7 +261,7 @@ test.describe("Meals", () => {
     await page.getByRole("radio", { name: "Ceia" }).click();
     await page.getByLabel("Descrição").fill(`Snack ${data.suffix}`);
 
-    const search = page.getByPlaceholder("Buscar item...");
+    const search = page.getByPlaceholder("Buscar item ou receita...");
     await search.fill(name);
     await page.getByRole("button", { name: `Cadastrar "${name}"` }).click();
     const dialog = page.getByRole("dialog", { name: "Novo item" });

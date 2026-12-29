@@ -16,6 +16,7 @@ import HttpServer from "../http/HttpServer";
 import RequestAuthenticator from "../http/RequestAuthenticator";
 import { isResourceId } from "../http/resourceId";
 import validateItemQuantities from "../http/validateItemQuantities";
+import validateMealRecipes from "../http/validateMealRecipes";
 
 export default class MealController {
   constructor(
@@ -98,7 +99,8 @@ export default class MealController {
 }
 
 function validateMealBody(body: unknown): asserts body is MealInput {
-  const { mealTypeId, items } = (body ?? {}) as Partial<Record<keyof MealInput, unknown>>;
+  const { mealTypeId, items, recipes } = (body ?? {}) as Partial<Record<keyof MealInput, unknown>>;
   validateItemQuantities(items);
+  if (recipes !== undefined) validateMealRecipes(recipes);
   if (!isResourceId(mealTypeId)) throw new BadRequestError("Invalid meal type id");
 }

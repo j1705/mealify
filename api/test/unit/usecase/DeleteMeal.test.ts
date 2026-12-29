@@ -5,7 +5,7 @@ import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal"
 import DeleteMealUseCase from "../../../src/application/usecase/meal/DeleteMeal";
 import { MealNotFoundError } from "../../../src/domain/error/DomainError";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
-import { createItemRepositoryWithFood } from "./mealFixtures";
+import { createItemRepositoryWithFood, noRecipes } from "./mealFixtures";
 
 const USER_ID = 1;
 const OTHER_USER_ID = 2;
@@ -22,6 +22,7 @@ describe("DeleteMealUseCase", () => {
       mealRepository,
       itemRepository,
       new MealTypeRepositoryMemory(),
+      noRecipes,
       new SystemClock(),
     ).execute(USER_ID, {
       date: "2026-11-06",

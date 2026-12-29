@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import MealsTable from "../../src/components/meals/MealsTable";
 import type { Meal } from "../../src/types/Meal";
+import { beansInMeal } from "../recipeFixtures";
 
 const lunch: Meal = {
   id: 7,
@@ -13,6 +14,7 @@ const lunch: Meal = {
   calories: 450,
   macronutrients: { protein: 30, carbohydrate: 40, fat: 10 },
   fiber: { amount: 12.6, itemsWithoutData: 1 },
+  recipes: [],
   items: [
     {
       itemId: 1,
@@ -35,10 +37,10 @@ const lunch: Meal = {
   ],
 };
 
-function renderTable(onDelete = vi.fn()) {
+function renderTable(onDelete = vi.fn(), meal = lunch) {
   render(
     <MemoryRouter>
-      <MealsTable meals={[lunch]} onDelete={onDelete} />
+      <MealsTable meals={[meal]} onDelete={onDelete} />
     </MemoryRouter>,
   );
   return onDelete;
@@ -74,6 +76,15 @@ describe("MealsTable", () => {
     renderTable();
 
     expect(within(lunchRow()).getByText("2 itens")).toBeInTheDocument();
+  });
+
+  test.each([
+    [{ recipes: [beansInMeal] }, "2 itens e 1 receita"],
+    [{ items: [], recipes: [beansInMeal, beansInMeal] }, "2 receitas"],
+  ])("tells the recipes apart from the items", (contents, label) => {
+    renderTable(vi.fn(), { ...lunch, ...contents });
+
+    expect(within(lunchRow()).getByText(label)).toBeInTheDocument();
   });
 
   test("names every macronutrient cell in full", () => {

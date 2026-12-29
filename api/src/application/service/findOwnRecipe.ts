@@ -1,13 +1,13 @@
 import Recipe from "../../domain/entity/Recipe";
 import { RecipeNotFoundError } from "../../domain/error/DomainError";
-import RecipeRepository from "../repository/RecipeRepository";
+import { RecipeReader } from "../repository/RecipeRepository";
 
 export default async function findOwnRecipe(
-  recipeRepository: RecipeRepository,
+  recipeReader: RecipeReader,
   userId: number,
   recipeId: number,
 ): Promise<Recipe> {
-  const recipe = await recipeRepository.getRecipeById(userId, recipeId);
+  const recipe = await recipeReader.getRecipeById(userId, recipeId);
   if (!recipe) throw new RecipeNotFoundError();
   return recipe;
 }

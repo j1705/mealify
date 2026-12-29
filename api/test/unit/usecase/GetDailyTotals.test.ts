@@ -4,7 +4,7 @@ import GetDailyTotalsUseCase from "../../../src/application/usecase/meal/GetDail
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
 import FixedClock from "../../doubles/FixedClock";
-import { createItemReaderWithFood } from "./mealFixtures";
+import { createItemReaderWithFood, noRecipes } from "./mealFixtures";
 
 const USER_ID = 1;
 const OTHER_USER_ID = 2;
@@ -17,6 +17,7 @@ describe("GetDailyTotalsUseCase", () => {
       mealRepository,
       itemReader,
       new MealTypeRepositoryMemory(),
+      noRecipes,
       new FixedClock(new Date()),
     );
     await createMeal.execute(USER_ID, {

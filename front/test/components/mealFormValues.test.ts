@@ -15,6 +15,7 @@ describe("meal form values", () => {
       calories: 0,
       macronutrients: macros,
       fiber: { amount: null, itemsWithoutData: 1 },
+      recipes: [],
       items: [
         {
           itemId: 3,
@@ -33,6 +34,7 @@ describe("meal form values", () => {
       description: "",
       date: "2026-11-21",
       items: [{ itemId: 3, quantity: "150.5" }],
+      recipes: [],
     });
   });
 
@@ -46,6 +48,7 @@ describe("meal form values", () => {
           { itemId: 3, quantity: "150,5" },
           { itemId: 4, quantity: "2" },
         ],
+        recipes: [],
       }).items,
     ).toEqual([
       { itemId: 3, quantity: 150.5 },
@@ -55,7 +58,8 @@ describe("meal form values", () => {
 
   test("send the chosen meal type", () => {
     expect(
-      toMealInput({ mealTypeId: 5, description: "", date: "2026-11-21", items: [] }).mealTypeId,
+      toMealInput({ mealTypeId: 5, description: "", date: "2026-11-21", items: [], recipes: [] })
+        .mealTypeId,
     ).toBe(5);
   });
 

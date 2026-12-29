@@ -1,4 +1,5 @@
 import { ItemReader } from "../../../src/application/repository/ItemRepository";
+import { RecipeReader } from "../../../src/application/repository/RecipeRepository";
 import Item from "../../../src/domain/entity/Item";
 import ItemRepositoryMemory from "../../doubles/ItemRepositoryMemory";
 
@@ -12,6 +13,8 @@ const rice = {
   fiber: 1.6,
 };
 const egg = { name: "Egg", unit: "unit", calories: 70, carbohydrate: 0.6, protein: 6, fat: 5 };
+
+export const noRecipes: RecipeReader = { getRecipeById: async () => null };
 
 export async function createItemRepositoryWithFood() {
   const itemRepository = new ItemRepositoryMemory();

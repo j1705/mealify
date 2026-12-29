@@ -1,7 +1,8 @@
+import { useMemo, useState } from "react";
 import styles from "./RecipeForm.module.css";
 import { parseServings, perServing, type RecipeFormValues } from "./recipeFormValues";
 import ItemQuantitiesEditor from "../items/ItemQuantitiesEditor";
-import { validateItemQuantities } from "../items/itemQuantityDraft";
+import { toItemQuantity, validateItemQuantities } from "../items/itemQuantityDraft";
 import Alert from "../ui/Alert";
 import Button from "../ui/Button";
 import Field from "../ui/Field";
@@ -10,7 +11,7 @@ import NutritionSummary from "../ui/NutritionSummary";
 import { decimalInputProps } from "../ui/decimalInputProps";
 import { useFormValidation, type FieldErrors } from "../../hooks/useFormValidation";
 import { useItemQuantities } from "../../hooks/useItemQuantities";
-import { formatKcal } from "../../utils/nutrition";
+import { formatKcal, servingsUnit } from "../../utils/nutrition";
 import { NAME_MAX_LENGTH, validateName } from "../../utils/validation";
 
 type RecipeFormProps = {
@@ -48,7 +49,9 @@ export default function RecipeForm({
     validate,
     onSubmit,
   });
-  const { itemsById, missingIds, remember, totals, fiber } = useItemQuantities(values.items);
+  const [itemSearch, setItemSearch] = useState("");
+  const quantities = useMemo(() => values.items.map(toItemQuantity), [values.items]);
+  const { itemsById, missingIds, remember, totals, fiber } = useItemQuantities(quantities);
   const servings = parseServings(values.servings) || SINGLE_SERVING;
   const serving = perServing({ totals, fiber }, servings);
 
@@ -76,7 +79,7 @@ export default function RecipeForm({
           <Input
             id="recipe-servings"
             {...decimalInputProps(values.servings, (text) => update("servings", text))}
-            adornment={servings === SINGLE_SERVING ? "porção" : "porções"}
+            adornment={servingsUnit(servings)}
             invalid={!!errors.servings}
           />
         </Field>
@@ -86,6 +89,8 @@ export default function RecipeForm({
         <span className={styles.sectionTitle}>Itens da receita</span>
 
         <ItemQuantitiesEditor
+          search={itemSearch}
+          onSearchChange={setItemSearch}
           itemsById={itemsById}
           missingIds={missingIds}
           onItemPicked={remember}

@@ -3,6 +3,7 @@ import { steppingCreationTimes } from "../doubles/steppingCreationTimes";
 import Item from "../../src/domain/entity/Item";
 import Meal, { CreateMealProps } from "../../src/domain/entity/Meal";
 import MealItem from "../../src/domain/entity/MealItem";
+import MealRecipe, { MealRecipeProps } from "../../src/domain/entity/MealRecipe";
 import MealType from "../../src/domain/entity/MealType";
 import { MealNotFoundError } from "../../src/domain/error/DomainError";
 
@@ -12,6 +13,8 @@ export type MealRepositoryHarness = {
   lunchMealType: MealType;
   dinnerMealType: MealType;
   createUser(): Promise<number>;
+  createRecipe(userId: number, name: string): Promise<number>;
+  deleteRecipe(userId: number, recipeId: number): Promise<void>;
   dispose(createdMealIds: number[]): Promise<void>;
 };
 
@@ -29,6 +32,7 @@ const DAY_BEFORE_RANGE = "2997-10-05";
 const DAY_AFTER_RANGE = "2997-10-09";
 const DAY_WITH_PARTIAL_FIBER = "2997-11-03";
 const DAY_WITH_UNKNOWN_FIBER = "2997-11-04";
+const DAY_WITH_RECIPES = "2997-11-05";
 
 export function describeMealRepositoryContract(
   createHarness: () => Promise<MealRepositoryHarness>,
@@ -151,6 +155,130 @@ export function describeMealRepositoryContract(
       const totals = await repository.getDailyTotals(ownerId, date);
 
       expect(totals.fiber).toEqual({ amount: null, itemsWithoutData: 1 });
+    });
+
+    describe("with recipes", () => {
+      let recipeId: number;
+
+      beforeAll(async () => {
+        recipeId = await harness.createRecipe(ownerId, "Sandwich");
+      });
+
+      function block(quantities: number[], overrides: Partial<MealRecipeProps> = {}) {
+        return new MealRecipe({
+          recipeId,
+          name: "Sandwich",
+          portions: 1,
+          customized: false,
+          items: quantities.map((quantity) => MealItem.create(harness.persistedItem, quantity)),
+          ...overrides,
+        });
+      }
+
+      const quantitiesOf = (holder: Meal | MealRecipe) =>
+        holder.getItems().map((item) => item.getQuantity());
+
+      async function read(mealId: number) {
+        return (await repository.getMealById(ownerId, mealId))!;
+      }
+
+      test("Should read back each recipe with its own items, apart from the loose ones", async () => {
+        const mealId = await save({
+          items: [MealItem.create(harness.persistedItem, 10)],
+          recipes: [
+            block([20, 30]),
+            block([40], { name: "Old name", portions: 0.33, customized: true }),
+          ],
+        });
+
+        const meal = await read(mealId);
+
+        expect(quantitiesOf(meal)).toEqual([10]);
+        const [first, second] = meal.getRecipes() as [MealRecipe, MealRecipe];
+        expect(quantitiesOf(first)).toEqual([20, 30]);
+        expect(quantitiesOf(second)).toEqual([40]);
+        expect(first.getRecipeId()).toBe(recipeId);
+        expect([first.getName(), first.getPortions(), first.isCustomized()]).toEqual([
+          "Sandwich",
+          1,
+          false,
+        ]);
+        expect([second.getName(), second.getPortions(), second.isCustomized()]).toEqual([
+          "Old name",
+          0.33,
+          true,
+        ]);
+        expect(meal.getCalories()).toBeCloseTo(130);
+      });
+
+      test("Should keep the order of many recipes and items", async () => {
+        const quantities = Array.from({ length: 12 }, (_, index) => index + 1);
+        const mealId = await save({
+          items: [],
+          recipes: quantities.map((quantity) => block([quantity, quantity + 100])),
+        });
+
+        expect((await read(mealId)).getRecipes().map(quantitiesOf)).toEqual(
+          quantities.map((quantity) => [quantity, quantity + 100]),
+        );
+      });
+
+      test("Should replace the recipes on update", async () => {
+        const mealId = await save({ recipes: [block([20]), block([30])] });
+
+        await repository.updateMeal(
+          (await read(mealId)).update(mealProps({ items: [], recipes: [block([50, 60])] })),
+        );
+
+        const updated = await read(mealId);
+        expect(quantitiesOf(updated)).toEqual([]);
+        expect(updated.getRecipes().map(quantitiesOf)).toEqual([[50, 60]]);
+      });
+
+      test("Should remove the recipes on update", async () => {
+        const mealId = await save({ recipes: [block([20])] });
+
+        await repository.updateMeal((await read(mealId)).update(mealProps({ recipes: [] })));
+
+        const updated = await read(mealId);
+        expect(updated.getRecipes()).toEqual([]);
+        expect(quantitiesOf(updated)).toEqual([150]);
+      });
+
+      test("Should count the items of the recipes in the totals of the day", async () => {
+        await save({
+          date: DAY_WITH_RECIPES,
+          items: [MealItem.create(itemWithFiber(2), 100)],
+          recipes: [
+            block([], {
+              items: [
+                MealItem.create(itemWithFiber(2), 50),
+                MealItem.create(itemWithFiber(null), 50),
+              ],
+            }),
+          ],
+        });
+
+        const totals = await repository.getDailyTotals(ownerId, DAY_WITH_RECIPES);
+
+        expect(totals.mealCount).toBe(1);
+        expect(totals.calories).toBeCloseTo(260);
+        expect(totals.fiber).toEqual({ amount: 3, itemsWithoutData: 1 });
+      });
+
+      test("Should keep the recipe of a meal after the recipe is deleted", async () => {
+        const deletedId = await harness.createRecipe(ownerId, "Short-lived");
+        const mealId = await save({
+          recipes: [block([20], { recipeId: deletedId, name: "Short-lived" })],
+        });
+
+        await harness.deleteRecipe(ownerId, deletedId);
+
+        const [kept] = (await read(mealId)).getRecipes() as [MealRecipe];
+        expect(kept.getRecipeId()).toBeNull();
+        expect(kept.getName()).toBe("Short-lived");
+        expect(quantitiesOf(kept)).toEqual([20]);
+      });
     });
 
     test("Should return null for an unknown id", async () => {
@@ -416,6 +544,7 @@ function ownedBy(userId: number, meal: Meal): Meal {
     description: meal.getDescription(),
     date: meal.getDate(),
     items: meal.getItems(),
+    recipes: meal.getRecipes(),
     calories: meal.getCalories(),
     ...meal.getMacronutrients(),
     createdAt: meal.getCreatedAt(),

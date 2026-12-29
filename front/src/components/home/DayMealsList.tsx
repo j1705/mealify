@@ -4,9 +4,9 @@ import styles from "./DayMealsList.module.css";
 import Button from "../ui/Button";
 import EmptyState from "../ui/EmptyState";
 import { ChevronRightIcon, MealsIcon, PlusIcon } from "../ui/icons";
-import type { Meal } from "../../types/Meal";
+import type { Meal, MealItem, MealRecipe } from "../../types/Meal";
 import { formatFiber } from "../../utils/fiber";
-import { formatGrams, formatKcal, unitLabel } from "../../utils/nutrition";
+import { formatGrams, formatKcal, servingsLabel, unitLabel } from "../../utils/nutrition";
 
 type DayMealsListProps = {
   meals: Meal[];
@@ -68,11 +68,10 @@ export default function DayMealsList({ meals, date, isToday }: DayMealsListProps
               <div id={detailsId} className={styles.details}>
                 <ul className={styles.items}>
                   {meal.items.map((item) => (
-                    <li key={item.itemId} className={styles.item}>
-                      <span className={styles.itemName}>{item.name}</span>
-                      <span>{`${item.quantity} ${unitLabel(item.unit)}`}</span>
-                      <span>{formatKcal(item.calories)}</span>
-                    </li>
+                    <DayMealItem key={item.itemId} item={item} />
+                  ))}
+                  {meal.recipes.map((recipe, index) => (
+                    <DayMealRecipe key={index} recipe={recipe} />
                   ))}
                 </ul>
                 <div className={styles.macros}>
@@ -95,5 +94,46 @@ export default function DayMealsList({ meals, date, isToday }: DayMealsListProps
         );
       })}
     </ul>
+  );
+}
+
+function DayMealItem({ item }: { item: MealItem }) {
+  return (
+    <li className={styles.item}>
+      <span className={styles.itemName}>{item.name}</span>
+      <span>{`${item.quantity} ${unitLabel(item.unit)}`}</span>
+      <span>{formatKcal(item.calories)}</span>
+    </li>
+  );
+}
+
+function DayMealRecipe({ recipe }: { recipe: MealRecipe }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li>
+      <button
+        type="button"
+        className={[styles.item, styles.recipe].join(" ")}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className={styles.recipeName}>
+          <ChevronRightIcon
+            size={12}
+            className={[styles.chevron, open ? styles.chevronOpen : ""].join(" ")}
+          />
+          {recipe.name}
+        </span>
+        <span>{servingsLabel(recipe.portions)}</span>
+        <span>{formatKcal(recipe.calories)}</span>
+      </button>
+      {open && (
+        <ul className={[styles.items, styles.recipeItems].join(" ")}>
+          {recipe.items.map((item) => (
+            <DayMealItem key={item.itemId} item={item} />
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }

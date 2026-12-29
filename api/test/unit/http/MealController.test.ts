@@ -105,6 +105,34 @@ describe("MealController", () => {
       },
     );
 
+    const recipe = { recipeId: 9, name: "Toast", portions: 1, customized: false, items: [] };
+
+    test.each([
+      ["test", "Recipes must be an array"],
+      [null, "Recipes must be an array"],
+      [[null], "Invalid recipe id"],
+      [[{ ...recipe, recipeId: "9" }], "Invalid recipe id"],
+      [[{ ...recipe, recipeId: undefined }], "Invalid recipe id"],
+      [[{ ...recipe, name: 1 }], "Invalid recipe name"],
+      [[{ ...recipe, portions: "1" }], "Invalid recipe portions"],
+      [[{ ...recipe, customized: undefined }], "Invalid recipe customization"],
+      [[{ ...recipe, items: undefined }], "Items must be an array"],
+      [[{ ...recipe, items: [{ itemId: 0, quantity: 1 }] }], "Invalid item id"],
+    ])("Should reject the recipes %j", async (recipes, message) => {
+      await expect(route(key)(params, { ...validBody, recipes }, {})).rejects.toThrow(
+        new BadRequestError(message),
+      );
+      expect(useCases[useCase].execute).not.toHaveBeenCalled();
+    });
+
+    test("Should accept recipes, including one that was deleted", async () => {
+      const recipes = [recipe, { ...recipe, recipeId: null }];
+
+      await route(key)(params, { ...validBody, recipes }, {});
+
+      expect(useCases[useCase].execute).toHaveBeenCalledTimes(1);
+    });
+
     test.each([[undefined], [null], ["3"], [0], [1.5], [2147483648]])(
       "Should reject an invalid meal type id: %p",
       async (mealTypeId) => {

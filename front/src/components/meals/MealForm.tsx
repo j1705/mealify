@@ -1,13 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import styles from "./MealForm.module.css";
-import type { MealFormValues } from "./mealFormValues";
+import { allItemQuantities, validateMealContents, type MealFormValues } from "./mealFormValues";
 import Field from "../ui/Field";
 import Input from "../ui/Input";
 import Textarea from "../ui/Textarea";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
-import ItemQuantitiesEditor from "../items/ItemQuantitiesEditor";
-import { validateItemQuantities } from "../items/itemQuantityDraft";
+import MealContentsEditor from "./MealContentsEditor";
 import NutritionSummary from "../ui/NutritionSummary";
 import MealTypePicker from "./MealTypePicker";
 import type { MealType } from "../../types/MealType";
@@ -35,7 +34,7 @@ function validate(values: MealFormValues): FieldErrors<MealFormValues> {
   if (!values.date) {
     errors.date = "Selecione a data.";
   }
-  const itemsError = validateItemQuantities(values.items);
+  const itemsError = validateMealContents(values);
   if (itemsError) errors.items = itemsError;
   return errors;
 }
@@ -67,7 +66,9 @@ export default function MealForm({
         latestUpdate.current("mealTypeId", mealType.id);
       }
     : undefined;
-  const { itemsById, missingIds, remember, totals, fiber } = useItemQuantities(values.items);
+  const { items, recipes } = values;
+  const quantities = useMemo(() => allItemQuantities({ items, recipes }), [items, recipes]);
+  const { itemsById, missingIds, remember, totals, fiber } = useItemQuantities(quantities);
 
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
@@ -122,15 +123,15 @@ export default function MealForm({
       <div className={styles.section}>
         <span className={styles.sectionTitle}>Itens da refeição</span>
 
-        <ItemQuantitiesEditor
+        <MealContentsEditor
           itemsById={itemsById}
           missingIds={missingIds}
           onItemPicked={remember}
-          value={values.items}
-          onChange={(items) => update("items", items)}
+          items={items}
+          onItemsChange={(next) => update("items", next)}
+          recipes={recipes}
+          onRecipesChange={(next) => update("recipes", next)}
           highlightInvalidQuantities={submitted}
-          emptyDescription="Busque acima e adicione os itens desta refeição."
-          newItemDescription="Depois de criado, ele entra nesta refeição."
         />
         {errors.items && <Alert variant="warning">{errors.items}</Alert>}
         <NutritionSummary title="Total da refeição" totals={totals} fiber={fiber} />

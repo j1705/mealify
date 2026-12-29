@@ -8,7 +8,7 @@ import SystemClock from "../../../src/infra/clock/SystemClock";
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import GetMealsUseCase from "../../../src/application/usecase/meal/GetMeals";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
-import { createItemRepositoryWithFood } from "./mealFixtures";
+import { createItemRepositoryWithFood, noRecipes } from "./mealFixtures";
 
 const USER_ID = 1;
 const OTHER_USER_ID = 2;
@@ -25,6 +25,7 @@ describe("GetMealsUseCase", () => {
       mealRepository,
       itemRepository,
       new MealTypeRepositoryMemory(),
+      noRecipes,
       new SystemClock(),
     );
     await createMeal.execute(USER_ID, {
@@ -88,6 +89,7 @@ describe("GetMealsUseCase", () => {
       "Almoço",
     ]);
     expect(output.data[1]).toEqual({
+      recipes: [],
       id: 2,
       mealType: { id: DINNER_MEAL_TYPE_ID, name: "Jantar" },
       description: "Eggs",
@@ -118,6 +120,7 @@ describe("GetMealsUseCase", () => {
       mealRepository,
       itemRepository,
       new MealTypeRepositoryMemory(),
+      noRecipes,
       new SystemClock(),
     ).execute(USER_ID, {
       date: "2026-11-01",
@@ -128,6 +131,7 @@ describe("GetMealsUseCase", () => {
       mealRepository,
       itemRepository,
       new MealTypeRepositoryMemory(),
+      noRecipes,
       new SystemClock(),
     ).execute(USER_ID, {
       date: "2026-11-07",

@@ -4,7 +4,7 @@ import GetDailyTotalsInRangeUseCase from "../../../src/application/usecase/meal/
 import CreateMealUseCase from "../../../src/application/usecase/meal/CreateMeal";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
 import FixedClock from "../../doubles/FixedClock";
-import { createItemReaderWithFood } from "./mealFixtures";
+import { createItemReaderWithFood, noRecipes } from "./mealFixtures";
 
 const USER_ID = 1;
 
@@ -16,6 +16,7 @@ describe("GetDailyTotalsInRangeUseCase", () => {
       mealRepository,
       itemReader,
       new MealTypeRepositoryMemory(),
+      noRecipes,
       new FixedClock(new Date()),
     );
     await createMeal.execute(USER_ID, {

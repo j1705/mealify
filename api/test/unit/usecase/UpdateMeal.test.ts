@@ -9,7 +9,7 @@ import {
   MealTypeNotFoundError,
 } from "../../../src/domain/error/DomainError";
 import MealRepositoryMemory from "../../doubles/MealRepositoryMemory";
-import { createItemReaderWithFood } from "./mealFixtures";
+import { createItemReaderWithFood, noRecipes } from "./mealFixtures";
 
 const USER_ID = 1;
 const OTHER_USER_ID = 2;
@@ -32,9 +32,15 @@ describe("UpdateMealUseCase", () => {
       mealRepository,
       fixtures.itemReader,
       mealTypeRepository,
+      noRecipes,
       new SystemClock(),
     );
-    updateMeal = new UpdateMealUseCase(mealRepository, fixtures.itemReader, mealTypeRepository);
+    updateMeal = new UpdateMealUseCase(
+      mealRepository,
+      fixtures.itemReader,
+      mealTypeRepository,
+      noRecipes,
+    );
     ({ mealId: lunchId } = await createMeal.execute(USER_ID, {
       date: "2026-11-06",
       mealTypeId: LUNCH_MEAL_TYPE_ID,

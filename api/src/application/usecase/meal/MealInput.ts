@@ -1,8 +1,9 @@
-import { ItemQuantityInput } from "../../service/findItemsWithQuantity";
+import { MealContentsInput } from "../../service/buildMealContents";
 
-export type MealInput = {
+export type { MealRecipeInput } from "../../service/buildMealContents";
+
+export type MealInput = MealContentsInput & {
   mealTypeId: number;
   description?: string;
   date: string;
-  items: ItemQuantityInput[];
 };

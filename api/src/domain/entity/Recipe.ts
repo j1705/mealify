@@ -1,6 +1,5 @@
 import { ValidationError } from "../error/DomainError";
-import { Nutrients } from "../service/calculateNutrients";
-import totalFiber, { FiberTotal } from "../service/totalFiber";
+import totalNutrients, { TotalNutrients } from "../service/totalNutrients";
 import Name from "../vo/Name";
 import Servings from "../vo/Servings";
 import RecipeItem from "./RecipeItem";
@@ -17,8 +16,6 @@ export type RecipeProps = {
 export type RecipeChanges = Pick<RecipeProps, "name" | "servings" | "items">;
 
 export type CreateRecipeProps = RecipeChanges & Pick<RecipeProps, "userId">;
-
-export type NutrientsPerServing = Nutrients & { fiber: FiberTotal };
 
 export default class Recipe {
   private id: number | undefined;
@@ -73,17 +70,16 @@ export default class Recipe {
     return this.items;
   }
 
-  getNutrientsPerServing(): NutrientsPerServing {
-    const nutrients = this.items.map((item) => item.getNutrients());
+  getNutrientsPerServing(): TotalNutrients {
+    const { calories, carbohydrate, protein, fat, fiber } = totalNutrients(
+      this.items.map((item) => item.getNutrients()),
+    );
     const perServing = (amount: number) => amount / this.getServings();
-    const total = (nutrient: keyof Nutrients) =>
-      nutrients.reduce((sum, itemNutrients) => sum + itemNutrients[nutrient], 0);
-    const fiber = totalFiber(nutrients.map((itemNutrients) => itemNutrients.fiber));
     return {
-      calories: perServing(total("calories")),
-      carbohydrate: perServing(total("carbohydrate")),
-      protein: perServing(total("protein")),
-      fat: perServing(total("fat")),
+      calories: perServing(calories),
+      carbohydrate: perServing(carbohydrate),
+      protein: perServing(protein),
+      fat: perServing(fat),
       fiber: { ...fiber, amount: fiber.amount === null ? null : perServing(fiber.amount) },
     };
   }

@@ -13,7 +13,7 @@ import { todayISODate } from "../../utils/date";
 import { suggestSystemMealType } from "../../utils/mealTypeSuggestion";
 
 function emptyMealOn(date: string): MealFormValues {
-  return { mealTypeId: null, description: "", date, items: [] };
+  return { mealTypeId: null, description: "", date, items: [], recipes: [] };
 }
 
 export default function MealCreatePage() {

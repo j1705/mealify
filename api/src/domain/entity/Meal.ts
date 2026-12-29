@@ -1,12 +1,14 @@
 import { ValidationError } from "../error/DomainError";
 import { Nutrients } from "../service/calculateNutrients";
 import totalFiber from "../service/totalFiber";
+import totalNutrients from "../service/totalNutrients";
 import Calories from "../vo/Calories";
 import Description from "../vo/Description";
 import Macronutrients from "../vo/Macronutrients";
 import MealDate from "../vo/MealDate";
 import MealTypeName from "../vo/MealTypeName";
 import MealItem from "./MealItem";
+import MealRecipe from "./MealRecipe";
 import MealType from "./MealType";
 
 export type MealTypeSummary = { id: number; name: string };
@@ -18,10 +20,11 @@ export type MealProps = Nutrients & {
   description: string | null;
   date: string;
   items: MealItem[];
+  recipes?: MealRecipe[];
   createdAt: Date;
 };
 
-export type MealChanges = Pick<MealProps, "date" | "items"> & {
+export type MealChanges = Pick<MealProps, "date" | "items" | "recipes"> & {
   mealType: MealType;
   description?: string | null | undefined;
 };
@@ -36,6 +39,7 @@ export default class Meal {
   private description: Description | null;
   private date: MealDate;
   private items: MealItem[];
+  private recipes: MealRecipe[];
   private calories: Calories;
   private macronutrients: Macronutrients;
   private createdAt: Date;
@@ -47,6 +51,7 @@ export default class Meal {
     description,
     date,
     items,
+    recipes = [],
     calories,
     carbohydrate,
     protein,
@@ -60,6 +65,7 @@ export default class Meal {
     this.description = description ? new Description(description) : null;
     this.date = new MealDate(date);
     this.items = items;
+    this.recipes = recipes;
     this.calories = new Calories(calories);
     this.macronutrients = new Macronutrients({ carbohydrate, protein, fat });
     this.createdAt = createdAt;
@@ -76,27 +82,31 @@ export default class Meal {
 
   private static build({
     items,
+    recipes = [],
     description,
     mealType,
     ...props
   }: CreateMealProps & Pick<MealProps, "id" | "createdAt">) {
-    if (items.length === 0) throw new ValidationError("Meal must have at least one item");
+    const allItems = everyItem(items, recipes);
+    if (allItems.length === 0) throw new ValidationError("Meal must have at least one item");
     const mealTypeId = mealType.getId();
     if (mealTypeId === undefined)
       throw new ValidationError("Meal type must be persisted before use");
     if (!mealType.isVisibleTo(props.userId))
       throw new ValidationError("Meal type must be visible to the meal owner");
-    const total = (getValue: (item: MealItem) => number) =>
-      items.reduce((sum, item) => sum + getValue(item), 0);
+    const { calories, carbohydrate, protein, fat } = totalNutrients(
+      allItems.map((item) => item.getNutrients()),
+    );
     return new Meal({
       ...props,
       mealType: { id: mealTypeId, name: mealType.getName() },
       description: description ?? null,
       items,
-      calories: total((item) => item.getCalories()),
-      carbohydrate: total((item) => item.getMacronutrients().carbohydrate),
-      protein: total((item) => item.getMacronutrients().protein),
-      fat: total((item) => item.getMacronutrients().fat),
+      recipes,
+      calories,
+      carbohydrate,
+      protein,
+      fat,
     });
   }
 
@@ -124,6 +134,14 @@ export default class Meal {
     return this.items;
   }
 
+  getRecipes() {
+    return this.recipes;
+  }
+
+  getAllItems() {
+    return everyItem(this.items, this.recipes);
+  }
+
   getCalories() {
     return this.calories.getValue();
   }
@@ -133,10 +151,14 @@ export default class Meal {
   }
 
   getFiber() {
-    return totalFiber(this.items.map((item) => item.getFiber()));
+    return totalFiber(this.getAllItems().map((item) => item.getFiber()));
   }
 
   getCreatedAt() {
     return this.createdAt;
   }
+}
+
+function everyItem(items: MealItem[], recipes: MealRecipe[]): MealItem[] {
+  return [...items, ...recipes.flatMap((recipe) => recipe.getItems())];
 }
