@@ -100,40 +100,29 @@
   background: var(--color-bg);
 }
 
-.quantityCell {
-  display: flex;
+.groupLabel {
+  padding: var(--space-2) var(--space-4) var(--space-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.groupLabel:not(:first-child) {
+  border-top: 1px solid var(--color-border);
+}
+
+.recipeName {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  overflow-wrap: anywhere;
 }
 
-.quantityInput {
-  width: 76px;
-  padding: 6px 8px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-sm);
-  text-align: right;
-}
-
-.quantityInput:focus {
-  outline: none;
-  border-color: var(--color-primary-500);
-  box-shadow: 0 0 0 3px var(--color-primary-50);
-}
-
-.quantityInputInvalid,
-.quantityInputInvalid:focus {
-  border-color: var(--color-error);
-}
-
-.quantityInputInvalid:focus {
-  box-shadow: 0 0 0 3px var(--color-error-bg);
-}
-
-.unitLabel {
-  font-size: var(--fs-xs);
-  color: var(--color-text-muted);
-  min-width: 40px;
+.recipeName svg {
+  flex-shrink: 0;
+  color: var(--color-primary-600);
 }
 
 @container item-quantities (max-width: 720px) {

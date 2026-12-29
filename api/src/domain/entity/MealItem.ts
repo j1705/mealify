@@ -84,4 +84,12 @@ export default class MealItem {
   getFiber() {
     return this.fiber.getValue();
   }
+
+  getNutrients(): ItemNutrients {
+    return {
+      calories: this.getCalories(),
+      ...this.getMacronutrients(),
+      fiber: this.getFiber(),
+    };
+  }
 }

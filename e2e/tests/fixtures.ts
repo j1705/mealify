@@ -57,6 +57,11 @@ class TestData {
     return (await response.json()).recipeId;
   }
 
+  async deleteRecipe(recipeId: number) {
+    const response = await this.api.delete(`/recipes/${recipeId}`);
+    expect(response.status(), await response.text()).toBe(200);
+  }
+
   private async deleteOwnRecipes() {
     const { data } = await (await this.api.get("/recipes?limit=100")).json();
     for (const { id } of data) await this.api.delete(`/recipes/${id}`);

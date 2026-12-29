@@ -18,7 +18,8 @@ const TRANSLATED_API_MESSAGES = new Map(
     "Meal type name must be at least 2 characters long.":
       "O tipo deve ter pelo menos 2 caracteres.",
     "Meal type name must not exceed 50 characters.": "O tipo deve ter no máximo 50 caracteres.",
-    "Meal must have at least one item": "A refeição precisa ter pelo menos um item.",
+    "Invalid portions": "As porções de cada receita devem ser maiores que 0.",
+    "Meal must have at least one item": "A refeição precisa ter pelo menos um item ou receita.",
     "Invalid calories goal": "Meta de calorias inválida.",
     "Invalid protein goal": "Meta de proteínas inválida.",
     "Invalid carbohydrate goal": "Meta de carboidratos inválida.",

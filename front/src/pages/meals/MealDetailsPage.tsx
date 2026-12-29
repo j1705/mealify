@@ -99,7 +99,7 @@ export default function MealDetailsPage() {
       <div className={styles.sections}>
         <Card>
           <CardHeader title="Composição da refeição" />
-          <MealCompositionTable items={meal.items} />
+          <MealCompositionTable items={meal.items} recipes={meal.recipes} />
         </Card>
 
         {totals.calories > 0 && (

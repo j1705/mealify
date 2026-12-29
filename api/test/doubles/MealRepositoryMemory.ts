@@ -3,7 +3,8 @@ import MealRepository, {
   DatedDailyTotals,
 } from "../../src/application/repository/MealRepository";
 import { MealListQuery } from "../../src/application/query/MealListQuery";
-import Meal from "../../src/domain/entity/Meal";
+import Meal, { MealProps } from "../../src/domain/entity/Meal";
+import MealRecipe from "../../src/domain/entity/MealRecipe";
 import totalFiber from "../../src/domain/service/totalFiber";
 import { MealNotFoundError } from "../../src/domain/error/DomainError";
 
@@ -13,7 +14,7 @@ export default class MealRepositoryMemory implements MealRepository {
 
   async saveMeal(meal: Meal): Promise<{ mealId: number }> {
     const mealId = this.nextId++;
-    this.meals.push(withId(meal, mealId));
+    this.meals.push(copyOf(meal, { id: mealId }));
     return { mealId };
   }
 
@@ -42,7 +43,7 @@ export default class MealRepositoryMemory implements MealRepository {
       carbohydrate: total((meal) => meal.getMacronutrients().carbohydrate),
       protein: total((meal) => meal.getMacronutrients().protein),
       fat: total((meal) => meal.getMacronutrients().fat),
-      fiber: totalFiber(meals.flatMap((meal) => meal.getItems()).map((item) => item.getFiber())),
+      fiber: totalFiber(meals.flatMap((meal) => meal.getAllItems()).map((item) => item.getFiber())),
     };
   }
 
@@ -74,22 +75,44 @@ export default class MealRepositoryMemory implements MealRepository {
     );
   }
 
+  unlinkRecipe(recipeId: number) {
+    this.meals = this.meals.map((meal) =>
+      copyOf(meal, {
+        recipes: meal
+          .getRecipes()
+          .map((recipe) => (recipe.getRecipeId() === recipeId ? withoutLink(recipe) : recipe)),
+      }),
+    );
+  }
+
   private mealsOf(userId: number): Meal[] {
     return this.meals.filter((meal) => meal.getUserId() === userId);
   }
 }
 
-function withId(meal: Meal, id: number): Meal {
+function copyOf(meal: Meal, changes: Partial<MealProps>): Meal {
   return new Meal({
-    id,
+    id: meal.getId()!,
     userId: meal.getUserId(),
     mealType: meal.getMealType(),
     description: meal.getDescription(),
     date: meal.getDate(),
     items: meal.getItems(),
+    recipes: meal.getRecipes(),
     calories: meal.getCalories(),
     ...meal.getMacronutrients(),
     createdAt: meal.getCreatedAt(),
+    ...changes,
+  });
+}
+
+function withoutLink(recipe: MealRecipe): MealRecipe {
+  return new MealRecipe({
+    recipeId: null,
+    name: recipe.getName(),
+    portions: recipe.getPortions(),
+    customized: recipe.isCustomized(),
+    items: recipe.getItems(),
   });
 }
 

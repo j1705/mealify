@@ -1,4 +1,5 @@
 import type { Item } from "../src/types/Item";
+import type { MealRecipe } from "../src/types/Meal";
 import type { Recipe } from "../src/types/Recipe";
 
 export const beans: Item = {
@@ -20,6 +21,27 @@ export const beanPot: Recipe = {
     fiber: { amount: 12, itemsWithoutData: 0 },
   },
   items: [{ itemId: beans.id, name: "Beans", unit: "g", quantity: 1200 }],
+};
+
+export const beansInMeal: MealRecipe = {
+  recipeId: beanPot.id,
+  name: "Bean pot",
+  portions: 0.33,
+  customized: true,
+  calories: 40,
+  macronutrients: { protein: 2.5, carbohydrate: 7, fat: 0.3 },
+  fiber: { amount: 4, itemsWithoutData: 1 },
+  items: [
+    {
+      itemId: beans.id,
+      name: "Beans",
+      unit: "g",
+      quantity: 49.5,
+      calories: 39.6,
+      macronutrients: { protein: 2.5, carbohydrate: 6.9, fat: 0.2 },
+      fiber: 4,
+    },
+  ],
 };
 
 export function pageOf<T>(...data: T[]) {

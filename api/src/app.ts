@@ -100,10 +100,16 @@ export function buildApp(
   new MealController(
     httpServer,
     authenticator,
-    new CreateMealUseCase(mealRepository, itemRepository, mealTypeRepository, clock),
+    new CreateMealUseCase(
+      mealRepository,
+      itemRepository,
+      mealTypeRepository,
+      recipeRepository,
+      clock,
+    ),
     new GetMealsUseCase(mealRepository),
     new GetMealUseCase(mealRepository),
-    new UpdateMealUseCase(mealRepository, itemRepository, mealTypeRepository),
+    new UpdateMealUseCase(mealRepository, itemRepository, mealTypeRepository, recipeRepository),
     new DeleteMealUseCase(mealRepository),
     new GetDailyTotalsUseCase(mealRepository),
     new GetDailyTotalsInRangeUseCase(mealRepository),

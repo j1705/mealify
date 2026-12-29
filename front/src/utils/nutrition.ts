@@ -2,6 +2,7 @@ import type { Item } from "../types/Item";
 import type { Unit } from "../types/Nutrition";
 import type { ItemQuantity } from "../types/ItemQuantity";
 import { MACRO_SVG_COLORS } from "./colors";
+import { formatDecimal } from "./decimal";
 
 export const UNIT_LABELS: Record<Unit, string> = {
   g: "g",
@@ -58,8 +59,16 @@ export function itemCountLabel(count: number): string {
   return count === 1 ? "1 item" : `${count} itens`;
 }
 
+export function recipeCountLabel(count: number): string {
+  return count === 1 ? "1 receita" : `${count} receitas`;
+}
+
+export function servingsUnit(servings: number): string {
+  return servings === 1 ? "porção" : "porções";
+}
+
 export function servingsLabel(servings: number): string {
-  return servings === 1 ? "1 porção" : `${formatNumber(servings)} porções`;
+  return `${formatDecimal(servings)} ${servingsUnit(servings)}`;
 }
 
 export const KCAL_PER_GRAM = { protein: 4, carbohydrate: 4, fat: 9 };

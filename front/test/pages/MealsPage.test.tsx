@@ -22,6 +22,7 @@ const lunch: Meal = {
   macronutrients: { protein: 30, carbohydrate: 40, fat: 10 },
   fiber: { amount: 0, itemsWithoutData: 0 },
   items: [],
+  recipes: [],
 };
 
 function pageOf(meals: Meal[]): Paginated<Meal> {

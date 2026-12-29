@@ -7,11 +7,14 @@ import { createMealType, listMealTypes } from "../../src/services/mealTypeServic
 import type { Item } from "../../src/types/Item";
 import type { MealType } from "../../src/types/MealType";
 import { renderWithProviders } from "../renderWithProviders";
+import { listRecipes } from "../../src/services/recipeService";
+import { pageOf } from "../recipeFixtures";
 import { preWorkoutMealType, visibleMealTypes } from "../mealTypeFixtures";
 
 vi.mock("../../src/services/mealService");
 vi.mock("../../src/services/itemService");
 vi.mock("../../src/services/mealTypeService");
+vi.mock("../../src/services/recipeService");
 
 const LUNCH_TIME = new Date(2026, 10, 21, 12, 30);
 
@@ -26,6 +29,7 @@ describe("MealCreatePage", () => {
       pagination: { page: 1, limit: 8, total: 0, totalPages: 0 },
     });
     vi.mocked(listMealTypes).mockResolvedValue(visibleMealTypes);
+    vi.mocked(listRecipes).mockResolvedValue(pageOf());
   });
 
   afterEach(() => {
@@ -125,7 +129,7 @@ describe("MealCreatePage", () => {
     };
 
     async function openNewItem(name: string) {
-      const search = await screen.findByPlaceholderText("Buscar item...");
+      const search = await screen.findByPlaceholderText("Buscar item ou receita...");
       fireEvent.focus(search);
       fireEvent.change(search, { target: { value: name } });
       fireEvent.click(await screen.findByRole("button", { name: `Cadastrar "${name}"` }));
@@ -157,10 +161,10 @@ describe("MealCreatePage", () => {
         expect.objectContaining({ name: "Tapioca", calories: 240, carbohydrate: 60 }),
       );
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      expect(screen.getByPlaceholderText("Buscar item...")).toHaveValue("");
+      expect(screen.getByPlaceholderText("Buscar item ou receita...")).toHaveValue("");
       expect(description).toHaveValue("Breakfast");
       expect(createMeal).not.toHaveBeenCalled();
-      expect(screen.queryByText("Adicione pelo menos um item.")).not.toBeInTheDocument();
+      expect(screen.queryByText("Adicione pelo menos um item ou receita.")).not.toBeInTheDocument();
     });
 
     test("shows why the item was refused, keeping what was typed", async () => {
@@ -183,7 +187,7 @@ describe("MealCreatePage", () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
 
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      expect(screen.getByPlaceholderText("Buscar item...")).toHaveValue("Tapioca");
+      expect(screen.getByPlaceholderText("Buscar item ou receita...")).toHaveValue("Tapioca");
     });
   });
 

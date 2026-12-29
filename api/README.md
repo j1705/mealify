@@ -158,9 +158,26 @@ Corpo de criação e edição (`mealTypeId` é um tipo do sistema ou do próprio
   "mealTypeId": 3,
   "description": "Prato do dia",
   "date": "2026-11-22",
-  "items": [{ "itemId": 1, "quantity": 150 }]
+  "items": [{ "itemId": 1, "quantity": 150 }],
+  "recipes": [
+    {
+      "recipeId": 1,
+      "name": "Sanduíche de queijo",
+      "portions": 1,
+      "customized": false,
+      "items": [{ "itemId": 2, "quantity": 50 }]
+    }
+  ]
 }
 ```
+
+`recipes` é opcional, e a refeição precisa de pelo menos um item ou uma receita. Cada receita entra como um bloco, com uma cópia do nome e dos itens: renomear, editar ou excluir a receita depois não muda a refeição.
+
+- `quantity` já é a quantidade final do item. A API não multiplica pelas porções (`portions`).
+- `customized` diz se os itens foram ajustados só nesta refeição.
+- `recipeId` é uma receita do usuário; outra responde `404`. Ele é `null` quando a receita foi excluída.
+
+Na resposta, `items` traz só os itens soltos, e cada bloco de `recipes` traz também as suas calorias, macronutrientes e fibras. Os totais da refeição somam os dois.
 
 A refeição e os totais do dia respondem as fibras como `fiber: { amount, itemsWithoutData }`: `amount` soma os itens que têm o dado (`null` se nenhum tiver) e `itemsWithoutData` conta os que não têm. Em cada item da refeição, `fiber` é um número ou `null`.
 
@@ -191,7 +208,7 @@ O código segue uma arquitetura em camadas, e as dependências apontam sempre pa
 ```
 src/
   domain/        regras de negócio puras
-    entity/      Item, Recipe, RecipeItem, Meal, MealItem, MealType, User, UserGoals, Session
+    entity/      Item, Recipe, RecipeItem, Meal, MealItem, MealRecipe, MealType, User, UserGoals, Session
     vo/          value objects que se validam (Name, Quantity, Calories, Unit, MealDate, DailyGoal, Email, Password…)
     service/     cálculo de nutrientes
     error/       erros de domínio (NotFound, Conflict, Validation, Unauthorized)

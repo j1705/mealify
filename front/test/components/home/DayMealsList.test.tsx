@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test } from "vitest";
 import DayMealsList from "../../../src/components/home/DayMealsList";
 import type { Meal } from "../../../src/types/Meal";
+import { beansInMeal } from "../../recipeFixtures";
 
 const breakfast: Meal = {
   id: 7,
@@ -13,6 +14,7 @@ const breakfast: Meal = {
   calories: 299.4,
   macronutrients: { protein: 20, carbohydrate: 27.25, fat: 13 },
   fiber: { amount: 3.6, itemsWithoutData: 1 },
+  recipes: [],
   items: [
     {
       itemId: 1,
@@ -76,6 +78,21 @@ describe("DayMealsList", () => {
     expect(screen.getByRole("link", { name: "Ver detalhes" })).toHaveAttribute("href", "/meals/7");
     expect(screen.getByRole("link", { name: "Editar" })).toHaveAttribute("href", "/meals/7/edit");
     expect(screen.queryAllByRole("link", { name: "Ver detalhes" })).toHaveLength(1);
+  });
+
+  test("shows a recipe of the meal, opening it to show its items", () => {
+    renderList([{ ...breakfast, recipes: [beansInMeal] }]);
+    fireEvent.click(screen.getByRole("button", { name: /Café da manhã/ }));
+
+    const recipe = screen.getByRole("button", { name: /Bean pot/ });
+    expect(recipe).toHaveTextContent("0.33 porções");
+    expect(recipe).toHaveTextContent("40 kcal");
+    expect(screen.queryByText("Beans")).not.toBeInTheDocument();
+    fireEvent.click(recipe);
+
+    expect(recipe).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Beans")).toBeInTheDocument();
+    expect(screen.getByText("49.5 g")).toBeInTheDocument();
   });
 
   test("closes an open meal", () => {

@@ -1,12 +1,15 @@
 import Item from "../../src/domain/entity/Item";
 import Meal from "../../src/domain/entity/Meal";
 import MealItem from "../../src/domain/entity/MealItem";
+import Recipe from "../../src/domain/entity/Recipe";
+import RecipeItem from "../../src/domain/entity/RecipeItem";
 import MealType from "../../src/domain/entity/MealType";
 import { readDatabaseConfig } from "../../src/infra/database/DatabaseConfig";
 import DatabaseConnection, { PgPromiseAdapter } from "../../src/infra/database/DatabaseConnection";
 import ItemRepositoryDatabase from "../../src/infra/repositoryDatabase/item/ItemRepositoryDatabase";
 import MealRepositoryDatabase from "../../src/infra/repositoryDatabase/meal/MealRepositoryDatabase";
 import MealTypeRepositoryDatabase from "../../src/infra/repositoryDatabase/mealType/MealTypeRepositoryDatabase";
+import RecipeRepositoryDatabase from "../../src/infra/repositoryDatabase/recipe/RecipeRepositoryDatabase";
 import { describeMealRepositoryContract } from "../contract/mealRepositoryContract";
 import { deleteTestUsers, insertTestUser } from "./testUsers";
 
@@ -35,9 +38,11 @@ describe("MealRepositoryDatabase", () => {
       ),
     );
     const userIds: number[] = [];
+    const recipeRepository = new RecipeRepositoryDatabase(connection);
+    const persistedItem = (await itemRepository.getItemById(itemId))!;
     return {
       repository: new MealRepositoryDatabase(connection),
-      persistedItem: (await itemRepository.getItemById(itemId))!,
+      persistedItem,
       lunchMealType: await systemMealTypeNamed(connection, "Almoço"),
       dinnerMealType: await systemMealTypeNamed(connection, "Jantar"),
       async createUser() {
@@ -45,6 +50,12 @@ describe("MealRepositoryDatabase", () => {
         userIds.push(userId);
         return userId;
       },
+      async createRecipe(userId, name) {
+        const items = [RecipeItem.create(persistedItem, 100)];
+        const recipe = Recipe.create({ userId, name, servings: 1, items }, new Date());
+        return (await recipeRepository.saveRecipe(recipe)).recipeId;
+      },
+      deleteRecipe: (userId, recipeId) => recipeRepository.deleteRecipe(userId, recipeId),
       async dispose(createdMealIds) {
         await connection.query(`delete from meals where id = any($1)`, [createdMealIds]);
         await deleteTestUsers(connection, userIds);

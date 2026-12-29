@@ -1,6 +1,8 @@
 import Recipe from "../../domain/entity/Recipe";
 import { RecipeListQuery } from "../query/RecipeListQuery";
 
+export type RecipeReader = Pick<RecipeRepository, "getRecipeById">;
+
 export default interface RecipeRepository {
   saveRecipe(recipe: Recipe): Promise<{ recipeId: number }>;
   getRecipeById(userId: number, recipeId: number): Promise<Recipe | null>;

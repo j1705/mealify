@@ -87,6 +87,39 @@ describe("Meals API", () => {
     ]);
   });
 
+  test("keeps the recipes of a meal after the recipe is renamed or deleted", async () => {
+    const recipe = {
+      name: `Fried rice ${suffix}`,
+      servings: 1,
+      items: [{ itemId: riceId, quantity: 100 }],
+    };
+    const { recipeId } = (await api.request("POST", "/recipes", recipe)).body;
+    const block = { recipeId, name: recipe.name, portions: 1.5, customized: false };
+    const { mealId } = (
+      await createMeal({
+        ...validMeal(),
+        items: [],
+        recipes: [{ ...block, items: [{ itemId: riceId, quantity: 150 }] }],
+      })
+    ).body;
+
+    await api.request("PUT", `/recipes/${recipeId}`, { ...recipe, name: `Renamed ${suffix}` });
+    const renamed = (await api.request("GET", `/meals/${mealId}`)).body;
+    await api.request("DELETE", `/recipes/${recipeId}`);
+    const deleted = (await api.request("GET", `/meals/${mealId}`)).body;
+
+    expect(renamed.items).toEqual([]);
+    expect(renamed.recipes).toEqual([
+      expect.objectContaining({
+        ...block,
+        calories: 192,
+        fiber: { amount: 3, itemsWithoutData: 0 },
+        items: [expect.objectContaining({ itemId: riceId, quantity: 150 })],
+      }),
+    ]);
+    expect(deleted.recipes).toEqual([{ ...renamed.recipes[0], recipeId: null }]);
+  });
+
   test("GET /meals lists meals with their items", async () => {
     const created = await createMeal();
 

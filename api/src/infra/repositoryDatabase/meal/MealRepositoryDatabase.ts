@@ -5,6 +5,7 @@ import MealRepository, {
 } from "../../../application/repository/MealRepository";
 import Meal from "../../../domain/entity/Meal";
 import MealItem from "../../../domain/entity/MealItem";
+import MealRecipe from "../../../domain/entity/MealRecipe";
 import { MealNotFoundError } from "../../../domain/error/DomainError";
 import DatabaseConnection from "../../database/DatabaseConnection";
 import QueryParams from "../../database/QueryParams";
@@ -24,8 +25,18 @@ type MealRow = {
   created_at: Date;
 };
 
+type MealRecipeRow = {
+  id: number;
+  meal_id: number;
+  recipe_id: number | null;
+  name: string;
+  portions: string;
+  customized: boolean;
+};
+
 type MealItemRow = {
   meal_id: number;
+  meal_recipe_id: number | null;
   item_id: number;
   name: string;
   unit: string;
@@ -62,10 +73,20 @@ const MEAL_ITEM_COLUMNS = [
   { name: "fiber", type: "numeric" },
 ] as const;
 
+const MEAL_RECIPE_COLUMNS = [
+  { name: "position", type: "smallint" },
+  { name: "recipe_id", type: "int" },
+  { name: "name", type: "text" },
+  { name: "portions", type: "numeric" },
+  { name: "customized", type: "boolean" },
+] as const;
+
 type MealColumn = (typeof MEAL_COLUMNS)[number];
 type MealItemColumn = (typeof MEAL_ITEM_COLUMNS)[number]["name"];
+type MealRecipeColumn = (typeof MEAL_RECIPE_COLUMNS)[number]["name"];
 
 const MEAL_ITEM_COLUMN_LIST = MEAL_ITEM_COLUMNS.map((column) => column.name).join(", ");
+const MEAL_RECIPE_COLUMN_LIST = MEAL_RECIPE_COLUMNS.map((column) => column.name).join(", ");
 
 export default class MealRepositoryDatabase implements MealRepository {
   constructor(readonly connection: DatabaseConnection) {}
@@ -84,6 +105,8 @@ export default class MealRepositoryDatabase implements MealRepository {
          insert into meals (${columns.join(", ")})
          values (${placeholders.join(", ")})
          returning id
+       ), new_recipes as (
+         ${insertMealRecipesOf("new_meal", meal, params)}
        ), new_items as (
          ${insertMealItemsOf("new_meal", meal, params)}
        )
@@ -105,6 +128,10 @@ export default class MealRepositoryDatabase implements MealRepository {
          returning id
        ), old_items as (
          delete from meal_items where meal_id = (select id from updated_meal)
+       ), old_recipes as (
+         delete from meal_recipes where meal_id = (select id from updated_meal)
+       ), new_recipes as (
+         ${insertMealRecipesOf("updated_meal", meal, params)}
        ), new_items as (
          ${insertMealItemsOf("updated_meal", meal, params)}
        )
@@ -194,17 +221,38 @@ export default class MealRepositoryDatabase implements MealRepository {
       params,
     );
     if (rows.length === 0) return [];
-    const itemRows = await this.connection.query<MealItemRow>(
-      `select mi.meal_id, mi.item_id, i.name, i.unit, mi.quantity, mi.calories, mi.protein,
+    const mealIds = rows.map((row) => row.id);
+    const [recipeRows, itemRows] = await Promise.all([
+      this.findMealRecipes(mealIds),
+      this.findMealItems(mealIds),
+    ]);
+    const recipeRowsByMealId = groupByMealId(recipeRows);
+    const itemRowsByMealId = groupByMealId(itemRows);
+    return rows.map((row) =>
+      toMeal(row, recipeRowsByMealId.get(row.id) ?? [], itemRowsByMealId.get(row.id) ?? []),
+    );
+  }
+
+  private async findMealRecipes(mealIds: number[]): Promise<MealRecipeRow[]> {
+    return this.connection.query<MealRecipeRow>(
+      `select id, meal_id, recipe_id, name, portions, customized
+       from meal_recipes
+       where meal_id = any($1)
+       order by position`,
+      [mealIds],
+    );
+  }
+
+  private async findMealItems(mealIds: number[]): Promise<MealItemRow[]> {
+    return this.connection.query<MealItemRow>(
+      `select mi.meal_id, mi.meal_recipe_id, mi.item_id, i.name, i.unit, mi.quantity, mi.calories, mi.protein,
               mi.carbohydrate, mi.fat, mi.fiber
        from meal_items mi
        join items i on i.id = mi.item_id
        where mi.meal_id = any($1)
        order by mi.id`,
-      [rows.map((row) => row.id)],
+      [mealIds],
     );
-    const itemRowsByMealId = groupByMealId(itemRows);
-    return rows.map((row) => toMeal(row, itemRowsByMealId.get(row.id) ?? []));
   }
 }
 
@@ -231,8 +279,7 @@ function mealValues(meal: Meal): Record<MealColumn, unknown> {
   };
 }
 
-function mealItemValues(meal: Meal): Record<MealItemColumn, unknown[]> {
-  const items = meal.getItems();
+function mealItemValues(items: MealItem[]): Record<MealItemColumn, unknown[]> {
   return {
     item_id: items.map((item) => item.getItemId()),
     quantity: items.map((item) => item.getQuantity()),
@@ -244,34 +291,70 @@ function mealItemValues(meal: Meal): Record<MealItemColumn, unknown[]> {
   };
 }
 
+function mealRecipeValues(recipes: MealRecipe[]): Record<MealRecipeColumn, unknown[]> {
+  return {
+    position: recipes.map((_, position) => position),
+    recipe_id: recipes.map((recipe) => recipe.getRecipeId()),
+    name: recipes.map((recipe) => recipe.getName()),
+    portions: recipes.map((recipe) => recipe.getPortions()),
+    customized: recipes.map((recipe) => recipe.isCustomized()),
+  };
+}
+
+function insertMealRecipesOf(mealSource: string, meal: Meal, params: QueryParams): string {
+  const values = mealRecipeValues(meal.getRecipes());
+  const arrays = MEAL_RECIPE_COLUMNS.map(
+    ({ name, type }) => `${params.add(values[name])}::${type}[]`,
+  );
+  return `insert into meal_recipes (meal_id, ${MEAL_RECIPE_COLUMN_LIST})
+         select ${mealSource}.id, ${MEAL_RECIPE_COLUMN_LIST}
+         from ${mealSource}, unnest(${arrays.join(", ")}) as x(${MEAL_RECIPE_COLUMN_LIST})
+         returning id, position`;
+}
+
 function insertMealItemsOf(mealSource: string, meal: Meal, params: QueryParams): string {
-  const values = mealItemValues(meal);
+  const values = mealItemValues(meal.getAllItems());
   const arrays = MEAL_ITEM_COLUMNS.map(
     ({ name, type }) => `${params.add(values[name])}::${type}[]`,
   );
-  return `insert into meal_items (meal_id, ${MEAL_ITEM_COLUMN_LIST})
-         select ${mealSource}.id, ${MEAL_ITEM_COLUMN_LIST}
-         from ${mealSource}, unnest(${arrays.join(", ")}) as x(${MEAL_ITEM_COLUMN_LIST})`;
+  const recipePositions = params.add(recipePositionOfEachItem(meal));
+  return `insert into meal_items (meal_id, meal_recipe_id, ${MEAL_ITEM_COLUMN_LIST})
+         select ${mealSource}.id, new_recipes.id, ${MEAL_ITEM_COLUMN_LIST}
+         from ${mealSource}
+         cross join unnest(${arrays.join(", ")}, ${recipePositions}::smallint[])
+           with ordinality as x(${MEAL_ITEM_COLUMN_LIST}, recipe_position, item_position)
+         left join new_recipes on new_recipes.position = x.recipe_position
+         order by x.item_position`;
 }
 
-function groupByMealId(itemRows: MealItemRow[]): Map<number, MealItemRow[]> {
-  const groups = new Map<number, MealItemRow[]>();
-  for (const itemRow of itemRows) {
-    const group = groups.get(itemRow.meal_id) ?? [];
-    group.push(itemRow);
-    groups.set(itemRow.meal_id, group);
+function recipePositionOfEachItem(meal: Meal): (number | null)[] {
+  return [
+    ...meal.getItems().map(() => null),
+    ...meal.getRecipes().flatMap((recipe, position) => recipe.getItems().map(() => position)),
+  ];
+}
+
+function groupByMealId<Row extends { meal_id: number }>(rows: Row[]): Map<number, Row[]> {
+  const groups = new Map<number, Row[]>();
+  for (const row of rows) {
+    const group = groups.get(row.meal_id) ?? [];
+    group.push(row);
+    groups.set(row.meal_id, group);
   }
   return groups;
 }
 
-function toMeal(row: MealRow, itemRows: MealItemRow[]): Meal {
+function toMeal(row: MealRow, recipeRows: MealRecipeRow[], itemRows: MealItemRow[]): Meal {
+  const itemsOf = (mealRecipeId: number | null) =>
+    itemRows.filter((itemRow) => itemRow.meal_recipe_id === mealRecipeId).map(toMealItem);
   return new Meal({
     id: row.id,
     userId: row.user_id,
     mealType: { id: row.meal_type_id, name: row.meal_type_name },
     description: row.description,
     date: row.date,
-    items: itemRows.map(toMealItem),
+    items: itemsOf(null),
+    recipes: recipeRows.map((recipeRow) => toMealRecipe(recipeRow, itemsOf(recipeRow.id))),
     calories: Number(row.calories),
     carbohydrate: Number(row.carbohydrate),
     protein: Number(row.protein),
@@ -286,6 +369,16 @@ function toDatedDailyTotals({
   ...totals
 }: DailyTotalsRow): DatedDailyTotals {
   return { ...totals, fiber: { amount: fiberAmount, itemsWithoutData: itemsWithoutFiber } };
+}
+
+function toMealRecipe(row: MealRecipeRow, items: MealItem[]): MealRecipe {
+  return new MealRecipe({
+    recipeId: row.recipe_id,
+    name: row.name,
+    portions: Number(row.portions),
+    customized: row.customized,
+    items,
+  });
 }
 
 function toMealItem(row: MealItemRow): MealItem {

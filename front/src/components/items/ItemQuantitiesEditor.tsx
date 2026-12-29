@@ -1,22 +1,20 @@
-import { useMemo, useRef, useState, type FocusEvent } from "react";
+import { useMemo, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import styles from "./ItemQuantitiesEditor.module.css";
 import table from "../ui/Table.module.css";
 import type { Item } from "../../types/Item";
 import {
-  isValidQuantityText,
+  itemDisplayName,
   newItemQuantityDraft,
   toItemQuantity,
   type ItemQuantityDraft,
 } from "./itemQuantityDraft";
-import { decimalInputProps } from "../ui/decimalInputProps";
 import NewItemDialog from "./NewItemDialog";
+import { QuantityInput, QuantityRow, QuantityTable, RemoveButton } from "./QuantityTable";
 import SearchInput from "../ui/SearchInput";
-import { PlusIcon, TrashIcon } from "../ui/icons";
+import { PlusIcon } from "../ui/icons";
 import EmptyState from "../ui/EmptyState";
 import {
   calculateBreakdown,
-  formatGrams,
-  formatKcal,
   formatOptionalGrams,
   nutritionBasis,
   unitLabel,
@@ -27,15 +25,10 @@ import { MAX_SEARCH_LENGTH } from "../../utils/validation";
 
 const SUGGESTIONS_LIMIT = 20;
 
-const COLUMN = {
-  item: "Item",
-  quantity: "Quantidade",
-  calories: "Kcal",
-  macros: "P / C / G",
-  fiber: "Fibras",
-} as const;
-
 type ItemQuantitiesEditorProps = {
+  search: string;
+  onSearchChange: (search: string) => void;
+  searchPlaceholder?: string;
   itemsById: Map<number, Item>;
   missingIds: Set<number>;
   onItemPicked: (item: Item) => void;
@@ -44,9 +37,14 @@ type ItemQuantitiesEditorProps = {
   highlightInvalidQuantities?: boolean;
   emptyDescription: string;
   newItemDescription: string;
+  renderSuggestionsAbove?: (closeSuggestions: () => void) => ReactNode;
+  children?: ReactNode;
 };
 
 export default function ItemQuantitiesEditor({
+  search,
+  onSearchChange,
+  searchPlaceholder = "Buscar item...",
   itemsById,
   missingIds,
   onItemPicked,
@@ -55,8 +53,9 @@ export default function ItemQuantitiesEditor({
   highlightInvalidQuantities = false,
   emptyDescription,
   newItemDescription,
+  renderSuggestionsAbove,
+  children,
 }: ItemQuantitiesEditorProps) {
-  const [search, setSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [creatingItem, setCreatingItem] = useState(false);
   const [createdItemId, setCreatedItemId] = useState<number | null>(null);
@@ -87,15 +86,10 @@ export default function ItemQuantitiesEditor({
     [value, itemsById],
   );
 
-  function itemName(itemId: number, item: Item | undefined): string {
-    if (item) return item.name;
-    return missingIds.has(itemId) ? "Item removido" : "Carregando...";
-  }
-
   function addItem(item: Item) {
     onItemPicked(item);
     onChange([...value, newItemQuantityDraft(item)]);
-    setSearch("");
+    onSearchChange("");
     setDropdownOpen(false);
   }
 
@@ -135,16 +129,17 @@ export default function ItemQuantitiesEditor({
           ref={searchRef}
           value={search}
           onChange={(e) => {
-            setSearch(e.target.value);
+            onSearchChange(e.target.value);
             setDropdownOpen(true);
           }}
           onFocus={() => setDropdownOpen(true)}
-          placeholder="Buscar item..."
+          placeholder={searchPlaceholder}
           maxLength={MAX_SEARCH_LENGTH}
         />
         {dropdownOpen && (
           <div className={styles.dropdown}>
             <div className={styles.results}>
+              {renderSuggestionsAbove?.(() => setDropdownOpen(false))}
               {error && <div className={styles.dropdownEmpty}>{error}</div>}
               {!error && suggestions.length === 0 && (
                 <div className={styles.dropdownEmpty}>
@@ -199,65 +194,35 @@ export default function ItemQuantitiesEditor({
         />
       )}
 
-      {breakdown.length === 0 ? (
+      {breakdown.length === 0 && !children ? (
         <EmptyState title="Nenhum item adicionado" description={emptyDescription} />
       ) : (
         <div className={[table.wrap, styles.tableFrame].join(" ")}>
-          <table className={[table.table, table.stacked].join(" ")}>
-            <thead>
-              <tr>
-                <th>{COLUMN.item}</th>
-                <th>{COLUMN.quantity}</th>
-                <th className={table.numeric}>{COLUMN.calories}</th>
-                <th className={table.numeric}>{COLUMN.macros}</th>
-                <th className={table.numeric}>{COLUMN.fiber}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {breakdown.map((row, index) => (
-                <tr key={row.itemId}>
-                  <td className={table.name} data-label={COLUMN.item}>
-                    {itemName(row.itemId, row.item)}
-                  </td>
-                  <td data-label={COLUMN.quantity}>
-                    <div className={styles.quantityCell}>
-                      <QuantityInput
-                        text={value[index].quantity}
-                        itemName={row.item?.name ?? "item"}
-                        autoFocus={row.itemId === createdItemId}
-                        highlightInvalid={highlightInvalidQuantities}
-                        onChange={(text) => updateQuantity(row.itemId, text)}
-                      />
-                      <span className={styles.unitLabel}>
-                        {row.item ? unitLabel(row.item.unit) : ""}
-                      </span>
-                    </div>
-                  </td>
-                  <td className={table.numeric} data-label={COLUMN.calories}>
-                    {formatKcal(row.calories)}
-                  </td>
-                  <td className={table.numeric} data-label={COLUMN.macros}>
-                    {formatGrams(row.protein)} / {formatGrams(row.carbohydrate)} /{" "}
-                    {formatGrams(row.fat)}
-                  </td>
-                  <td className={table.numeric} data-label={COLUMN.fiber}>
-                    {formatOptionalGrams(row.fiber)}
-                  </td>
-                  <td className={table.actionsCell}>
-                    <button
-                      type="button"
-                      className={[table.actionButton, table.deleteButton].join(" ")}
-                      onClick={() => removeItem(row.itemId)}
-                      aria-label={`Remover ${row.item?.name ?? "item"}`}
-                    >
-                      <TrashIcon size={16} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <QuantityTable removable>
+            {breakdown.map((row, index) => {
+              const label = row.item?.name ?? "item";
+              return (
+                <QuantityRow
+                  key={row.itemId}
+                  name={itemDisplayName(row.itemId, row.item, missingIds)}
+                  quantity={
+                    <QuantityInput
+                      label={`Quantidade de ${label}`}
+                      text={value[index].quantity}
+                      unit={row.item ? unitLabel(row.item.unit) : ""}
+                      autoFocus={row.itemId === createdItemId}
+                      highlightInvalid={highlightInvalidQuantities}
+                      onChange={(text) => updateQuantity(row.itemId, text)}
+                    />
+                  }
+                  totals={row}
+                  fiber={formatOptionalGrams(row.fiber)}
+                  actions={<RemoveButton label={label} onClick={() => removeItem(row.itemId)} />}
+                />
+              );
+            })}
+            {children}
+          </QuantityTable>
         </div>
       )}
     </div>
@@ -266,31 +231,4 @@ export default function ItemQuantitiesEditor({
 
 function hasSameName(item: Item, name: string): boolean {
   return item.name.toLowerCase() === name.toLowerCase();
-}
-
-type QuantityInputProps = {
-  text: string;
-  itemName: string;
-  highlightInvalid: boolean;
-  autoFocus: boolean;
-  onChange: (text: string) => void;
-};
-
-function QuantityInput({
-  text,
-  itemName,
-  highlightInvalid,
-  autoFocus,
-  onChange,
-}: QuantityInputProps) {
-  const invalid = highlightInvalid && !isValidQuantityText(text);
-  return (
-    <input
-      className={[styles.quantityInput, invalid ? styles.quantityInputInvalid : ""].join(" ")}
-      aria-invalid={invalid}
-      aria-label={`Quantidade de ${itemName}`}
-      autoFocus={autoFocus}
-      {...decimalInputProps(text, onChange)}
-    />
-  );
 }

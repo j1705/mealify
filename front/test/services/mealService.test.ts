@@ -15,6 +15,7 @@ const lunch = {
   description: "Post-workout",
   date: "2026-11-21",
   items: [{ itemId: 1, quantity: 100 }],
+  recipes: [],
 };
 
 describe("mealService", () => {
