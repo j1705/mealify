@@ -20,6 +20,7 @@ npm run dev                        # http://localhost:3000, com reload automáti
 | Variável                                                  | Uso                                                                      |
 | --------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `PORT`                                                    | Porta HTTP (padrão do exemplo: `3000`)                                   |
+| `HOST`                                                    | Endereço em que a API escuta (padrão `127.0.0.1`, só esta máquina)       |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexão da aplicação com o Postgres                                      |
 | `DATABASE_URL`                                            | Conexão usada pelo dbmate nas migrations                                 |
 | `DBMATE_NO_DUMP_SCHEMA`                                   | Evita gerar `schema.sql` a cada migration                                |

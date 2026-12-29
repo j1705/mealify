@@ -48,6 +48,32 @@ Para os testes e2e, veja [`e2e/README.md`](e2e/README.md). Eles sobem servidores
 | `npm run docker:ps`    | Mostra o estado do container                   |
 | `npm run docker:log`   | Acompanha os logs do Postgres                  |
 
+## Produção
+
+O front e a API ficam atrás de um Caddy que só escuta em `127.0.0.1:8080`. O acesso externo chega por um Cloudflare Tunnel protegido pelo Cloudflare Access, sem abrir portas na rede. Crie a aplicação e a política no Access **antes** de publicar a rota do túnel.
+
+A produção usa um clone próprio em `/opt/mealify`, a API na porta `3001` e o banco `mealify_prod`, separados dos de desenvolvimento.
+
+| Arquivo em `deploy/`                             | Instalar em                        | O que faz                                              |
+| ------------------------------------------------ | ---------------------------------- | ------------------------------------------------------ |
+| `Caddyfile`                                      | `/etc/caddy/Caddyfile`             | Serve o build do front e repassa `/api` para a API     |
+| `mealify-api.service`                            | `/etc/systemd/system/`             | Mantém a API no ar, com o usuário de sistema `mealify` |
+| `mealify-backup.service`, `mealify-backup.timer` | `/etc/systemd/system/`             | Agendam o backup diário                                |
+| `backup.sh`                                      | `/usr/local/lib/mealify/backup.sh` | Salva o banco em `/var/backups/mealify` (14 cópias)    |
+| `update.sh`                                      | fica em `/opt/mealify/deploy`      | Atualiza a produção para a última versão da `main`     |
+
+O serviço da API usa o Node 24 em `/usr/local/lib/mealify/node`. Em `/opt/mealify/api/.env`, use `PORT=3001`, `COOKIE_SECURE=true`, o endereço público em `CORS_ORIGIN` e uma senha própria para o banco.
+
+Para atualizar:
+
+```bash
+/opt/mealify/deploy/update.sh
+```
+
+O `update.sh` não reinstala os arquivos copiados para `/etc` e `/usr/local`; copie-os de novo quando mudarem.
+
+O Postgres é o mesmo container do desenvolvimento, então `npm run docker:stop` também tira a produção do ar.
+
 ## Verificação antes de concluir uma mudança
 
 ```bash

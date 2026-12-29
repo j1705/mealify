@@ -4,7 +4,7 @@ import { AddressInfo } from "node:net";
 import BadRequestError from "./BadRequestError";
 import { parseCookies } from "./cookies";
 import { corsMiddleware } from "./corsMiddleware";
-import { DEFAULT_CORS_ORIGIN } from "./ServerConfig";
+import { DEFAULT_CORS_ORIGIN, DEFAULT_HOST } from "./ServerConfig";
 import { respondWithError } from "./respondWithError";
 
 export type HttpMethod = "get" | "post" | "put" | "delete";
@@ -45,7 +45,7 @@ export type RunningServer = {
 
 export default interface HttpServer {
   register(method: HttpMethod, url: string, callback: HttpCallback, statusCode?: number): void;
-  listen(port: number): Promise<RunningServer>;
+  listen(port: number, host?: string): Promise<RunningServer>;
 }
 
 export class ExpressAdapter implements HttpServer {
@@ -77,11 +77,11 @@ export class ExpressAdapter implements HttpServer {
     });
   }
 
-  async listen(port: number): Promise<RunningServer> {
+  async listen(port: number, host = DEFAULT_HOST): Promise<RunningServer> {
     this.registerHandlersForWhatNoRouteHandled();
 
     const server = await new Promise<Server>((resolve, reject) => {
-      const listening = this.app.listen(port, (error?: Error) =>
+      const listening = this.app.listen(port, host, (error?: Error) =>
         error ? reject(error) : resolve(listening),
       );
     });

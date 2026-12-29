@@ -1,0 +1,20 @@
+[Unit]
+Description=Mealify API
+Wants=network-online.target
+After=network-online.target docker.service
+StartLimitIntervalSec=0
+
+[Service]
+User=mealify
+Group=mealify
+WorkingDirectory=/opt/mealify/api
+ExecStart=/usr/local/lib/mealify/node --env-file=.env dist/main.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

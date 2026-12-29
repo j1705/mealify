@@ -1,0 +1,19 @@
+:8080 {
+	bind 127.0.0.1
+
+	header {
+		X-Content-Type-Options nosniff
+		Content-Security-Policy "frame-ancestors 'none'"
+	}
+
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:3001
+	}
+
+	handle {
+		root * /opt/mealify/front/dist
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}
