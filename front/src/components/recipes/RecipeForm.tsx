@@ -1,18 +1,21 @@
 import { useMemo, useState } from "react";
 import styles from "./RecipeForm.module.css";
-import { parseServings, perServing, type RecipeFormValues } from "./recipeFormValues";
+import RecipeIdentityFields from "./RecipeIdentityFields";
+import {
+  parseServings,
+  perServing,
+  SINGLE_SERVING,
+  validateRecipeIdentity,
+  type RecipeFormValues,
+} from "./recipeFormValues";
 import ItemQuantitiesEditor from "../items/ItemQuantitiesEditor";
 import { toItemQuantity, validateItemQuantities } from "../items/itemQuantityDraft";
 import Alert from "../ui/Alert";
 import Button from "../ui/Button";
-import Field from "../ui/Field";
-import Input from "../ui/Input";
 import NutritionSummary from "../ui/NutritionSummary";
-import { decimalInputProps } from "../ui/decimalInputProps";
 import { useFormValidation, type FieldErrors } from "../../hooks/useFormValidation";
 import { useItemQuantities } from "../../hooks/useItemQuantities";
-import { formatKcal, servingsUnit } from "../../utils/nutrition";
-import { NAME_MAX_LENGTH, validateName } from "../../utils/validation";
+import { formatKcal } from "../../utils/nutrition";
 
 type RecipeFormProps = {
   values: RecipeFormValues;
@@ -23,14 +26,9 @@ type RecipeFormProps = {
   disabled: boolean;
 };
 
-const SINGLE_SERVING = 1;
-
-function validate({ name, servings, items }: RecipeFormValues): FieldErrors<RecipeFormValues> {
-  const errors: FieldErrors<RecipeFormValues> = {};
-  const nameError = validateName(name);
-  if (nameError) errors.name = nameError;
-  if (parseServings(servings) <= 0) errors.servings = "Informe um rendimento maior que 0.";
-  const itemsError = validateItemQuantities(items);
+function validate(values: RecipeFormValues): FieldErrors<RecipeFormValues> {
+  const errors: FieldErrors<RecipeFormValues> = validateRecipeIdentity(values);
+  const itemsError = validateItemQuantities(values.items);
   if (itemsError) errors.items = itemsError;
   return errors;
 }
@@ -58,31 +56,7 @@ export default function RecipeForm({
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
       <div className={styles.section}>
-        <Field label="Nome" htmlFor="recipe-name" required error={errors.name}>
-          <Input
-            id="recipe-name"
-            value={values.name}
-            onChange={(e) => update("name", e.target.value)}
-            placeholder="Ex: Sanduíche de queijo"
-            invalid={!!errors.name}
-            maxLength={NAME_MAX_LENGTH}
-          />
-        </Field>
-
-        <Field
-          label="Rendimento"
-          htmlFor="recipe-servings"
-          required
-          hint="Quantas porções a receita inteira rende"
-          error={errors.servings}
-        >
-          <Input
-            id="recipe-servings"
-            {...decimalInputProps(values.servings, (text) => update("servings", text))}
-            adornment={servingsUnit(servings)}
-            invalid={!!errors.servings}
-          />
-        </Field>
+        <RecipeIdentityFields values={values} errors={errors} onChange={update} />
       </div>
 
       <div className={styles.section}>
