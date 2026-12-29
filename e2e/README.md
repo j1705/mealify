@@ -45,7 +45,7 @@ tests/
   items.spec.ts         cadastro, edição, busca, ordenação, paginação e exclusão de itens
   meals.spec.ts         cadastro (com criação de tipo no formulário e data vinda do endereço), edição, exclusão, filtro por tipo e por dia e paginação de refeições; isolamento entre usuários
   recipes.spec.ts       cadastro, edição, exclusão e busca de receitas; nome repetido e item em uso numa receita
-  meal-recipes.spec.ts  receita dentro da refeição: porções, ajuste só naquela refeição e histórico depois de excluir a receita
+  meal-recipes.spec.ts  receita dentro da refeição: porções, ajuste só naquela refeição e histórico depois de excluir a receita; salvar os itens de uma refeição como receita
   meal-types.spec.ts    renomear e excluir tipos de refeição, inclusive um tipo em uso
 ```
 

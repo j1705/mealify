@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./MealDetailsPage.module.css";
 import { useDeleteConfirmation } from "../../hooks/useDeleteConfirmation";
@@ -14,13 +15,17 @@ import { SkeletonRows } from "../../components/ui/Skeleton";
 import MacroDonut from "../../components/meals/MacroDonut";
 import MacroStatCards from "../../components/meals/MacroStatCards";
 import MealCompositionTable from "../../components/meals/MealCompositionTable";
+import SaveAsRecipeDialog from "../../components/meals/SaveAsRecipeDialog";
+import { useToast } from "../../components/ui/toastContext";
 import { macroPercentages, macroSegments, toMacroTotals } from "../../utils/nutrition";
 import { formatFullDateBR } from "../../utils/date";
-import { EditIcon, TrashIcon } from "../../components/ui/icons";
+import { EditIcon, RecipesIcon, TrashIcon } from "../../components/ui/icons";
 
 export default function MealDetailsPage() {
   const mealId = useNumericParam("mealId");
   const navigate = useNavigate();
+  const { showToast } = useToast();
+  const [savingAsRecipe, setSavingAsRecipe] = useState(false);
   const { data: meal, loading, error, reload } = useMeal(mealId);
   const deletion = useDeleteConfirmation<Meal>({
     remove: (target) => deleteMeal(target.id),
@@ -72,6 +77,15 @@ export default function MealDetailsPage() {
         backTo="/meals"
         actions={
           <>
+            {meal.items.length > 0 && (
+              <Button
+                variant="secondary"
+                leftIcon={<RecipesIcon size={16} />}
+                onClick={() => setSavingAsRecipe(true)}
+              >
+                Salvar como receita
+              </Button>
+            )}
             <Button
               variant="secondary"
               to={`/meals/${meal.id}/edit`}
@@ -113,6 +127,18 @@ export default function MealDetailsPage() {
           </Card>
         )}
       </div>
+
+      {savingAsRecipe && (
+        <SaveAsRecipeDialog
+          items={meal.items}
+          mealHasRecipes={meal.recipes.length > 0}
+          onSaved={() => {
+            setSavingAsRecipe(false);
+            showToast("Receita criada com sucesso!");
+          }}
+          onCancel={() => setSavingAsRecipe(false)}
+        />
+      )}
 
       <ConfirmDialog
         open={deletion.target !== null}

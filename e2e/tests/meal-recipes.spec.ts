@@ -64,4 +64,43 @@ test.describe("Recipes in a meal", () => {
       }),
     ]);
   });
+
+  test("saves the items of a meal as a recipe and uses it in another meal", async ({ page, data }) => {
+    const bread = `Bread ${data.suffix}`;
+    const coffee = `Coffee ${data.suffix}`;
+    const nutrients = { protein: 5, carbohydrate: 10, fat: 2, fiber: 1 };
+    const breadId = await data.createItem({ name: bread, unit: "g", calories: 300, ...nutrients });
+    const coffeeId = await data.createItem({ name: coffee, unit: "ml", calories: 10, ...nutrients });
+    await data.createRecipe({ name: "Torrada", servings: 1, items: [{ itemId: breadId, quantity: 10 }] });
+
+    const mealId = await data.createMeal({
+      mealType: "Café da manhã",
+      date: "2026-11-21",
+      items: [
+        { itemId: breadId, quantity: 50 },
+        { itemId: coffeeId, quantity: 200 },
+      ],
+    });
+
+    await page.goto(`/meals/${mealId}`);
+    await page.getByRole("button", { name: "Salvar como receita" }).click();
+    const dialog = page.getByRole("dialog", { name: "Salvar como receita" });
+    await dialog.getByLabel("Nome").fill("torrada");
+    await dialog.getByRole("checkbox", { name: coffee }).uncheck();
+    await dialog.getByRole("button", { name: "Salvar receita" }).click();
+    await expect(dialog.getByText("Você já tem uma receita com esse nome.")).toBeVisible();
+    await expect(dialog.getByRole("checkbox", { name: coffee })).not.toBeChecked();
+
+    await dialog.getByLabel("Nome").fill("Pão da manhã");
+    await dialog.getByRole("button", { name: "Salvar receita" }).click();
+    await expect(page.getByText("Receita criada com sucesso!")).toBeVisible();
+    await expect(dialog).toBeHidden();
+
+    await page.goto("/meals/new");
+    await page.getByPlaceholder("Buscar item ou receita...").fill("manha");
+    await page.getByRole("button", { name: /Pão da manhã/ }).click();
+    await expect(page.getByRole("group", { name: "Total da refeição" })).toContainText("150 kcal");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Refeição criada com sucesso!")).toBeVisible();
+  });
 });
