@@ -33,6 +33,16 @@ describe("ItemRepositoryDatabase", () => {
           [meal!.id, itemId],
         );
       },
+      async markAsUsedInRecipe(itemId, userId) {
+        await connection.query(
+          `with recipe as (
+             insert into recipes (user_id, name, servings) values ($1, 'Recipe ' || $2, 1)
+             returning id
+           )
+           insert into recipe_items (recipe_id, item_id, quantity) select id, $2::int, 100 from recipe`,
+          [userId, itemId],
+        );
+      },
       async dispose(createdItemIds) {
         await connection.query(`delete from meals where id = any($1)`, [mealIdsUsingItems]);
         await deleteTestUsers(connection, userIds);

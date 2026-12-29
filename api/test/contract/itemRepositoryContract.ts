@@ -12,6 +12,7 @@ export type ItemRepositoryHarness = {
   repository: ItemRepository;
   createUser(): Promise<number>;
   markAsUsedInMeal(itemId: number, userId: number): Promise<void>;
+  markAsUsedInRecipe(itemId: number, userId: number): Promise<void>;
   dispose(createdItemIds: number[]): Promise<void>;
 };
 
@@ -287,6 +288,20 @@ export function describeItemRepositoryContract(
       );
       expect(await repository.getItemById(itemId)).not.toBeNull();
       expect(await repository.isUsedInMeals(itemId)).toBe(true);
+    });
+
+    test("Should refuse to delete an item used in a recipe and keep it", async () => {
+      const { itemId } = await save();
+      expect(await repository.isUsedInRecipes(itemId)).toBe(false);
+
+      await harness.markAsUsedInRecipe(itemId, userId);
+
+      expect(await repository.isUsedInRecipes(itemId)).toBe(true);
+      expect(await repository.isUsedInMeals(itemId)).toBe(false);
+      await expect(repository.deleteItem(itemId)).rejects.toThrow(
+        new ConflictError("Item is used in a recipe"),
+      );
+      expect(await repository.getItemById(itemId)).not.toBeNull();
     });
 
     test("Should search by part of the name ignoring case and accents, newest first", async () => {

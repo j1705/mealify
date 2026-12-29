@@ -1,20 +1,20 @@
 import { useMemo, useRef, useState, type FocusEvent } from "react";
-import styles from "./MealItemsEditor.module.css";
+import styles from "./ItemQuantitiesEditor.module.css";
 import table from "../ui/Table.module.css";
 import type { Item } from "../../types/Item";
 import {
   isValidQuantityText,
-  toMealItemDraft,
-  toMealItemInput,
-  type MealItemDraft,
-} from "./mealFormValues";
+  newItemQuantityDraft,
+  toItemQuantity,
+  type ItemQuantityDraft,
+} from "./itemQuantityDraft";
 import { decimalInputProps } from "../ui/decimalInputProps";
-import NewItemDialog from "../items/NewItemDialog";
+import NewItemDialog from "./NewItemDialog";
 import SearchInput from "../ui/SearchInput";
 import { PlusIcon, TrashIcon } from "../ui/icons";
 import EmptyState from "../ui/EmptyState";
 import {
-  calculateMealBreakdown,
+  calculateBreakdown,
   formatGrams,
   formatKcal,
   formatOptionalGrams,
@@ -35,23 +35,27 @@ const COLUMN = {
   fiber: "Fibras",
 } as const;
 
-type MealItemsEditorProps = {
+type ItemQuantitiesEditorProps = {
   itemsById: Map<number, Item>;
   missingIds: Set<number>;
   onItemPicked: (item: Item) => void;
-  value: MealItemDraft[];
-  onChange: (items: MealItemDraft[]) => void;
+  value: ItemQuantityDraft[];
+  onChange: (items: ItemQuantityDraft[]) => void;
   highlightInvalidQuantities?: boolean;
+  emptyDescription: string;
+  newItemDescription: string;
 };
 
-export default function MealItemsEditor({
+export default function ItemQuantitiesEditor({
   itemsById,
   missingIds,
   onItemPicked,
   value,
   onChange,
   highlightInvalidQuantities = false,
-}: MealItemsEditorProps) {
+  emptyDescription,
+  newItemDescription,
+}: ItemQuantitiesEditorProps) {
   const [search, setSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [creatingItem, setCreatingItem] = useState(false);
@@ -79,7 +83,7 @@ export default function MealItemsEditor({
     newItemName !== "" && !error && !results.some((item) => hasSameName(item, newItemName));
 
   const breakdown = useMemo(
-    () => calculateMealBreakdown(value.map(toMealItemInput), itemsById),
+    () => calculateBreakdown(value.map(toItemQuantity), itemsById),
     [value, itemsById],
   );
 
@@ -90,7 +94,7 @@ export default function MealItemsEditor({
 
   function addItem(item: Item) {
     onItemPicked(item);
-    onChange([...value, toMealItemDraft(item)]);
+    onChange([...value, newItemQuantityDraft(item)]);
     setSearch("");
     setDropdownOpen(false);
   }
@@ -189,16 +193,14 @@ export default function MealItemsEditor({
       {creatingItem && (
         <NewItemDialog
           initialName={newItemName}
+          description={newItemDescription}
           onCreated={addCreatedItem}
           onCancel={cancelNewItem}
         />
       )}
 
       {breakdown.length === 0 ? (
-        <EmptyState
-          title="Nenhum item adicionado"
-          description="Busque acima e adicione os itens desta refeição."
-        />
+        <EmptyState title="Nenhum item adicionado" description={emptyDescription} />
       ) : (
         <div className={[table.wrap, styles.tableFrame].join(" ")}>
           <table className={[table.table, table.stacked].join(" ")}>

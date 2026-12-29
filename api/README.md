@@ -66,7 +66,7 @@ A importação pode rodar mais de uma vez: ela pula o alimento cujo código (`it
 
 A sessão fica no banco (tabela `sessions`, que guarda só o hash SHA-256 do token). O token viaja no cookie `mealify_session` (`HttpOnly`, `SameSite=Lax`, `Path=/`, 30 dias). As senhas são guardadas com `scrypt`.
 
-Todas as rotas de `/items`, `/meals` e `/meal-types` exigem sessão e respondem `401` sem ela. As refeições são de cada usuário: as de outro usuário respondem `404`, não aparecem nas listas e não entram nos totais. O catálogo de itens é compartilhado.
+Todas as rotas de `/items`, `/recipes`, `/meals` e `/meal-types` exigem sessão e respondem `401` sem ela. As refeições e as receitas são de cada usuário: as de outro usuário respondem `404`, não aparecem nas listas e não entram nos totais. O catálogo de itens é compartilhado.
 
 | Método e rota         | Descrição                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -84,7 +84,7 @@ Todas as rotas de `/items`, `/meals` e `/meal-types` exigem sessão e respondem 
 | `GET /items/most-used`  | Itens mais usados nas refeições do usuário. Query: `limit` (padrão 5, máx. 20)                                                                                                                    |
 | `GET /items/:itemId`    | Busca um item                                                                                                                                                                                     |
 | `PUT /items/:itemId`    | Atualiza um item                                                                                                                                                                                  |
-| `DELETE /items/:itemId` | Exclui um item; responde `409` se ele estiver em alguma refeição                                                                                                                                  |
+| `DELETE /items/:itemId` | Exclui um item; responde `409` se ele estiver em alguma refeição ou receita                                                                                                                       |
 
 Corpo de criação e edição:
 
@@ -101,6 +101,30 @@ Corpo de criação e edição:
 ```
 
 `unit` aceita `g`, `ml` ou `unit`. Os valores nutricionais são por 100 g, por 100 ml ou por unidade. `fiber` é opcional: ausente ou `null` significa que a quantidade de fibras não é conhecida, o que é diferente de `0`.
+
+### Receitas
+
+Uma receita junta itens que costumam ser usados juntos, como os de um sanduíche. Só o dono a vê.
+
+| Método e rota               | Descrição                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /recipes`             | Cria uma receita (`201`, `{ recipeId }`). Nome igual ao de outra receita do usuário, ignorando maiúsculas e acentos, responde `409` |
+| `GET /recipes`              | Lista paginada, em ordem alfabética. Query: `page`, `limit` e `search`                                                              |
+| `GET /recipes/:recipeId`    | Busca uma receita                                                                                                                   |
+| `PUT /recipes/:recipeId`    | Atualiza uma receita. Nome repetido responde `409`                                                                                  |
+| `DELETE /recipes/:recipeId` | Exclui uma receita                                                                                                                  |
+
+Corpo de criação e edição:
+
+```json
+{
+  "name": "Sanduíche de queijo",
+  "servings": 1,
+  "items": [{ "itemId": 1, "quantity": 50 }]
+}
+```
+
+`servings` é quantas porções a receita inteira rende. Cada item aparece no máximo uma vez. A resposta traz em `perServing` as calorias, os macronutrientes e as fibras de uma porção, calculados com os valores atuais dos itens: corrigir um item corrige as receitas que o usam.
 
 ### Tipos de refeição
 
@@ -151,14 +175,14 @@ A refeição e os totais do dia respondem as fibras como `fiber: { amount, items
 
 Os erros respondem `{ "message": "..." }`, em inglês. O front traduz essas mensagens para o usuário em `front/src/services/apiErrorMessages.ts`.
 
-| Status | Quando                                                                                         |
-| ------ | ---------------------------------------------------------------------------------------------- |
-| `400`  | Parâmetro ou corpo malformado (id, paginação, ordenação, data, JSON)                           |
-| `401`  | Sem sessão válida ou credenciais erradas                                                       |
-| `404`  | Item, refeição, tipo de refeição ou rota não encontrados                                       |
-| `409`  | Conflito: nome de item, de tipo de refeição ou e-mail repetido, ou item ou tipo em uso         |
-| `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens, meta inválida…) |
-| `500`  | Erro inesperado                                                                                |
+| Status | Quando                                                                                             |
+| ------ | -------------------------------------------------------------------------------------------------- |
+| `400`  | Parâmetro ou corpo malformado (id, paginação, ordenação, data, JSON)                               |
+| `401`  | Sem sessão válida ou credenciais erradas                                                           |
+| `404`  | Item, receita, refeição, tipo de refeição ou rota não encontrados                                  |
+| `409`  | Conflito: nome de item, de receita, de tipo de refeição ou e-mail repetido, ou item ou tipo em uso |
+| `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens, meta inválida…)     |
+| `500`  | Erro inesperado                                                                                    |
 
 ## Arquitetura
 
@@ -167,7 +191,7 @@ O código segue uma arquitetura em camadas, e as dependências apontam sempre pa
 ```
 src/
   domain/        regras de negócio puras
-    entity/      Item, Meal, MealItem, MealType, User, UserGoals, Session
+    entity/      Item, Recipe, RecipeItem, Meal, MealItem, MealType, User, UserGoals, Session
     vo/          value objects que se validam (Name, Quantity, Calories, Unit, MealDate, DailyGoal, Email, Password…)
     service/     cálculo de nutrientes
     error/       erros de domínio (NotFound, Conflict, Validation, Unauthorized)
@@ -175,7 +199,7 @@ src/
     usecase/     um caso de uso por arquivo (CreateItem, GetMeals, GetDailyTotals…)
     repository/  interfaces dos repositórios
     auth/        portas de hash de senha e de tokens de sessão
-    service/     serviços compartilhados entre casos de uso (abrir sessão, montar itens da refeição)
+    service/     serviços compartilhados entre casos de uso (abrir sessão, montar itens da refeição e da receita)
     clock/       interface do relógio, para controlar o tempo nos testes
     query/       tipos de paginação, busca e ordenação
     mapper/      conversão das entidades para a saída da API

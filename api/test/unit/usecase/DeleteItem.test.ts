@@ -42,6 +42,15 @@ describe("DeleteItemUseCase", () => {
     expect(await itemRepository.getItemById(riceId)).not.toBeNull();
   });
 
+  test("Should throw if the item is used in a recipe", async () => {
+    itemRepository.markAsUsedInRecipe(riceId);
+
+    await expect(deleteItem.execute(riceId)).rejects.toThrow(
+      new ConflictError("Item is used in a recipe"),
+    );
+    expect(await itemRepository.getItemById(riceId)).not.toBeNull();
+  });
+
   test("Should throw if the item does not exist", async () => {
     await expect(deleteItem.execute(999)).rejects.toThrow(NotFoundError);
   });

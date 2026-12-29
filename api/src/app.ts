@@ -23,6 +23,11 @@ import CreateMealTypeUseCase from "./application/usecase/mealType/CreateMealType
 import DeleteMealTypeUseCase from "./application/usecase/mealType/DeleteMealType";
 import GetMealTypesUseCase from "./application/usecase/mealType/GetMealTypes";
 import UpdateMealTypeUseCase from "./application/usecase/mealType/UpdateMealType";
+import CreateRecipeUseCase from "./application/usecase/recipe/CreateRecipe";
+import DeleteRecipeUseCase from "./application/usecase/recipe/DeleteRecipe";
+import GetRecipeUseCase from "./application/usecase/recipe/GetRecipe";
+import GetRecipesUseCase from "./application/usecase/recipe/GetRecipes";
+import UpdateRecipeUseCase from "./application/usecase/recipe/UpdateRecipe";
 import CryptoSessionTokens from "./infra/auth/CryptoSessionTokens";
 import ScryptPasswordHasher from "./infra/auth/ScryptPasswordHasher";
 import SystemClock from "./infra/clock/SystemClock";
@@ -31,6 +36,7 @@ import GoalsController from "./infra/controller/GoalsController";
 import ItemController from "./infra/controller/ItemController";
 import MealController from "./infra/controller/MealController";
 import MealTypeController from "./infra/controller/MealTypeController";
+import RecipeController from "./infra/controller/RecipeController";
 import DatabaseConnection from "./infra/database/DatabaseConnection";
 import HttpServer, { ExpressAdapter } from "./infra/http/HttpServer";
 import RequestAuthenticator from "./infra/http/RequestAuthenticator";
@@ -38,6 +44,7 @@ import SessionCookie from "./infra/http/SessionCookie";
 import ItemRepositoryDatabase from "./infra/repositoryDatabase/item/ItemRepositoryDatabase";
 import MealRepositoryDatabase from "./infra/repositoryDatabase/meal/MealRepositoryDatabase";
 import MealTypeRepositoryDatabase from "./infra/repositoryDatabase/mealType/MealTypeRepositoryDatabase";
+import RecipeRepositoryDatabase from "./infra/repositoryDatabase/recipe/RecipeRepositoryDatabase";
 import SessionRepositoryDatabase from "./infra/repositoryDatabase/session/SessionRepositoryDatabase";
 import UserRepositoryDatabase from "./infra/repositoryDatabase/user/UserRepositoryDatabase";
 import UserGoalsRepositoryDatabase from "./infra/repositoryDatabase/userGoals/UserGoalsRepositoryDatabase";
@@ -55,6 +62,7 @@ export function buildApp(
   const itemRepository = new ItemRepositoryDatabase(connection);
   const mealRepository = new MealRepositoryDatabase(connection);
   const mealTypeRepository = new MealTypeRepositoryDatabase(connection);
+  const recipeRepository = new RecipeRepositoryDatabase(connection);
   const userRepository = new UserRepositoryDatabase(connection);
   const sessionRepository = new SessionRepositoryDatabase(connection);
   const userGoalsRepository = new UserGoalsRepositoryDatabase(connection);
@@ -108,6 +116,16 @@ export function buildApp(
     new CreateMealTypeUseCase(mealTypeRepository),
     new UpdateMealTypeUseCase(mealTypeRepository),
     new DeleteMealTypeUseCase(mealTypeRepository),
+  );
+
+  new RecipeController(
+    httpServer,
+    authenticator,
+    new CreateRecipeUseCase(recipeRepository, itemRepository, clock),
+    new GetRecipesUseCase(recipeRepository),
+    new GetRecipeUseCase(recipeRepository),
+    new UpdateRecipeUseCase(recipeRepository, itemRepository),
+    new DeleteRecipeUseCase(recipeRepository),
   );
 
   new GoalsController(

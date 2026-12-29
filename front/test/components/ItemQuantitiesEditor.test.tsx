@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import MealItemsEditor from "../../src/components/meals/MealItemsEditor";
+import ItemQuantitiesEditor from "../../src/components/items/ItemQuantitiesEditor";
 import { listItems } from "../../src/services/itemService";
 import type { Item } from "../../src/types/Item";
 
@@ -17,12 +17,14 @@ const rice: Item = {
 
 function renderEditor() {
   render(
-    <MealItemsEditor
+    <ItemQuantitiesEditor
       itemsById={new Map([[rice.id, rice]])}
       missingIds={new Set()}
       onItemPicked={vi.fn()}
       value={[{ itemId: rice.id, quantity: "100" }]}
       onChange={vi.fn()}
+      emptyDescription="Add the items."
+      newItemDescription="It joins the list."
     />,
   );
 }
@@ -44,7 +46,7 @@ function searchFor(text: string) {
   fireEvent.change(search, { target: { value: text } });
 }
 
-describe("MealItemsEditor", () => {
+describe("ItemQuantitiesEditor", () => {
   beforeEach(() => {
     vi.mocked(listItems).mockResolvedValue({
       data: [],

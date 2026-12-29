@@ -33,6 +33,9 @@ describe("App routes", () => {
     "/meals/7",
     "/meals/7/edit",
     "/meal-types",
+    "/recipes",
+    "/recipes/new",
+    "/recipes/7/edit",
   ])("sends an anonymous visitor of %s to the login", async (route) => {
     vi.mocked(getCurrentUser).mockResolvedValue(null);
 

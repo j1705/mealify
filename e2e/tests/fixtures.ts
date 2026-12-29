@@ -20,6 +20,12 @@ type MealInput = {
   items: { itemId: number; quantity: number }[];
 };
 
+type RecipeInput = {
+  name: string;
+  servings: number;
+  items: { itemId: number; quantity: number }[];
+};
+
 class TestData {
   private itemIds = new Set<number>();
   private mealIds = new Set<number>();
@@ -43,6 +49,17 @@ class TestData {
     const { mealId } = await response.json();
     this.mealIds.add(mealId);
     return mealId;
+  }
+
+  async createRecipe(input: RecipeInput): Promise<number> {
+    const response = await this.api.post("/recipes", { data: input });
+    expect(response.status(), await response.text()).toBe(201);
+    return (await response.json()).recipeId;
+  }
+
+  private async deleteOwnRecipes() {
+    const { data } = await (await this.api.get("/recipes?limit=100")).json();
+    for (const { id } of data) await this.api.delete(`/recipes/${id}`);
   }
 
   async createMealType(name: string): Promise<number> {
@@ -90,6 +107,7 @@ class TestData {
     ]);
     for (const item of items.data) if (item.name.includes(this.suffix)) this.itemIds.add(item.id);
 
+    await this.deleteOwnRecipes();
     for (const id of this.mealIds) await this.api.delete(`/meals/${id}`);
     for (const id of this.itemIds) await this.api.delete(`/items/${id}`);
   }

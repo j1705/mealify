@@ -1,19 +1,18 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import styles from "./MealForm.module.css";
-import { isValidQuantityText, toMealItemInput, type MealFormValues } from "./mealFormValues";
+import type { MealFormValues } from "./mealFormValues";
 import Field from "../ui/Field";
 import Input from "../ui/Input";
 import Textarea from "../ui/Textarea";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
-import MealItemsEditor from "./MealItemsEditor";
-import MealSummary from "./MealSummary";
+import ItemQuantitiesEditor from "../items/ItemQuantitiesEditor";
+import { validateItemQuantities } from "../items/itemQuantityDraft";
+import NutritionSummary from "../ui/NutritionSummary";
 import MealTypePicker from "./MealTypePicker";
 import type { MealType } from "../../types/MealType";
-import { sumFiber } from "../../utils/fiber";
-import { calculateMealBreakdown, sumTotals } from "../../utils/nutrition";
 import { useFormValidation, type FieldErrors } from "../../hooks/useFormValidation";
-import { useItemsById } from "../../hooks/useItemsById";
+import { useItemQuantities } from "../../hooks/useItemQuantities";
 import { DESCRIPTION_MAX_LENGTH, validateDescription } from "../../utils/validation";
 
 type MealFormProps = {
@@ -36,11 +35,8 @@ function validate(values: MealFormValues): FieldErrors<MealFormValues> {
   if (!values.date) {
     errors.date = "Selecione a data.";
   }
-  if (!values.items || values.items.length === 0) {
-    errors.items = "Adicione pelo menos um item.";
-  } else if (values.items.some(({ quantity }) => !isValidQuantityText(quantity))) {
-    errors.items = "A quantidade de cada item deve ser maior que 0.";
-  }
+  const itemsError = validateItemQuantities(values.items);
+  if (itemsError) errors.items = itemsError;
   return errors;
 }
 
@@ -71,13 +67,7 @@ export default function MealForm({
         latestUpdate.current("mealTypeId", mealType.id);
       }
     : undefined;
-  const itemIds = useMemo(() => values.items.map(({ itemId }) => itemId), [values.items]);
-  const { itemsById, missingIds, remember } = useItemsById(itemIds);
-
-  const { totals, fiber } = useMemo(() => {
-    const breakdown = calculateMealBreakdown(values.items.map(toMealItemInput), itemsById);
-    return { totals: sumTotals(breakdown), fiber: sumFiber(breakdown.map((row) => row.fiber)) };
-  }, [values.items, itemsById]);
+  const { itemsById, missingIds, remember, totals, fiber } = useItemQuantities(values.items);
 
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
@@ -132,16 +122,18 @@ export default function MealForm({
       <div className={styles.section}>
         <span className={styles.sectionTitle}>Itens da refeição</span>
 
-        <MealItemsEditor
+        <ItemQuantitiesEditor
           itemsById={itemsById}
           missingIds={missingIds}
           onItemPicked={remember}
           value={values.items}
           onChange={(items) => update("items", items)}
           highlightInvalidQuantities={submitted}
+          emptyDescription="Busque acima e adicione os itens desta refeição."
+          newItemDescription="Depois de criado, ele entra nesta refeição."
         />
         {errors.items && <Alert variant="warning">{errors.items}</Alert>}
-        <MealSummary totals={totals} fiber={fiber} />
+        <NutritionSummary title="Total da refeição" totals={totals} fiber={fiber} />
       </div>
 
       <div className={styles.actions}>

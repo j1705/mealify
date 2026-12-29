@@ -1,19 +1,15 @@
 import type { FiberTotal, Macronutrients, Unit } from "./Nutrition";
+import type { ItemQuantity } from "./ItemQuantity";
 import type { MealTypeSummary } from "./MealType";
-
-export type MealItemInput = {
-  itemId: number;
-  quantity: number;
-};
 
 export type MealInput = {
   mealTypeId: number;
   description: string;
   date: string;
-  items: MealItemInput[];
+  items: ItemQuantity[];
 };
 
-export type MealItem = MealItemInput & {
+export type MealItem = ItemQuantity & {
   name: string;
   unit: Unit;
   calories: number;

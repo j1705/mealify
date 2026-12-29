@@ -43,6 +43,7 @@ describe("Sidebar", () => {
     ["Início", "/"],
     ["Refeições", "/meals"],
     ["Itens", "/items"],
+    ["Receitas", "/recipes"],
     ["Tipos de refeição", "/meal-types"],
   ])("links %s to %s", (label, path) => {
     renderSidebar(true);

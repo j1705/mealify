@@ -22,6 +22,11 @@
   margin-top: 2px;
 }
 
+.note {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
 .macros {
   display: flex;
   gap: var(--space-5);

@@ -17,6 +17,7 @@ import type { Item } from "../../types/Item";
 
 type NewItemDialogProps = {
   initialName: string;
+  description: string;
   onCreated: (item: Item) => void;
   onCancel: () => void;
 };
@@ -25,7 +26,12 @@ function keepFromOuterForm(event: FormEvent) {
   event.stopPropagation();
 }
 
-export default function NewItemDialog({ initialName, onCreated, onCancel }: NewItemDialogProps) {
+export default function NewItemDialog({
+  initialName,
+  description,
+  onCreated,
+  onCancel,
+}: NewItemDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [values, setValues] = useState<ItemFormValues>({
@@ -58,7 +64,7 @@ export default function NewItemDialog({ initialName, onCreated, onCancel }: NewI
           <h2 id={titleId} className={styles.title}>
             Novo item
           </h2>
-          <p className={styles.description}>Depois de criado, ele entra nesta refeição.</p>
+          <p className={styles.description}>{description}</p>
         </div>
 
         {error && <Alert variant="error">{error}</Alert>}
