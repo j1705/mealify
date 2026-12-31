@@ -29,6 +29,7 @@ import GetRecipeUseCase from "./application/usecase/recipe/GetRecipe";
 import GetRecipesUseCase from "./application/usecase/recipe/GetRecipes";
 import UpdateRecipeUseCase from "./application/usecase/recipe/UpdateRecipe";
 import CryptoSessionTokens from "./infra/auth/CryptoSessionTokens";
+import LoginAttemptsMemory from "./infra/auth/LoginAttemptsMemory";
 import ScryptPasswordHasher from "./infra/auth/ScryptPasswordHasher";
 import SystemClock from "./infra/clock/SystemClock";
 import AuthController from "./infra/controller/AuthController";
@@ -79,7 +80,12 @@ export function buildApp(
   new AuthController(
     httpServer,
     new RegisterUserUseCase(userRepository, passwordHasher, sessionStarter, clock),
-    new LoginUseCase(userRepository, passwordHasher, sessionStarter),
+    new LoginUseCase(
+      userRepository,
+      passwordHasher,
+      sessionStarter,
+      new LoginAttemptsMemory(clock),
+    ),
     new LogoutUseCase(sessionRepository, sessionTokens),
     authenticator,
     new GetCurrentUserUseCase(userRepository),

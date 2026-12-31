@@ -1,3 +1,4 @@
+import LoginAttemptsMemory from "../../../src/infra/auth/LoginAttemptsMemory";
 import { ApiResponse, sessionCookieOf, startTestApi, TestApi, uniqueEmail } from "./testApi";
 
 const PASSWORD = "correct horse battery";
@@ -179,6 +180,20 @@ describe("Auth API", () => {
 
       expect(response.status).toBe(401);
       expect(response.body).toEqual({ message: "Invalid email or password" });
+    });
+
+    test("Should answer 429 after too many attempts, even with the right password", async () => {
+      const email = uniqueEmail();
+      await register(email);
+      for (let attempt = 0; attempt < LoginAttemptsMemory.MAX_ATTEMPTS; attempt++) {
+        expect((await login(email, "wrong horse battery")).status).toBe(401);
+      }
+
+      const response = await login(email, PASSWORD);
+
+      expect(response.status).toBe(429);
+      expect(response.body).toEqual({ message: "Too many login attempts" });
+      expect(setCookieHeader(response)).toBeUndefined();
     });
   });
 });

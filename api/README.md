@@ -69,12 +69,12 @@ A sessão fica no banco (tabela `sessions`, que guarda só o hash SHA-256 do tok
 
 Todas as rotas de `/items`, `/recipes`, `/meals` e `/meal-types` exigem sessão e respondem `401` sem ela. As refeições e as receitas são de cada usuário: as de outro usuário respondem `404`, não aparecem nas listas e não entram nos totais. O catálogo de itens é compartilhado.
 
-| Método e rota         | Descrição                                                                                                           |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/register` | Cadastra `{ email, password }` e já abre a sessão (`201`, `{ userId, email }` + cookie). Senha de 8 a 72 caracteres |
-| `POST /auth/login`    | Abre uma sessão nova (`{ userId, email }` + cookie); credenciais erradas respondem `401` com mensagem única         |
-| `POST /auth/logout`   | Encerra a sessão do cookie e limpa o cookie (`204`, mesmo sem sessão)                                               |
-| `GET /auth/me`        | Usuário da sessão (`{ userId, email }`); `401` sem sessão válida                                                    |
+| Método e rota         | Descrição                                                                                                                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/register` | Cadastra `{ email, password }` e já abre a sessão (`201`, `{ userId, email }` + cookie). Senha de 8 a 72 caracteres                                                                                                     |
+| `POST /auth/login`    | Abre uma sessão nova (`{ userId, email }` + cookie); credenciais erradas respondem `401` com mensagem única. Aceita 10 tentativas por e-mail a cada 15 minutos; depois responde `429`. Um login correto zera a contagem |
+| `POST /auth/logout`   | Encerra a sessão do cookie e limpa o cookie (`204`, mesmo sem sessão)                                                                                                                                                   |
+| `GET /auth/me`        | Usuário da sessão (`{ userId, email }`); `401` sem sessão válida                                                                                                                                                        |
 
 ### Itens
 
@@ -200,6 +200,7 @@ Os erros respondem `{ "message": "..." }`, em inglês. O front traduz essas mens
 | `404`  | Item, receita, refeição, tipo de refeição ou rota não encontrados                                  |
 | `409`  | Conflito: nome de item, de receita, de tipo de refeição ou e-mail repetido, ou item ou tipo em uso |
 | `422`  | Regra de domínio violada (nome curto, quantidade inválida, refeição sem itens, meta inválida…)     |
+| `429`  | Tentativas de login demais para o mesmo e-mail                                                     |
 | `500`  | Erro inesperado                                                                                    |
 
 ## Arquitetura

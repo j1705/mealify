@@ -52,6 +52,10 @@ describe("translateApiMessage", () => {
     ],
     ["Email already registered", "Já existe uma conta com esse e-mail."],
     ["Invalid email or password", "E-mail ou senha incorretos."],
+    [
+      "Too many login attempts",
+      "Muitas tentativas de login. Aguarde 15 minutos e tente novamente.",
+    ],
     ["Authentication required", "Sua sessão expirou. Entre novamente."],
     ["Email is required.", "Informe o e-mail."],
     ["Invalid email.", "E-mail inválido."],

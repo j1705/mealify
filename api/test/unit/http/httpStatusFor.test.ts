@@ -6,6 +6,7 @@ import {
   ItemNotFoundError,
   MealNotFoundError,
   NotFoundError,
+  TooManyLoginAttemptsError,
   UnauthorizedError,
   ValidationError,
 } from "../../../src/domain/error/DomainError";
@@ -24,6 +25,7 @@ describe("httpStatusFor", () => {
     [new ConflictError("Item already registered"), 409],
     [new EmailAlreadyRegisteredError(), 409],
     [new ValidationError("Invalid Unit"), 422],
+    [new TooManyLoginAttemptsError(), 429],
   ])("Should answer the status for %p", (error, status) => {
     expect(httpStatusFor(error)).toBe(status);
   });
