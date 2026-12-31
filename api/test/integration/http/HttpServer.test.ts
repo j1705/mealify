@@ -163,6 +163,16 @@ describe("ExpressAdapter error mapping", () => {
 });
 
 describe("ExpressAdapter lifecycle", () => {
+  test("Should refuse connections to any other address of the machine by default", async () => {
+    const server = await new ExpressAdapter().listen(0);
+    try {
+      expect((await fetch(`http://127.0.0.1:${server.port}/`)).status).toBe(404);
+      await expect(fetch(`http://127.0.0.2:${server.port}/`)).rejects.toThrow("fetch failed");
+    } finally {
+      await server.close();
+    }
+  });
+
   test("Should refuse to register a route after listen instead of hiding it behind the 404", async () => {
     const adapter = new ExpressAdapter();
     const server = await adapter.listen(0);

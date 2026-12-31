@@ -43,6 +43,19 @@ describe("startServer", () => {
     expect(connection.close).toHaveBeenCalledTimes(1);
   });
 
+  test("Should listen on the address set in HOST", async () => {
+    const { port, blocker } = await occupyFreePort();
+    await release(blocker);
+    const env = { ...databaseEnv, HOST: "0.0.0.0", PORT: String(port) };
+
+    const server = await startServer(env, fakeConnection);
+    try {
+      expect((await fetch(`http://127.0.0.2:${port}/`)).status).toBe(404);
+    } finally {
+      await server.close();
+    }
+  });
+
   test("Should close the database connection when the port is already taken", async () => {
     const { port, blocker } = await occupyFreePort();
     const connection = fakeConnection();
