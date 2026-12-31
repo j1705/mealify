@@ -1,6 +1,7 @@
 import {
   ConflictError,
   NotFoundError,
+  TooManyLoginAttemptsError,
   UnauthorizedError,
   ValidationError,
 } from "../../domain/error/DomainError";
@@ -16,6 +17,7 @@ const STATUS_BY_ERROR: [ErrorClass, number][] = [
   [NotFoundError, 404],
   [ConflictError, 409],
   [ValidationError, 422],
+  [TooManyLoginAttemptsError, 429],
 ];
 
 export function httpStatusFor(error: unknown): number {

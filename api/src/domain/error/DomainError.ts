@@ -85,6 +85,12 @@ export class InvalidCredentialsError extends UnauthorizedError {
   }
 }
 
+export class TooManyLoginAttemptsError extends DomainError {
+  constructor() {
+    super("Too many login attempts");
+  }
+}
+
 export class AuthenticationRequiredError extends UnauthorizedError {
   constructor() {
     super("Authentication required");

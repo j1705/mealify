@@ -42,6 +42,7 @@ const TRANSLATED_API_MESSAGES = new Map(
     "Description must not exceed 500 characters.": "A descrição deve ter no máximo 500 caracteres.",
     "Email already registered": "Já existe uma conta com esse e-mail.",
     "Invalid email or password": "E-mail ou senha incorretos.",
+    "Too many login attempts": "Muitas tentativas de login. Aguarde 15 minutos e tente novamente.",
     "Authentication required": "Sua sessão expirou. Entre novamente.",
     "Email is required.": "Informe o e-mail.",
     "Invalid email.": "E-mail inválido.",

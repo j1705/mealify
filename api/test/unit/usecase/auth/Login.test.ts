@@ -1,7 +1,14 @@
 import LoginUseCase from "../../../../src/application/usecase/auth/Login";
 import User from "../../../../src/domain/entity/User";
-import { InvalidCredentialsError } from "../../../../src/domain/error/DomainError";
+import {
+  InvalidCredentialsError,
+  TooManyLoginAttemptsError,
+} from "../../../../src/domain/error/DomainError";
+import LoginAttemptsMemory from "../../../../src/infra/auth/LoginAttemptsMemory";
+import FixedClock from "../../../doubles/FixedClock";
 import { authContext, credentials, now, registration } from "./authFixtures";
+
+const wrongCredentials = { ...credentials, password: "wrong horse" };
 
 describe("LoginUseCase", () => {
   let context: ReturnType<typeof authContext>;
@@ -23,6 +30,7 @@ describe("LoginUseCase", () => {
       context.userRepository,
       context.passwordHasher,
       context.sessionStarter,
+      new LoginAttemptsMemory(new FixedClock(now)),
     );
   });
 
@@ -64,5 +72,55 @@ describe("LoginUseCase", () => {
     );
 
     expect(verify).toHaveBeenCalledTimes(1);
+  });
+
+  async function failToLogIn(times: number, input = wrongCredentials) {
+    for (let attempt = 0; attempt < times; attempt++) {
+      await expect(login.execute(input)).rejects.toThrow(InvalidCredentialsError);
+    }
+  }
+
+  test("Should refuse even the right password after too many attempts, without verifying it", async () => {
+    await failToLogIn(LoginAttemptsMemory.MAX_ATTEMPTS);
+    const verify = jest.spyOn(context.passwordHasher, "verify");
+
+    await expect(login.execute(credentials)).rejects.toThrow(TooManyLoginAttemptsError);
+
+    expect(verify).not.toHaveBeenCalled();
+  });
+
+  test("Should count the attempts of an email whatever its case and spaces", async () => {
+    await failToLogIn(LoginAttemptsMemory.MAX_ATTEMPTS);
+
+    await expect(
+      login.execute({ ...wrongCredentials, email: "  ANA@example.com " }),
+    ).rejects.toThrow(TooManyLoginAttemptsError);
+  });
+
+  test("Should limit an unknown email too, so the limit does not reveal who has an account", async () => {
+    const unknown = { ...wrongCredentials, email: "bia@example.com" };
+    await failToLogIn(LoginAttemptsMemory.MAX_ATTEMPTS, unknown);
+
+    await expect(login.execute(unknown)).rejects.toThrow(TooManyLoginAttemptsError);
+  });
+
+  test("Should start counting again after a successful login", async () => {
+    await failToLogIn(LoginAttemptsMemory.MAX_ATTEMPTS - 1);
+    await login.execute(credentials);
+
+    await failToLogIn(LoginAttemptsMemory.MAX_ATTEMPTS);
+  });
+
+  test("Should not let simultaneous attempts go over the limit", async () => {
+    const attempts = Array.from({ length: LoginAttemptsMemory.MAX_ATTEMPTS + 5 }, () =>
+      login.execute(wrongCredentials).catch((error: unknown) => error),
+    );
+
+    const errors = await Promise.all(attempts);
+
+    expect(errors.filter((error) => error instanceof InvalidCredentialsError)).toHaveLength(
+      LoginAttemptsMemory.MAX_ATTEMPTS,
+    );
+    expect(errors.filter((error) => error instanceof TooManyLoginAttemptsError)).toHaveLength(5);
   });
 });
